@@ -1,0 +1,224 @@
+import * as THREE from 'three';
+import { P, inside } from './props.js';
+import { WALL, GATES, CITY_H } from './layout.js';
+
+const PI = Math.PI;
+
+/** Hueco con arco de herradura centrado en (cx, y) y de radio r. */
+function horseshoe(cx, y, r, base, w = r * 0.86) {
+  const path = new THREE.Path();
+  path.moveTo(cx - w, base); path.lineTo(cx - w, y - r * 0.42); path.absarc(cx, y, r, PI + 0.45, -0.45, true); path.lineTo(cx + w, base); path.closePath();
+  return path;
+}
+const rect = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); return s; };
+
+/** Casa habitable con interior. Fachada en +z. */
+export function house(b, w, d, style, id, o = {}) {
+  const r = b.rng;
+  if (style === 'palloza') return palloza(b, Math.min(w, d) / 2 + 0.4, id, o);
+  const h = o.h ?? 2.9, stone = style === 'piedra', t = stone ? 0.5 : 0.3, tall = o.tall ?? r() < 0.4, H = tall ? h + 2.3 : h, rise = 1.7 + r() * 0.6;
+  const doorW = 1.25, dc = r.range(-0.15, 0.15) * w, win = Math.sign(-dc || 1) * w * 0.3, low = stone ? r.pick(['mamposteria', 'laja', 'laja']) : 'revoco';
+  const tint = stone ? r.pick([0xffffff, 0xefe6d8, 0xe6e2da]) : r.pick([0xffffff, 0xf3ddc0, 0xe2cdb0]);
+  const openings = [{ c: dc, w: doorW, y0: 0, y1: 2.15 }, { c: win, w: 0.55, y0: 1.25, y1: 1.95 }].sort((a, c) => a.c - c.c);
+  b.wall(low, 0, 0, d / 2 - t / 2, w, h, t, 0, openings, { color: tint });
+  b.wall(low, 0, 0, -d / 2 + t / 2, w, h, t, 0, [{ c: 0, w: 0.5, y0: 1.35, y1: 1.95 }], { color: tint });
+  for (const s of [1, -1]) b.wall(low, s * (w / 2 - t / 2), 0, 0, d - t * 2, h, t, PI / 2, [], { color: tint });
+  if (tall) { // planta alta en voladizo (sólo exterior)
+    const j = 0.28;
+    b.box('revoco', 0, h + 0.18, 0, w + j, H - h - 0.18, d + j, { color: tint, solid: true });
+    for (const s of [1, -1]) {
+      b.box('viga', 0, h, s * (d / 2 + j / 2 - 0.1), w + j + 0.1, 0.2, 0.22);
+      for (let i = 0; i <= 4; i++) b.box('viga', -w / 2 + (w * i) / 4, h + 0.18, s * (d / 2 + j / 2), 0.17, H - h - 0.18, 0.08);
+      b.box('viga', 0, H - 0.2, s * (d / 2 + j / 2), w + j, 0.18, 0.09);
+      for (const i of [-0.375, 0.375]) b.box('viga', i * w, h + 0.1, s * (d / 2 + j / 2 + 0.005), 0.12, 2.3, 0.06, { rz: s * i > 0 ? 0.62 : -0.62 });
+      b.box('hierro', s * w * 0.125, h + 0.9, d / 2 + j / 2 + 0.02, 0.5, 0.7, 0.05, { color: 0x15110d });
+      b.box('porton', s * w * 0.125 + 0.42, h + 0.88, d / 2 + j / 2 + 0.07, 0.36, 0.74, 0.04);
+    }
+  } else if (!stone) {
+    for (const s of [1, -1]) {
+      for (let i = 0; i <= 4; i++) {
+        const px = -w / 2 + (w * i) / 4; if (s > 0 && (Math.abs(px - dc) < 0.7 || Math.abs(px - win) < 0.36)) continue;
+        b.box('viga', px, 0, s * (d / 2), 0.16, h, 0.07);
+      }
+      b.box('viga', 0, h - 0.18, s * (d / 2), w, 0.17, 0.08); b.box('viga', s * (w / 2), 0, 0, 0.07, h, 0.17); b.box('viga', s * (w / 2), h - 0.18, 0, 0.08, 0.17, d);
+    }
+  }
+  b.box('viga', dc, 2.15, d / 2 - t / 2 + 0.03, doorW + 0.5, 0.2, t + 0.1);
+  for (const s of [1, -1]) b.box('viga', dc + s * (doorW / 2 + 0.04), 0, d / 2 - t / 2 + 0.02, 0.1, 2.15, t + 0.06);
+  b.box('porton', win + 0.45, 1.22, d / 2 + 0.05, 0.32, 0.76, 0.04); b.box('viga', win, 1.17, d / 2, 0.75, 0.07, 0.18);
+  const rm = o.roof ?? (stone && r() < 0.65 ? 'losa' : 'paja'), j = tall ? 0.28 : 0;
+  b.roof(rm, H, w + j, d + j, rise + (rm === 'losa' ? 0 : 0.5), { wall: low, wcolor: tint, th: rm === 'losa' ? 0.22 : 0.36 });
+  // interior
+  b.box('tierra', 0, 0.02, 0, w - t * 2, 0.02, d - t * 2, { color: 0xd0c0a8 });
+  b.box('tablon', 0, h - 0.06, 0, w - t, 0.07, d - t, { solid: true });
+  for (let i = 0; i < 4; i++) b.box('viga', -w / 2 + (w * (i + 0.5)) / 4, h - 0.24, 0, 0.17, 0.18, d - t);
+  b.door(dc - doorW / 2, 0.02, d / 2 - t / 2, doorW, 2.1, 0, { dir: 1, locked: o.locked || 0, name: o.name ?? 'Puerta', owner: o.owner });
+  b.interiors.push(inside(b, 0, 0, w / 2, d / 2, h, { id }));
+  if (o.empty) return;
+  const X = w / 2 - t, Z = d / 2 - t, s = dc > 0 ? 1 : -1;
+  P.hearth(b, -s * X * 0.35, -Z * 0.25, b.fires.length % 2 === 0); P.pot(b, -s * X * 0.35, -Z * 0.25);
+  P.bed(b, s * (X - 0.6), -Z + 1.1, 0, r.pick([0x7d5b42, 0x5d6b4a, 0x6b3b32, 0x51596b]));
+  P.table(b, -s * (X - 0.6), Z * 0.35, 1.5, 0.75, PI / 2); P.stool(b, -s * (X - 1.35), Z * 0.35);
+  P.chest(b, s * (X - 0.35), Z * 0.2, -s * PI / 2);
+  b.mark('chest', `arca_${id}`, s * (X - 0.35), 0.5, Z * 0.2, { lock: o.chestLock ?? r.int(0, 2), owner: o.owner ?? 'vecinos', name: 'Arca' });
+  P.shelf(b, -s * X * 0.3, -Z + 0.17); P.barrel(b, -s * (X - 0.4), -Z + 0.4); if (r() < 0.6) P.sack(b, -s * (X - 0.4), -Z + 1.1);
+}
+
+function palloza(b, R, id, o) {
+  const n = 18, h = 1.9, r = b.rng;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * PI * 2; if (i === 0) continue;
+    b.box('laja', Math.sin(a) * R, -0.3, Math.cos(a) * R, ((2 * PI * R) / n) * 1.12, h + 0.3, 0.5, { ry: a, solid: true, uo: i * 1.7, grime: 0.3 });
+  }
+  b.box('viga', 0, h - 0.05, R, 1.7, 0.18, 0.62);
+  const g = new THREE.ConeGeometry(R + 0.85, R * 1.25, 26, 1, true), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 9, uv.getY(i) * 2.6);
+  b.geo('paja', g, new THREE.Matrix4().makeTranslation(0, h + R * 0.62 - 0.35, 0)); b.ball('paja', 0, h + R * 1.2 - 0.35, 0, 0.42, 0.35, 0.42);
+  b.solid(0, h + 0.5, 0, R * 1.5, R * 0.9, R * 1.5, 0, { noNav: true }); b.cyl('tierra', 0, 0, 0, R - 0.2, R - 0.2, 0.03, 20);
+  b.door(-0.6, 0, R, 1.2, 1.85, 0, { name: 'Puerta', locked: o.locked || 0 }); b.interiors.push(inside(b, 0, 0, R * 0.85, R * 0.85, h + 1, { id }));
+  if (o.empty) return;
+  P.hearth(b, 0, 0, r() < 0.5); P.pot(b, 0, 0); P.bed(b, -R + 1.1, -0.6, 0.2); P.barrel(b, R - 0.9, 0.7); P.sack(b, R - 0.9, -0.1); P.chest(b, 0.7, -R + 0.8, -0.2);
+  b.mark('chest', `arca_${id}`, 0.7, 0.5, -R + 0.8, { lock: r.int(0, 1), owner: o.owner ?? 'vecinos', name: 'Arca' });
+}
+
+/** Basílica de Alfonso III. Eje este-oeste: fachada en -x, cabecera en +x. */
+export function basilica(b, api) {
+  const L = 34, Wd = 18, na = 8, hN = 10.5, hA = 5.4, t = 0.85, x0 = -L / 2, warm = 0xfff4e2;
+  b.box('enlosado', 0, -0.2, 0, L, 0.32, Wd, { solid: true, uo: 0.3 });
+  const bay = 5.0, n = 6, st = -L / 2 + 2.0;
+  for (const s of [1, -1]) {
+    // naves laterales con saeteras y contrafuertes
+    const S = rect(L, hA); for (let i = 0; i < 6; i++) S.holes.push(horseshoe(-L / 2 + 4 + i * 5.2, 3.55, 0.42, 2.0));
+    b.shape('sillar', S, t, 0, 0, s * (Wd / 2 - t / 2), 0, { color: warm, grime: 0.3 }); b.solid(0, 0, s * (Wd / 2 - t / 2), L, hA, t);
+    for (let i = 0; i < 7; i++) b.box('sillar', -L / 2 + 1.3 + i * 5.2, -0.5, s * (Wd / 2 + 0.35), 0.9, hA - 0.2, 0.75, { solid: true, grime: 0.3 });
+    const aw = (Wd - na) / 2, an = 0.4;
+    b.box('losa', 0, hA + aw * 0.21, s * (na / 2 + aw / 2 + 0.05), L + 0.6, 0.2, (aw + 0.9) / Math.cos(an), { rx: s * an }); b.solid(0, hA, s * (na / 2 + aw / 2), L, 2.2, aw, 0, { noNav: true });
+    b.box('tablon', 0, hA - 0.12, s * (na / 2 + aw / 2), L - 1, 0.1, aw - 0.6);
+    // arquería y claristorio
+    const A = new THREE.Shape(), T = 3.0; A.moveTo(-L / 2, 0); A.lineTo(st, 0); A.lineTo(st, T);
+    for (let i = 0; i < n; i++) { const c = st + bay * (i + 0.5); A.lineTo(c - 2.0, T); A.absarc(c, T + 0.85, 2.18, PI + 0.4, -0.4, true); A.lineTo(st + bay * (i + 1), T); }
+    A.lineTo(st + bay * n, 0); A.lineTo(L / 2, 0); A.lineTo(L / 2, hN); A.lineTo(-L / 2, hN); A.closePath();
+    for (let i = 0; i < n; i++) A.holes.push(horseshoe(st + bay * (i + 0.5), 8.9, 0.5, 7.5));
+    b.shape('sillar', A, 0.7, 0, 0, s * (na / 2 + 0.35), 0, { color: warm }); b.solid(0, 5.9, s * (na / 2 + 0.35), L, hN - 5.9, 0.7);
+    for (let i = 1; i < n; i++) {
+      const cx = st + bay * i, cz = s * (na / 2 + 0.35);
+      b.box('sillar', cx, 0.1, cz, 0.85, 0.35, 0.85); b.cyl('marmol', cx, 0.45, cz, 0.3, 0.27, 2.1, 22, { color: 0xf4ece0 });
+      b.cyl('marmol', cx, 2.55, cz, 0.28, 0.5, 0.3, 12, { color: 0xe8c98a }); b.box('sillar', cx, 2.82, cz, 1.0, 0.2, 0.9, { color: 0xf0dcb8 }); b.solid(cx, 0, cz, 0.75, 3, 0.75);
+      if (i % 2) P.torch(b, cx, 3.4, s * (na / 2 - 0.02), s > 0 ? PI : 0, { always: true });
+    }
+    for (const e of [-1, 1]) b.solid(e * (L / 2 - 1), 0, s * (na / 2 + 0.35), 2, 6, 0.7);
+    for (let i = 0; i < n; i++) { const c = b.world(st + bay * (i + 0.5), 8.3, (s * na) / 2); b.shafts.push({ x: c.x, y: c.y, z: c.z, s }); }
+  }
+  // fachada oeste con portada
+  const outline = () => { const F = new THREE.Shape(); [[-Wd / 2, 0], [Wd / 2, 0], [Wd / 2, hA], [na / 2 + 0.7, hA + 2.1], [na / 2 + 0.7, hN + 0.08], [0, hN + 3.04], [-na / 2 - 0.7, hN + 0.08], [-na / 2 - 0.7, hA + 2.1], [-Wd / 2, hA]].forEach(([x, y], i) => (i ? F.lineTo(x, y) : F.moveTo(x, y))); F.closePath(); return F; };
+  const F = outline(); F.holes.push(horseshoe(0, 3.3, 1.55, 0.001), horseshoe(0, 8.4, 0.75, 6.6), horseshoe(2.1, 8.0, 0.45, 6.6), horseshoe(-2.1, 8.0, 0.45, 6.6));
+  b.shape('sillar', F, t, x0 + t / 2, 0, 0, -PI / 2, { color: warm, grime: 0.3 });
+  for (const s of [1, -1]) b.solid(x0 + t / 2, 0, s * (Wd / 4 + 0.68), t, hA, Wd / 2 - 1.36);
+  b.solid(x0 + t / 2, 4.9, 0, t, 8, Wd);
+  for (let i = 0; i < 17; i++) { const a = -0.45 + ((PI + 0.9) * i) / 16; b.at(x0 - 0.06, 3.3, 0, -PI / 2, () => b.box('sillar', Math.cos(a) * 1.79, Math.sin(a) * 1.79 - 0.24, 0, 0.425, 0.48, 0.24, { rz: a - PI / 2, uo: i * 0.7, color: i % 2 ? 0xd8a48a : 0xffffff })); }
+  // espadaña con las dos campanas
+  const E = rect(6.4, 4.6); for (const s of [1, -1]) E.holes.push(horseshoe(s * 1.45, 2.4, 0.95, 0.7));
+  b.shape('sillar', E, 0.9, x0 + 0.6, hN + 1.8, 0, -PI / 2, { color: warm }); b.at(x0 + 0.6, hN + 6.4, 0, PI / 2, () => b.roof('losa', 0, 6.4, 1, 0.7, { over: 0.25, th: 0.15, wall: 'sillar' }));
+  api.bells = [];
+  for (const s of [1, -1]) {
+    const gr = new THREE.Group(), pts = [[0.02, 0], [0.14, -0.02], [0.24, -0.1], [0.29, -0.35], [0.33, -0.65], [0.44, -0.9], [0.54, -1.02], [0.5, -1.04]].map(([x, y]) => new THREE.Vector2(x, y));
+    gr.position.copy(b.world(x0 + 0.6, hN + 4.85, s * 1.45));
+    const bell = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), new THREE.MeshStandardMaterial({ color: 0x9a7038, metalness: 0.9, roughness: 0.42, side: THREE.DoubleSide })); bell.castShadow = true;
+    const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 1.7), new THREE.MeshStandardMaterial({ color: 0x3a2818, roughness: 1 })); yoke.position.y = 0.1; gr.add(bell, yoke); api.bells.push(gr); b.dynamic.push(gr);
+  }
+  // testero, cubierta de la nave central y armadura vista
+  b.shape('sillar', outline(), t, L / 2 - t / 2, 0, 0, -PI / 2, { color: warm }); b.solid(L / 2 - t / 2, 0, 0, t, 12, Wd);
+  for (const s of [1, -1]) b.box('losa', 0, hN + 1.3, s * 2.45, L + 1, 0.22, 6.0, { rx: s * 0.56 });
+  b.cyl('losa', 0, hN + 2.98, 0, 0.16, 0.16, L + 0.9, 6, { rz: PI / 2 }); b.solid(0, hN, 0, L, 3, na + 1, 0, { noNav: true });
+  for (let i = 0; i <= 11; i++) {
+    const x = -L / 2 + 1.2 + i * 2.9; if (x > L / 2) break;
+    b.box('viga', x, hN - 0.1, 0, 0.24, 0.28, na + 0.7); b.box('viga', x, hN, 0, 0.18, 2.7, 0.18); for (const s of [1, -1]) b.box('viga', x, hN + 1.08, s * 2.2, 0.18, 0.2, 5.0, { rx: s * 0.56 });
+  }
+  // presbiterio
+  const ax = L / 2 - 6.4;
+  b.box('sillar', L / 2 - 4.6, 0.1, 0, 7.6, 0.2, na, { solid: true, color: 0xf0e2cc }); b.box('sillar', L / 2 - 4.3, 0.3, 0, 6.8, 0.2, na, { solid: true, color: 0xf0e2cc });
+  b.box('sillar', ax, 0.5, 0, 0.95, 0.95, 2.1, { solid: true, color: 0xfff0dc }); b.box('oro', ax - 0.49, 0.6, 0, 0.03, 0.75, 1.9); b.box('tela', ax, 1.45, 0, 1.0, 0.02, 2.2, { color: 0xe9dfca });
+  b.box('oro', ax, 1.47, 0, 0.06, 0.62, 0.07); b.box('oro', ax, 1.8, 0, 0.06, 0.07, 0.42); for (const s of [-0.8, -0.55, 0.55, 0.8]) P.candle(b, ax, 1.47, s, { always: true });
+  // edículo del Apóstol
+  b.at(L / 2 - 3.1, 0.5, 0, 0, () => {
+    const S = rect(3.0, 2.5); S.holes.push(horseshoe(0, 1.45, 0.62, 0.001)); b.shape('sillar', S, 0.35, -1.3, 0, 0, -PI / 2, { color: 0xffe9cc });
+    for (const s of [1, -1]) { b.box('sillar', 0.1, 0, s * 1.33, 2.6, 2.5, 0.34, { solid: true }); b.solid(-1.3, 0, s * 1.05, 0.35, 2.5, 0.9); }
+    b.box('sillar', 0.05, 2.5, 0, 3.0, 0.16, 3.2, { color: 0xe8c98a }); b.roof('losa', 2.66, 2.8, 3, 0.8, { over: 0.1, th: 0.14, wall: 'sillar' });
+    b.box('sillar', 0.25, 0, 0, 1.9, 0.75, 0.85, { solid: true, color: 0xf5efe4 }); b.box('sillar', 0.25, 0.75, 0, 2.05, 0.14, 1.0);
+    P.candle(b, -0.6, 0.89, 0.35, { always: true, light: 0.5 }); P.candle(b, -0.6, 0.89, -0.35, { always: true });
+    b.mark('tumba', 'sepulcro', -1.2, 0.8, 0, { name: 'Sepulcro del Apóstol' });
+  });
+  for (let i = 0; i < 5; i++) for (const s of [1, -1]) P.bench(b, -8 + i * 2.1, s * 2.0, 2.4, PI / 2);
+  for (const s of [1, -1]) {
+    P.brazier(b, ax - 2.2, s * 3.0, { always: true });
+    P.banner(b, 2, 9.6, s * (na / 2 - 0.05), s > 0 ? PI : 0, 0x7c1f1a, 1.2, 3.0); P.banner(b, -8, 9.6, s * (na / 2 - 0.05), s > 0 ? PI : 0, 0xc9a552, 1.2, 3.0);
+  }
+  P.chest(b, L / 2 - 2, -Wd / 2 + 1.4, 0); b.mark('chest', 'cepillo', L / 2 - 2, 0.5, -Wd / 2 + 1.4, { lock: 3, owner: 'iglesia', name: 'Arca del tesoro' });
+  b.door(x0 + 0.3, 0.12, -1.35, 1.35, 3.0, -PI / 2, { dir: -1, name: 'Portón de la basílica' }); b.door(x0 + 0.3, 0.12, 1.35, 1.35, 3.0, PI / 2, { dir: 1, name: 'Portón de la basílica' });
+  b.interiors.push(inside(b, 0.3, 0, L / 2 - 0.6, Wd / 2 - 0.3, 14, { id: 'basilica', big: true }));
+}
+
+/** Salón de piedra genérico para palacio y monasterios. */
+export function hall(b, w, d, h, id, o = {}) {
+  const t = 0.7, S = rect(w, h); S.holes.push(horseshoe(0, 2.15, 0.95, 0.001));
+  const nw = Math.floor(w / 4); for (let i = 0; i < nw; i++) { const c = -w / 2 + ((i + 0.5) * w) / nw; if (Math.abs(c) > 1.7) S.holes.push(horseshoe(c, h - 1.5, 0.45, h - 2.7)); }
+  b.shape('sillar', S, t, 0, 0, d / 2 - t / 2, 0, { color: 0xfff0dc, grime: 0.3 });
+  for (const s of [1, -1]) b.solid(s * (w / 4 + 0.42), 0, d / 2 - t / 2, w / 2 - 0.84, h, t);
+  b.solid(0, 3.0, d / 2 - t / 2, w, h - 3, t);
+  b.wall('sillar', 0, 0, -d / 2 + t / 2, w, h, t); for (const s of [1, -1]) b.wall('sillar', s * (w / 2 - t / 2), 0, 0, d - t * 2, h, t, PI / 2);
+  b.roof('losa', h, w, d, 2.6, { wall: 'sillar', th: 0.24 }); b.box('enlosado', 0, 0, 0, w - 0.4, 0.05, d - 0.4); b.box('tablon', 0, h - 0.1, 0, w - 1, 0.1, d - 1, { solid: true });
+  for (let i = 0; i < w / 2.4; i++) b.box('viga', -w / 2 + 1.2 + i * 2.4, h - 0.36, 0, 0.24, 0.28, d - 1);
+  const D = { name: o.name || 'Puerta', locked: o.locked || 0, owner: o.owner };
+  b.door(-0.84, 0.05, d / 2 - t / 2, 0.84, 2.7, 0, { ...D, dir: 1 }); b.door(0.84, 0.05, d / 2 - t / 2, 0.84, 2.7, PI, { ...D, dir: -1 });
+  b.interiors.push(inside(b, 0, 0, w / 2, d / 2, h, { id })); for (const s of [1, -1]) P.torch(b, s * (w / 2 - t), 2.0, 0, (-s * PI) / 2, { always: true });
+  if (o.inside) o.inside(b, w / 2 - t, d / 2 - t);
+}
+
+/** Muralla, torres y puertas. */
+export function cityWall(b, api) {
+  const H = 6, T = 2.2, C = CITY_H, n = WALL.length, gateSegs = Object.values(GATES).map((g) => g.seg), nn = { noNav: true };
+  for (let i = 0; i < n; i++) {
+    const a = WALL[i], c = WALL[(i + 1) % n], dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz), rot = Math.atan2(-dz, dx);
+    if (gateSegs.includes(i)) { b.box('laja', a[0], C - 4, a[1], T, H + 3.98, T, { solid: true, ry: rot }); continue; }
+    b.at(a[0], C, a[1], rot, () => { // el exterior queda en -z local
+      const parts = Math.ceil(len / 9), l = len / parts;
+      for (let k = 0; k < parts; k++) {
+        const x = (k + 0.5) * l;
+        b.box('laja', x, -4, 0, l, 4, T + 0.3, { uo: x }); b.box('laja', x, 0, 0, l, H, T, { uo: x, grime: 0.35 });
+        b.box('sillar', x, H - 0.02, -T / 2 + 0.2, l, 1.0, 0.45); b.box('sillar', x, H, 0.1, l, 0.05, T - 0.3, { color: 0xc8bca8 });
+      }
+      b.solid(len / 2, -4, 0, len, H + 4, T); b.solid(len / 2, H, -T / 2 + 0.2, len, 1.0, 0.45, 0, nn);
+      for (let x = 0.7; x < len - 0.3; x += 1.9) { b.box('sillar', x, H + 0.98, -T / 2 + 0.2, 1.0, 0.75, 0.45); b.solid(x, H + 0.98, -T / 2 + 0.2, 1.0, 0.75, 0.45, 0, nn); }
+      const nearA = gateSegs.includes((i + n - 1) % n), nearB = gateSegs.includes((i + 1) % n);
+      if (nearA || nearB) {
+        for (let k = 0; k < 20; k++) { const y = ((k + 1) / 20) * H, x = nearA ? 13.5 - k * 0.42 : len - 13.5 + k * 0.42; b.box('sillar', x, -0.1, T / 2 + 0.85, 0.44, y + 0.1, 1.7, { solid: true, color: 0xe6dccb }); }
+        b.box('sillar', nearA ? 4.0 : len - 4.0, 0, T / 2 + 0.85, 2.7, H, 1.7, { solid: true });
+      }
+      for (let x = 12; x < len - 6; x += 16) P.torch(b, x, 3, T / 2, 0, { night: true });
+    });
+    b.box('laja', a[0], C - 4, a[1], T, H + 3.98, T, { solid: true, ry: rot });
+    if (!gateSegs.includes((i + n - 1) % n)) {
+      const p = WALL[(i + n - 1) % n], rp = Math.atan2(-(a[1] - p[1]), a[0] - p[0]), m = rp + (((rot - rp + PI * 5) % (2 * PI)) - PI) / 2;
+      b.at(a[0], C, a[1], m, () => tower(b, 0, -T / 2 - 1.9, 4.8, 8.6));
+    }
+  }
+  for (const k in GATES) {
+    const g = GATES[k];
+    b.at(g.x, C, g.z, g.rot, () => {
+      const half = 7, op = 2.5;
+      for (const s of [1, -1]) { b.box('laja', s * ((half + op) / 2), -4, 0, half - op, H + 4, T, { solid: true, grime: 0.2 }); tower(b, s * 5.0, T / 2 + 1.6, 4.7, 10.2); b.solid(s * 2.42, 0, 0, 0.24, 5, T); }
+      const S = rect(op * 2 + 0.2, H); S.holes.push(horseshoe(0, 3.05, 2.35, 0.001, 2.3)); b.shape('sillar', S, T, 0, 0, 0, 0, { color: 0xf5e8d4 }); b.solid(0, 5.2, 0, op * 2, H - 5.2, T, 0, nn);
+      b.box('sillar', 0, H, 0, half * 2, 0.05, T - 0.2, { color: 0xc8bca8 }); b.box('sillar', 0, H, T / 2 - 0.2, 5.6, 1.0, 0.45, { solid: true, col: nn });
+      for (const x of [-1.9, 0, 1.9]) b.box('sillar', x, H + 0.98, T / 2 - 0.2, 1.0, 0.75, 0.45, { solid: true, col: nn });
+      const o = { big: true, name: g.name }; api.gates[k] = [b.door(-2.3, 0.02, -0.3, 2.28, 4.6, 0, { ...o, dir: 1 }), b.door(2.3, 0.02, -0.3, 2.28, 4.6, PI, { ...o, dir: -1 })];
+      for (const s of [1, -1]) {
+        P.torch(b, s * 3.0, 2.6, -T / 2, PI, { night: true }); const zf = T / 2 + 1.6 + 2.38;
+        P.banner(b, s * 5, 8.6, zf, 0, 0x7c1f1a, 1.3, 3.4); b.box('tela', s * 5, 6.3, zf + 0.04, 0.16, 1.3, 0.02, { color: 0xe8cf86 }); b.box('tela', s * 5, 7.1, zf + 0.045, 0.7, 0.16, 0.02, { color: 0xe8cf86 });
+      }
+    });
+  }
+}
+function tower(b, x, z, s, h) {
+  b.box('laja', x, -4.5, z, s + 0.3, 4.5, s + 0.3); b.box('laja', x, 0, z, s, h, s, { grime: 0.35 }); b.solid(x, -4.5, z, s, h + 4.5, s); b.box('sillar', x, h, z, s + 0.4, 0.3, s + 0.4);
+  for (let i = 0; i < 3; i++) for (const k of [1, -1]) { const p = (i - 1) * (s / 2.6); b.box('sillar', x + p, h + 0.3, z + k * (s / 2), 0.95, 0.95, 0.4); b.box('sillar', x + k * (s / 2), h + 0.3, z + p, 0.4, 0.95, 0.95); }
+  for (const k of [1, -1]) b.box('hierro', x, h * 0.55, z + k * (s / 2 + 0.005), 0.13, 0.95, 0.02, { color: 0x0c0a08 });
+}
