@@ -135,7 +135,7 @@ function buildOutside(b, api, at) {
   at('mamoa', 0.5, () => {
     for (let i = 0; i < 7; i++) { const a = 0.75 + (i / 6) * (6.28 - 1.5); b.box('roca', Math.sin(a) * 1.7, -0.6, Math.cos(a) * 1.7, 1.15, 2.6 + (i % 3) * 0.12, 0.38, { ry: a, rx: -0.1, solid: true }); }
     b.box('roca', 0, 1.98, 0.1, 4.3, 0.5, 3.9, { rz: 0.05, rx: -0.04, ry: 0.2, solid: true, col: { noNav: true } }); for (const s of [1, -1]) for (let k = 0; k < 2; k++) b.box('roca', s * 1.0, -0.7, 2.7 + k * 1.2, 0.35, 1.8 - k * 0.4, 1.0, { rz: -s * 0.12, solid: true });
-    P.mossBoulder(b, -3.4, 2.6, 0.85, 0.6); P.mossBoulder(b, 3.6, -1.8, 0.75, 2.1); P.fallenLog(b, -4.5, -3.6, 0.8, 0.9);
+    P.mossBoulder(b, -3.4, 2.6, 0.85, 0.6); P.mossBoulder(b, 3.6, -1.8, 0.75, 2.1);
     b.box('roca', 0, 0, -0.6, 1.4, 0.35, 0.8); b.mark('mamoa', 'ofrenda', 0, 0.5, -0.6, { name: 'Losa de la moura' }); b.interiors.push(inside(b, 0, 0, 1.6, 1.8, 2));
   });
   // choza de la meiga
@@ -143,7 +143,7 @@ function buildOutside(b, api, at) {
     house(b, 7, 7, 'palloza', 'meiga', { owner: 'xoana', empty: true }); P.hearth(b, 0, -0.4); P.pot(b, 0, -0.4); P.bed(b, -2.3, -0.8, 0.1, 0x5d6b4a); P.shelf(b, 1.2, -3.0, -0.35); P.table(b, 2.3, 0.4, 1.5, 0.7, PI / 2 + 0.2);
     P.ceramicPot(b, 1.6, 0.03, 1.4, 0.88); P.ceramicPot(b, -1.8, 0.03, 1.8, 0.75);
     b.mark('alquimia', 'mesa_meiga', 2.3, 0.95, 0.4, { name: 'Mesa de hierbas' }); for (let i = 0; i < 7; i++) b.cyl('paja', -1.5 + i * 0.5, 1.55, 1.8 - Math.abs(i - 3) * 0.25, 0.02, 0.09, 0.32, 6, { color: i % 2 ? 0x8aa04a : 0xb08a9a });
-    P.fence(b, -6, 6.5, -1.5, 7.5); P.barrel(b, 3.3, 5.0); P.mossBoulder(b, -4.6, 5.2, 0.7, 0.9); P.fallenLog(b, 5.2, 3.8, 1.4, 0.85);
+    P.fence(b, -6, 6.5, -1.5, 7.5); P.barrel(b, 3.3, 5.0); P.mossBoulder(b, -4.6, 5.2, 0.7, 0.9);
   });
   // guarida de bandidos
   at('bandidos', 0, () => {
@@ -205,7 +205,6 @@ function buildOutside(b, api, at) {
       b.at(x, gy(x, z), z, a, () => P.menhir(b, 0, 0, 1.7 + (i % 3) * 0.45, i));
     }
     b.at(-5.2, gy(-5.2, -4.1), -4.1, 0, () => P.mossBoulder(b, 0, 0, 0.9, 1.2));
-    b.at(5.8, gy(5.8, 3.6), 3.6, 0, () => P.fallenLog(b, 0, 0, 2.1, 0.95));
   });
   // Ara de Berobreo: crómlech celta y fuente sagrada en el bosque del suroeste
   at('santuario', 0.35, () => {

@@ -122,6 +122,9 @@ export async function buildMaterials(onStep) {
     const m = p.mat, k = `glb:${id}`;
     m.vertexColors = true;
     m.envMapIntensity = 1.05;
+    if (m.transmission > 0) {
+      m.transmission = 0; m.thickness = 0; m.transparent = true; m.opacity = 0.36; m.roughness = 0.16; m.depthWrite = false;
+    }
     if (m.alphaTest || m.transparent || /shrub|moss|fern|nettle|dandelion/.test(id)) {
       if (!/lantern/.test(id)) { m.transparent = false; m.alphaTest = Math.max(m.alphaTest || 0, 0.36); m.alphaToCoverage = true; m.side = D; }
     }

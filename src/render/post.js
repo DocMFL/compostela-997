@@ -178,7 +178,7 @@ export class Post {
     this.rt.setSize(W, H);
     this.ao.setSize(Math.max(4, W >> 1), Math.max(4, H >> 1));
     this.ao2.setSize(Math.max(4, W >> 1), Math.max(4, H >> 1));
-    this.bloom.setSize(Math.max(4, W >> 1), Math.max(4, H >> 1));
+    this.bloom.setSize(Math.max(4, W >> 2), Math.max(4, H >> 2));
     this.mAO.uniforms.px.value.set(2 / W, 2 / H);
     this.mBlur.uniforms.px.value.set(2 / W, 2 / H);
     this.mOut.uniforms.res.value.set(W, H);

@@ -27,7 +27,7 @@ export class Game {
     this.reset();
   }
   rope(b) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 9, 6), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 })); m.position.set(b.x + 2.2, CITY_H + 5.4, -5.4); this.world.scene.add(m); }
-  crowdCap() { return { baja: 26, media: 50, alta: 72, ultra: 82 }[this.opt?.calidad] ?? 72; }
+  crowdCap() { return { baja: 18, media: 30, alta: 42, ultra: 56 }[this.opt?.calidad] ?? 42; }
   applyCrowd() { const cap = this.crowdCap(); for (const a of this.actors || []) if (a.crowdIdx !== undefined) { const hide = !!this.flags?.exodo || a.crowdIdx >= cap; if (a.gone !== hide) { a.gone = hide; if (hide) a.dropBody(); } } }
 
   /* ================= partida ================= */

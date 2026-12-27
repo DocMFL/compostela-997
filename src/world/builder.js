@@ -6,7 +6,27 @@ import { makeRng, vnoise } from '../core/util.js';
 
 /** Metros que cubre una repetición de cada textura. */
 const TILE = { sillar: 2, marmol: 1.5, mamposteria: 2, laja: 2.5, revoco: 2.2, barro: 2, madera: 2, tablon: 1.8, viga: 2, porton: 2, paja: 2.5, losa: 2.6, tierra: 1.4, empedrado: 1.6, enlosado: 2, hierro: 0.6, oro: 0.5, tela: 0.3, lana: 0.3, saco: 0.3, cuero: 0.4, corteza: 1, hierba: 2, roca: 2, ascua: 1 };
-const CH = 56, _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m3 = new THREE.Matrix3(), _c = new THREE.Color();
+const CH = 64, _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m3 = new THREE.Matrix3(), _c = new THREE.Color();
+
+/** Mallas de detalle fotogramétrico pequeño para recorte por distancia y exclusión del espejo del agua. */
+export const DETAIL = [];
+
+const NO_SHADOW_MODELS = new Set([
+  'wooden_lantern_01', 'lantern_chandelier_01', 'metal_jug', 'ceramic_pot',
+  'treasure_chest', 'wooden_candlestick', 'wooden_bowl_01', 'wooden_bucket_01',
+  'wooden_bucket_02', 'wicker_basket_01', 'wooden_stool_01', 'wooden_table_02',
+  'food_apple_01', 'wooden_bookshelf_worn', 'wooden_crate_01', 'wooden_crate_02',
+  'wooden_ladder_02', 'wine_barrel_01', 'rock_moss_set_01', 'rock_moss_set_02',
+  'stone_fire_pit',
+]);
+
+const DETAIL_MODELS = new Set([
+  'wooden_lantern_01', 'lantern_chandelier_01', 'metal_jug', 'ceramic_pot',
+  'treasure_chest', 'wooden_candlestick', 'wooden_bowl_01', 'wooden_bucket_01',
+  'wooden_bucket_02', 'wicker_basket_01', 'wooden_stool_01', 'wooden_table_02',
+  'food_apple_01', 'wooden_bookshelf_worn', 'wooden_crate_01', 'wooden_crate_02',
+  'wooden_ladder_02', 'wine_barrel_01', 'stone_fire_pit',
+]);
 
 /**
  * Acumula geometría estática y la funde por material y zona.
@@ -30,7 +50,9 @@ export class Builder {
 
   /** Añade una geometría de three (con uv) transformada por la pila y por `local`. */
   geo(mat, g, local, color = 0xffffff, grime = 0) {
-    const M = local ? this.m.clone().multiply(local) : this.m, e = M.elements, key = `${mat}|${Math.floor(e[12] / CH)}|${Math.floor(e[14] / CH)}`;
+    const M = local ? this.m.clone().multiply(local) : this.m, e = M.elements;
+    const ch = mat.startsWith('glb:') && DETAIL_MODELS.has(mat.split(':')[1]) ? 36 : CH;
+    const key = `${mat}|${Math.floor(e[12] / ch)}|${Math.floor(e[14] / ch)}`;
     let b = this.buckets.get(key); if (!b) this.buckets.set(key, (b = { mat, p: [], n: [], u: [], c: [], i: [] }));
     const base = b.p.length / 3, P = g.attributes.position, Nn = g.attributes.normal, UVv = g.attributes.uv; _m3.getNormalMatrix(M); _c.set(color);
     let y0 = Infinity, y1 = -Infinity; if (grime) for (let i = 0; i < P.count; i++) { y0 = Math.min(y0, P.getY(i)); y1 = Math.max(y1, P.getY(i)); }
@@ -143,17 +165,28 @@ export class Builder {
     for (const yy of o.big ? [0.4, h * 0.5, h - 0.6] : [0.32, h - 0.42]) for (const s of [1, -1]) { bl.box('hierro', w * 0.44, yy, s * 0.047, w * 0.84, 0.065, 0.012); bl.ball('hierro', w * 0.86, yy + 0.03, s * 0.047, 0.055, 0.055, 0.012, { seg: 8 }); }
     if (o.big) for (const yy of [0.7, h * 0.65]) bl.box('viga', w / 2, yy, -0.12, w * 0.96, 0.22, 0.12);
     else for (const s of [1, -1]) { const rg = new THREE.TorusGeometry(0.075, 0.011, 6, 18); bl.geo('hierro', rg, new THREE.Matrix4().makeRotationX(s * 0.12).setPosition(w - 0.14, h * 0.47, s * 0.062)); bl.ball('hierro', w - 0.14, h * 0.47 + 0.075, s * 0.05, 0.028, 0.028, 0.014, { seg: 7 }); }
-    bl.flush(g);
+    bl.flush(g, { castShadow: !!o.big });
     const c = this.phys.add(P.x + Math.cos(g.rotation.y) * (w / 2), P.z - Math.sin(g.rotation.y) * (w / 2), w / 2, 0.08, g.rotation.y, P.y, P.y + h, { noNav: true });
     const d = { group: g, col: c, base: g.rotation.y, open: 0, target: 0, dir: o.dir ?? 1, w, x: c.x, y: P.y, z: c.z, locked: o.locked || 0, name: o.name, owner: o.owner, big: o.big, rear: o.rear };
     this.doors.push(d); return d;
   }
-  flush(parent) {
+  flush(parent, { castShadow = true } = {}) {
     for (const b of this.buckets.values()) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i);
-      const m = new THREE.Mesh(g, MAT[b.mat]); if (!m.material) throw new Error('Sin material ' + b.mat); m.castShadow = b.mat !== 'ascua'; m.receiveShadow = true; m.matrixAutoUpdate = parent.isScene ? false : m.matrixAutoUpdate; parent.add(m);
+      const m = new THREE.Mesh(g, MAT[b.mat]); if (!m.material) throw new Error('Sin material ' + b.mat);
+      const glbId = b.mat.startsWith('glb:') ? b.mat.split(':')[1] : null;
+      m.castShadow = castShadow && b.mat !== 'ascua' && (!glbId || !NO_SHADOW_MODELS.has(glbId));
+      m.receiveShadow = true;
+      m.matrixAutoUpdate = parent.isScene ? false : m.matrixAutoUpdate;
+      if (parent.isScene && glbId && DETAIL_MODELS.has(glbId)) {
+        g.computeBoundingSphere();
+        m.boundingSphere = g.boundingSphere;
+        m.userData.cullDist = 42;
+        DETAIL.push(m);
+      }
+      parent.add(m);
     }
     this.buckets.clear();
   }

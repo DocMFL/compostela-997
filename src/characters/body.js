@@ -230,13 +230,13 @@ export function makeBody(o, initLod = 0) {
   const cloths = [null, null], clothOf = (l) => (cloths[l] ??= add(dress(P, o, l), clothMaterial())); let fur = null, lod = -1, fist = false;
   const body = {
     root, mesh, bones, scale: s, hipY: P.hipY, eyeH: P.eyeH * s, preset: P, opts: o, skin, det,
-    setFist(v) { if (fist === v) return; fist = v; if (lod !== 1) skin.geometry = v ? P.fist : P.skin; },
-    /** 0 = cerca (barba en capas), 1 = media distancia, 2 = lejos. */
+    setFist(v) { if (fist === v) return; fist = v; if (lod === 0) skin.geometry = v ? P.fist : P.skin; },
+    /** 0 = cerca (barba en capas y malla alta), 1 = media distancia (malla ligera + sombra de ropa), 2 = lejos. */
     setLod(l) {
-      if (l === lod) return; lod = l; const far = l >= 2 ? 1 : 0; skin.geometry = far ? P.lod : fist ? P.fist : P.skin;
+      if (l === lod) return; lod = l; const far = l >= 1 ? 1 : 0; skin.geometry = far ? P.lod : fist ? P.fist : P.skin;
       const cm = clothOf(far); cm.visible = true; cm.castShadow = l < 2;
       if (cloths[1 - far]) { cloths[1 - far].visible = false; cloths[1 - far].castShadow = false; }
-      det.visible = l < 3; det.castShadow = l < 2 && hairOn; skin.castShadow = l < 2;
+      det.visible = l < 2; det.castShadow = false; skin.castShadow = l === 0;
       if (o.beard && l === 0 && !fur) { fur = add(beard(P, o.beard, o.beardC ?? hairC), furMaterial()); fur.castShadow = false; } if (fur) fur.visible = l === 0;
     },
     attach(obj, side = 'R') { obj.position.set(side === 'R' ? 0.022 : -0.022, -0.082, 0.004); bones['hand' + side].add(obj); return obj; },

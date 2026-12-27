@@ -204,8 +204,8 @@ export class Terrain {
 
     const geom = new THREE.PlaneGeometry(WORLD * 2 + 100, WORLD * 2 + 100);
     this.water = new Water(geom, {
-      textureWidth: 512,
-      textureHeight: 512,
+      textureWidth: 256,
+      textureHeight: 256,
       waterNormals: wn,
       sunDirection: new THREE.Vector3(0.4, 0.8, 0.3).normalize(),
       sunColor: 0xffe8c2,
@@ -216,18 +216,27 @@ export class Terrain {
     this.water.rotation.x = -Math.PI / 2;
     this.water.position.y = WATER_Y;
     this.water.material.uniforms.size.value = 3.2;
-    // Regulación inteligente: sólo recalcula el espejo planar cuando el jugador está cerca de un río y al aire libre
+    // Regulación inteligente: sólo recalcula el espejo planar fuera de la muralla y cerca de un río, ocultando detalle pequeño
     const origBefore = this.water.onBeforeRender;
+    const terrain = this;
     this._waterFrame = 0;
+    this._mirrorHide = [];
     this.water.userData.reflected = false;
     this.water.userData.skipReflect = false;
     this.water.onBeforeRender = function (renderer, scene, camera) {
       if (this.userData.reflected && this.userData.skipReflect) return;
       this.userData.reflected = true;
+      const hidden = [];
+      for (const list of terrain._mirrorHide) {
+        for (const m of list) if (m.visible) { m.visible = false; hidden.push(m); }
+      }
       origBefore.call(this, renderer, scene, camera);
+      for (const m of hidden) m.visible = true;
     };
     this.group.add(this.water);
   }
+
+  setMirrorHideLists(...lists) { this._mirrorHide = lists; }
 
   updateWater(dt, sky, cam, indoor) {
     if (!this.water?.material?.uniforms) return;
@@ -240,9 +249,10 @@ export class Terrain {
       lerp(0.115, 0.032, sky.night || 0),
       lerp(0.105, 0.048, sky.night || 0),
     );
-    const dRiver = Math.min(...RIVERS.map((r) => distPolyline(r, cam.x, cam.z).d));
-    this._waterFrame = (this._waterFrame + 1) & 1;
-    this.water.userData.skipReflect = indoor || dRiver > 155 || this._waterFrame === 1;
+    const inCity = inPolygon(WALL, cam.x, cam.z);
+    const dRiver = inCity ? 999 : Math.min(...RIVERS.map((r) => distPolyline(r, cam.x, cam.z).d));
+    this._waterFrame = (this._waterFrame + 1) & 3;
+    this.water.userData.skipReflect = indoor || inCity || dRiver > 75 || this._waterFrame !== 0;
   }
 
   /** Quita la hierba bajo los edificios. */
@@ -266,7 +276,7 @@ export class Terrain {
     }
     const hm = new THREE.DataTexture(data, W, W, THREE.RGBAFormat, THREE.HalfFloatType);
     hm.minFilter = hm.magFilter = THREE.LinearFilter; hm.needsUpdate = true; this.heightTex = hm;
-    const L = 76, COUNT = 34000, rng = makeRng(8), pos = [], uv = [], idx = [];
+    const L = 68, COUNT = 22000, rng = makeRng(8), pos = [], uv = [], idx = [];
     for (let q = 0; q < 3; q++) { const a = (q / 3) * Math.PI, c = Math.cos(a) * 0.5, z = Math.sin(a) * 0.5, o = (q - 1) * 0.12, base = pos.length / 3; for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { pos.push((u * 2 - 1) * c - z * o * 2, v, (u * 2 - 1) * z + c * o * 2); uv.push(u, v); } idx.push(base, base + 1, base + 2, base, base + 2, base + 3); }
     const g = new THREE.InstancedBufferGeometry(); g.setIndex(idx);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));

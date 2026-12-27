@@ -23,7 +23,7 @@ export class Actor {
   /* ---------- cuerpo ---------- */
   ensureBody(d) {
     if (this.body || this.gone) return; const g = this.g; if (g.bodyBudget <= 0 && d > 8) return; g.bodyBudget--;
-    const initLod = d < 6 ? 0 : d < 22 ? 1 : 2;
+    const initLod = d < 5.5 ? 0 : d < 16 ? 1 : 2;
     const b = (this.body = makeBody({ ...this.def.look, seed: this.def.look.seed ?? this.i + 3 }, initLod)); this.anim = new Anim(b, (this.i * 0.377) % 1); g.world.scene.add(b.root); this.anim.step = () => { if (this.d < 16) g.audio.play(g.surface(this.pos), this.pos, this.def.look.mail ? 1 : 0.8); if (this.def.look.mail && this.d < 7) g.audio.play('malla', this.pos); };
     if (this.weapon) { this.wep = makeWeapon(this.weapon.m); this.hold(this.weapon.m === 'lanza'); } if (this.def.item) { this.tool = makeWeapon(this.def.item); b.attach(this.tool); } if (this.shield) { this.sh = makeWeapon(this.def.adarga ? 'adarga' : 'escudo'); this.back(); } if (this.def.antorcha) { this.tor = makeWeapon('antorcha'); b.attach(this.tor, 'L'); this.fire = g.world.fires.add({ x: 0, y: -50, z: 0, size: 0.3, light: 0.8 }); }
     if (this.dead || this.ko) { this.anim.dead = 9; for (let k = 0; k < 30; k++) this.anim.update(0.1); } this.anim.first = !this.dead;
@@ -45,7 +45,7 @@ export class Actor {
   /* ---------- bucle ---------- */
   update(dt) {
     if (this.gone) return; const g = this.g, P = g.player; const ref = g.cine ? g.cam.position : P.pos; this.d = dist2(this.pos, ref); if (this.ko && g.day * 24 + g.hour > this.wake) { this.ko = false; this.hp = this.maxHp * 0.6; this.dropBody(); this.calm(); }
-    if (this.d < 68) this.ensureBody(this.d); else if (this.d > 96 && this.body) this.dropBody();
+    if (this.d < 44) this.ensureBody(this.d); else if (this.d > 58 && this.body) this.dropBody();
     if (this.dead || this.ko) { if (this.body) this.pose(dt); return; }
     const near = this.d < 78; if (!near && (this.i + g.frame) % 14) return; if (!near) dt *= 14;
     if (this.barkT > 0) this.barkT = Math.max(0, this.barkT - dt);
@@ -149,7 +149,7 @@ export class Actor {
     if (this.d < 50 || v) this.snap = false;
   }
   pose(dt) {
-    const g = this.g, b = this.body, A = this.anim, P = g.player; b.root.position.copy(this.pos); b.root.rotation.y = this.yaw; const l = this.busy ? 0 : this.d < 6 ? 0 : this.d < 22 ? 1 : this.d < 56 ? 2 : 3; b.setLod(l); const vis = g.inView(this.pos, 1.6); b.root.visible = vis || this.d < 4; if (!b.root.visible && this.d > 6) { this.skip = (this.skip || 0) + dt; if (this.skip < 0.25) return; dt = this.skip; this.skip = 0; } else if (this.d > 26 && !this.busy) { this.skip = (this.skip || 0) + dt; if (this.skip < (this.d > 44 ? 0.08 : 0.045)) return; dt = this.skip; this.skip = 0; }
+    const g = this.g, b = this.body, A = this.anim, P = g.player; b.root.position.copy(this.pos); b.root.rotation.y = this.yaw; const l = this.busy ? 0 : this.d < 5.5 ? 0 : this.d < 16 ? 1 : this.d < 36 ? 2 : 3; b.setLod(l); const vis = g.inView(this.pos, 1.6); b.root.visible = vis || this.d < 4; if (!b.root.visible && this.d > 6) { this.skip = (this.skip || 0) + dt; if (this.skip < 0.25) return; dt = this.skip; this.skip = 0; } else if (this.d > 26 && !this.busy) { this.skip = (this.skip || 0) + dt; if (this.skip < (this.d > 44 ? 0.08 : 0.045)) return; dt = this.skip; this.skip = 0; }
     A.speed = this.speed; A.act = this.act; if (!this.busy) this.last = this.act; A.combat = this.state === 'lucha'; A.dir = this.atk ? this.atk.dir : this.guard; A.phase = this.atk ? this.atk.ph : null; this.blk = Math.max(0, (this.blk || 0) - dt); A.block = this.blk > 0 ? 1 : 0; if (this.speed > 0.3 && this.weapon?.m === 'lanza' && this.state !== 'lucha') A.act = 'guardia';
     const see = this.d < 5.5 && !this.dead && this.act !== 'dormir' && this.act !== 'rezar', dy = wrapAngle(Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z) - this.yaw); A.lookY = damp(A.lookY, see && Math.abs(dy) < 1.5 ? clamp(dy, -1, 1) : 0, 5, dt); A.lookX = damp(A.lookX, see ? clamp(-Math.atan2(P.eye - 0 - (this.pos.y + b.eyeH), Math.max(0.6, this.d)), -0.5, 0.5) : 0, 5, dt);
     const speakingNow = (this.busy && !g.talk.nuno && g.talk.speaking > 0) || this.barkT > 0;

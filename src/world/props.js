@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { MODEL } from '../render/assets.js';
 import { MAT } from '../render/textures.js';
+import { DETAIL } from './builder.js';
 
 export function inside(b, x, z, hx, hz, h, o = {}) {
   const p = b.world(x, 0, z);
@@ -394,6 +395,9 @@ export const P = {
     if (parts.length) {
       const g = new THREE.Group(); g.position.copy(p); g.rotation.y = b.rot + ry; g.scale.setScalar(s);
       for (const q of parts) { const m = new THREE.Mesh(q.geo, MAT[q.key] ?? q.mat); m.castShadow = false; m.receiveShadow = true; g.add(m); }
+      g.boundingSphere = new THREE.Sphere(p.clone(), 3.2 * s);
+      g.userData.cullDist = 38;
+      DETAIL.push(g);
       b.dynamic.push(g);
     }
     b.solid(x, 0, z, 2.8 * s, 0.35 * s, 0.35 * s, ry);

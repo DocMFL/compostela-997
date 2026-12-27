@@ -90,22 +90,22 @@ export class Sky {
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), this.mat); this.dome.frustumCulled = false; this.dome.renderOrder = -10; scene.add(this.dome);
     if (camera) {
       this.csm = new CSM({
-        maxFar: 165,
-        cascades: 3,
+        maxFar: 78,
+        cascades: 2,
         mode: 'practical',
         parent: scene,
-        shadowMapSize: 1536,
-        shadowBias: -0.00022,
+        shadowMapSize: 1024,
+        shadowBias: -0.00024,
         lightDirection: new THREE.Vector3(0.4, -0.8, 0.3).normalize(),
         lightIntensity: 3.2,
-        lightMargin: 85,
+        lightMargin: 28,
         camera,
       });
       this.csm.fade = true;
       for (let i = 0; i < this.csm.lights.length; i++) {
         const s = this.csm.lights[i].shadow;
-        s.bias = i === 0 ? -0.00018 : i === 1 ? -0.00032 : -0.0005;
-        s.normalBias = i === 0 ? 0.022 : i === 1 ? 0.036 : 0.055;
+        s.bias = i === 0 ? -0.0002 : -0.00042;
+        s.normalBias = i === 0 ? 0.024 : 0.044;
       }
       ACTIVE_CSM = this.csm;
       this.sun = this.csm.lights[0];
@@ -152,7 +152,7 @@ export class Sky {
   triggerLightning() { this.lightning = 1.0; }
   setShadow(size) {
     if (this.csm) {
-      const sz = Math.min(2048, Math.max(768, Math.round(size * 0.75)));
+      const sz = Math.min(1536, Math.max(512, Math.round(size * 0.5)));
       this.csm.shadowMapSize = sz;
       for (const l of this.csm.lights) { l.shadow.mapSize.set(sz, sz); l.shadow.map?.dispose(); l.shadow.map = null; }
       this.csm.updateFrustums();
