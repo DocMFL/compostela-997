@@ -218,7 +218,7 @@ const SPH = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.35);
  * Crea un personaje. Opciones: pre (fisonomía), hairC, bald, tonsure, beard 0..1, tunic, sleeves, pants, boots, bootH, belt, sash, trim, len, robe, wide, lino,
  * mail ('corta'|'larga'), gamb, surcoat, cloak, hood, coif, helmet ('nasal'|'yelmo'|'turbante'), hat ('velo'|'gorro'|'solideo'|'mitra'), apron, bib, knife, scale, seed
  */
-export function makeBody(o) {
+export function makeBody(o, initLod = 0) {
   const P = preset(o.pre ?? 'joven'), { bones, skeleton: sk } = skeleton(P), root = new THREE.Group(), mesh = new THREE.Group(); root.add(mesh); mesh.add(bones.hips); mesh.updateMatrixWorld(true); const s = o.scale ?? 1; root.scale.setScalar(s);
   const covered = o.hood || o.coif || (o.helmet && o.helmet !== 'x') || ['velo', 'mitra'].includes(o.hat), hairC = o.hairC ?? 0x2e1d12, ident = new THREE.Matrix4(), [, , zf, zb, eyeY, chinY] = P.head;
   const add = (g, m) => { const q = new THREE.SkinnedMesh(g, m); q.boundingSphere = SPH; q.bind(sk, ident); q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; mesh.add(q); return q; };
@@ -232,13 +232,16 @@ export function makeBody(o) {
     setFist(v) { if (fist === v) return; fist = v; if (lod !== 1) skin.geometry = v ? P.fist : P.skin; },
     /** 0 = cerca (barba en capas), 1 = media distancia, 2 = lejos. */
     setLod(l) {
-      if (l === lod) return; lod = l; const far = l >= 2 ? 1 : 0; skin.geometry = far ? P.lod : fist ? P.fist : P.skin; clothOf(far).visible = true; if (cloths[1 - far]) cloths[1 - far].visible = false; det.visible = l < 3; det.castShadow = l < 2 && hairOn; skin.castShadow = l < 2;
+      if (l === lod) return; lod = l; const far = l >= 2 ? 1 : 0; skin.geometry = far ? P.lod : fist ? P.fist : P.skin;
+      const cm = clothOf(far); cm.visible = true; cm.castShadow = l < 2;
+      if (cloths[1 - far]) { cloths[1 - far].visible = false; cloths[1 - far].castShadow = false; }
+      det.visible = l < 3; det.castShadow = l < 2 && hairOn; skin.castShadow = l < 2;
       if (o.beard && l === 0 && !fur) { fur = add(beard(P, o.beard, o.beardC ?? hairC), furMaterial()); fur.castShadow = false; } if (fur) fur.visible = l === 0;
     },
     attach(obj, side = 'R') { obj.position.set(side === 'R' ? 0.022 : -0.022, -0.082, 0.004); bones['hand' + side].add(obj); return obj; },
     dispose() { root.removeFromParent(); for (const c of cloths) c?.geometry.dispose(); dg.dispose(); fur?.geometry.dispose(); skM.dispose(); dM.dispose(); sk.dispose(); },
   };
-  body.setLod(0); return body;
+  body.setLod(initLod); return body;
 }
 export { FAB };
 

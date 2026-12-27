@@ -1,0 +1,446 @@
+[
+  {
+    "Name": "cenizas",
+    "Title": "Cenizas de Iria",
+    "bIsMainQuest": true,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Sigue la calzada hacia el norte, hasta Compostela",
+        "JournalEntry": "Iria ya no existe. Me queda la calzada, un bastón y el nombre de la ciudad donde cuelga la campana de mi padre.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 9200,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Alguien grita en la granja quemada",
+        "JournalEntry": "Hay humo reciente y gritos junto a la calzada. Podría pasar de largo. Ya pasé de largo una vez, en Iria.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 1400,
+          "Y": 20500,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 30,
+        "Objective": "Habla con la mujer de la granja",
+        "JournalEntry": "El saqueador ya no molestará a nadie. La mujer sigue acurrucada contra el muro.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 1400,
+          "Y": 20500,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 40,
+        "Objective": "Preséntate ante la guardia de la Puerta de la Mámoa",
+        "JournalEntry": "Elvira dice que quienes quemaron su granja llevaban capas de la ciudad, no turbantes. Alguien de Compostela debería oírlo. La puerta sur es la de la Mámoa.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 9000,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Estoy dentro de los muros. Lope me manda al obispo: quien trae noticias de Iria tiene audiencia.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "pastor",
+    "Title": "El pastor y el rebaño",
+    "bIsMainQuest": true,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Habla con el obispo Pedro de Mezonzo",
+        "JournalEntry": "El obispo recibe en su palacio, al noroeste de la basílica. A mediodía predica en el templo; de noche reza en sus aposentos.",
+        "TargetNpcId": "mezonzo",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Preséntate al capitán Ordoño en el patio de armas",
+        "JournalEntry": "Mezonzo no pregunta si vendrán, sino cuándo. Me envía al capitán Ordoño: necesita ojos fuera de los muros y ninguno de los suyos conoce la ribera de Iria.",
+        "TargetNpcId": "ordono",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 30,
+        "Objective": "Entrena con Bermudo",
+        "JournalEntry": "Ordoño no manda a nadie a morir sin saber al menos por dónde se coge la espada. Bermudo, el maestro de armas, tiene que darme el visto bueno.",
+        "TargetNpcId": "bermudo",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 40,
+        "Objective": "Vuelve con el capitán Ordoño",
+        "JournalEntry": "Bermudo dice que peleo como un campanero: tarde, pero fuerte. Con eso basta.",
+        "TargetNpcId": "ordono",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Tengo una espada mellada, un casco prestado y un encargo que nadie más quiso.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "niebla",
+    "Title": "Ojos en la niebla",
+    "bIsMainQuest": true,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Entra en el campamento cordobés y registra la tienda del caíd",
+        "JournalEntry": "La vanguardia de Almanzor acampa al suroeste, pasada la Mámoa. Ordoño quiere saber qué esperan. De noche hay menos ojos; agachado y sin antorcha, menos todavía. Xoana, la meiga del bosque del oeste, quizá sepa cómo hacer dormir a un campamento.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": -11800,
+          "Y": 24600,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Lleva la carta al capitán Ordoño",
+        "JournalEntry": "En la mesa del caíd había una carta con lacre verde. Alguien de Compostela ha vendido una poterna.",
+        "TargetNpcId": "ordono",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Ordoño ha leído la carta dos veces. La segunda, en voz baja.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "judas",
+    "Title": "El Judas de Compostela",
+    "bIsMainQuest": true,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Busca pistas sobre el autor de la carta",
+        "JournalEntry": "Tengo tres hilos: el lacre verde, que alguien habrá vendido; la letra de escribano, que alguien reconocerá en el scriptorium de Pinario; y las lenguas sueltas de la taberna. Cuando tenga dos pruebas podré acusar ante el obispo.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 100,
+          "Y": 2500,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Acusa al traidor ante el obispo, o enfréntate a él",
+        "JournalEntry": "Las pruebas apuntan en una dirección. Puedo llevarlas al obispo o hablar antes con quien creo culpable.",
+        "TargetNpcId": "mezonzo",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "El asunto de la carta está cerrado. Para bien o para mal, lo sabremos cuando ardan las tres hogueras.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "exodo",
+    "Title": "El éxodo",
+    "bIsMainQuest": true,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Prepara la evacuación",
+        "JournalEntry": "El obispo sacará a la gente hacia las montañas, y con ella las reliquias. Faltan tres cosas: bálsamos para fray Ramiro, el hierro que los bandidos le robaron a Tegra, y que Paio, el juez de Sar, acepte abandonar la aldea.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Dile al obispo que todo está listo",
+        "JournalEntry": "Bálsamos, hierro y carros. No queda nada por hacer salvo irse.",
+        "TargetNpcId": "mezonzo",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Los vi marchar por la Puerta del Camino: carros, vacas, niños dormidos y un obispo a pie. Compostela nunca había hecho tan poco ruido.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "campanas",
+    "Title": "La noche de las campanas",
+    "bIsMainQuest": true,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Habla con Ordoño cuando estés preparado",
+        "JournalEntry": "Quedamos veinte. El plan no es vencer: es que miren hacia aquí mientras los demás se alejan. Cuando hable con Ordoño ya no habrá vuelta atrás.",
+        "TargetNpcId": "ordono",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Toca la campana de tu padre en la basílica",
+        "JournalEntry": "Tres hogueras en la Mámoa. Hay que tocar a rebato: la soga cuelga a los pies de la nave, junto a la entrada.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": -1000,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 30,
+        "Objective": "Defiende la Puerta de la Mámoa",
+        "JournalEntry": "El ariete golpea la puerta sur. Aguantar. Cada golpe es una legua más para los carros.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 7600,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 40,
+        "Objective": "Retírate a la basílica",
+        "JournalEntry": "La puerta ha caído. Ordoño ha dado la orden: al templo, y que Santiago nos ampare.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": -1000,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 50,
+        "Objective": "Habla con Martiño junto al sepulcro",
+        "JournalEntry": "Ocho días han estado derribando la ciudad piedra a piedra. Aquí dentro solo quedamos el viejo Martiño y yo. Hoy viene él.",
+        "TargetNpcId": "martino",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Se acabó.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "dados",
+    "Title": "Seis huesos",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Gana a Breixo a los dados",
+        "JournalEntry": "Breixo juega en la taberna de Aldonza. Dice que nunca hace trampas; que los dados, a veces, sí.",
+        "TargetNpcId": "breixo",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Le he ganado tres veces a Breixo. A cambio de no contarlo, me ha contado él otras cosas.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "moura",
+    "Title": "El oro de la moura",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Deja hidromiel en A Mámoa, de noche",
+        "JournalEntry": "Xoana dice que bajo el dolmen de A Mámoa vive una moura que peina sus cabellos con un peine de oro. A quien le lleva algo dulce después de medianoche le paga; a quien le lleva hierro le cobra.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": -7800,
+          "Y": 16800,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "No sé qué vi en A Mámoa. Pesa media libra y es de oro.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "concha",
+    "Title": "La concha del franco",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Encuentra a Xan en el molino de Sar",
+        "JournalEntry": "A Guilhem, un peregrino de Tolosa, le han robado una concha de plata con una reliquia. Un ratero llamado Xan duerme en el molino.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 15800,
+          "Y": 12800,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Devuelve la concha a Guilhem",
+        "JournalEntry": "Tengo la concha. Guilhem espera junto a la Puerta del Camino.",
+        "TargetNpcId": "guilhem",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Guilhem ha recuperado su concha. Dice que ahora ya puede morir en Compostela; le he pedido que no tenga prisa.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "arqueria",
+    "Title": "Ojo y tejo",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Supera la marca de Bermudo en las dianas (12 puntos)",
+        "JournalEntry": "Bermudo apuesta a que no hago doce puntos con cinco flechas. Las dianas están en el patio de armas.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 3800,
+          "Y": 5600,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Bermudo pagó. Contó las monedas tres veces, pero pagó.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  }
+]

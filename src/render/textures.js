@@ -62,16 +62,18 @@ export function photo(set, o = {}) {
       varying vec3 vWp; varying vec3 vWn; uniform sampler2D tN,tA; uniform float uWetV,uRelief; vec3 gArm; float gWet; vec2 pUv,pDx,pDy; ${VN} ${GRAD}`)
       .replace('#include <map_fragment>', `
       { vec3 N0=normalize(vNormal); frame(-vViewPosition,vMapUv,N0); pUv=vMapUv; pDx=dFdx(vMapUv); pDy=dFdy(vMapUv); float dist=length(vViewPosition);
-        ${relief ? `float R=${relief.toFixed(4)}*uRelief*(1.-smoothstep(9.,17.,dist)); vec3 V=vViewPosition/dist; float nv=dot(N0,V); if(R>.0005&&nv>.06){ vec3 lat=-(V-N0*nv)/max(nv,.28); vec2 dv=vec2(dot(gGU,lat),dot(gGV,lat))*R; float n=mix(18.,7.,nv), st=1./n, d=0., h=0., ph=0.; vec2 uv=vMapUv; for(int i=0;i<18;i++){ h=1.-(textureGrad(map,uv,pDx,pDy).a*1.7-.7); if(d>=h||float(i)>=n) break; ph=h-d; d+=st; uv+=dv*st; } float over=d-h; float k=over/max(over+ph,1e-4); pUv=uv-dv*st*clamp(k,0.,1.); }` : ''}
-        vec4 S=textureGrad(map,pUv,pDx,pDy); gArm=textureGrad(tA,pUv,pDx,pDy).rgb; vec3 c=S.rgb; vec3 avg=textureLod(map,pUv,12.).rgb;
-        vec3 big=texture2D(map,vMapUv*.137+.31).rgb; c*=mix(vec3(1.),clamp(big/max(avg,vec3(.01)),.35,2.),${macro.toFixed(2)}); float mac=vn(vWp.xz*.31+vWp.y*.27); c*=mix(1.,.72+mac*.56,${(macro * 1.2).toFixed(2)});
+        ${relief ? `float R=${relief.toFixed(4)}*uRelief*(1.-smoothstep(5.5,11.,dist)); if(R>.0005){ vec3 V=vViewPosition/max(dist,.001); float nv=dot(N0,V); if(nv>.08){ vec3 lat=-(V-N0*nv)/max(nv,.3); vec2 dv=vec2(dot(gGU,lat),dot(gGV,lat))*R; float st=.2, d=0., h=0., ph=0.; vec2 uv=vMapUv; for(int i=0;i<5;i++){ h=1.-(textureGrad(map,uv,pDx,pDy).a*1.7-.7); if(d>=h) break; ph=h-d; d+=st; uv+=dv*st; } float over=d-h; pUv=uv-dv*st*clamp(over/max(over+ph,1e-4),0.,1.); } }` : ''}
+        vec4 S=textureGrad(map,pUv,pDx,pDy); gArm=textureGrad(tA,pUv,pDx,pDy).rgb; vec3 c=S.rgb; vec3 avg=textureLod(map,pUv,10.).rgb;
+        vec3 big=texture2D(map,vMapUv*.137+.31).rgb; c*=mix(vec3(1.),clamp(big/max(avg,vec3(.01)),.38,1.85),${macro.toFixed(2)}); float mac=vn(vWp.xz*.31+vWp.y*.27); c*=mix(1.,.68+mac*.58,${(macro * 1.25).toFixed(2)});
+        // Envejecimiento gótico y humedad en grietas y zócalos
+        float grimeH=smoothstep(2.4,0.,vWp.y)*smoothstep(.3,.8,mac)*.24; c*=1.-grimeH;
         c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,${sat.toFixed(2)});
-        ${moss ? `float mm=vn(vWp.xz*.55+vWp.y*.8)*.55+vn(vWp.xy*2.3+vWp.z*2.1)*.3+vn(vWp.zy*7.)*.15; mm=smoothstep(.5,.78,mm+max(vWn.y,0.)*.22+(1.-S.a)*.35)*${moss.toFixed(2)}; vec3 mc=vec3(.085,.098,.03)*(.45+1.2*dot(S.rgb,vec3(.33))/max(dot(avg,vec3(.33)),.01)); c=mix(c,mc,mm*.8); gArm.g=mix(gArm.g,.98,mm);` : ''}
-        gWet=uWetV*${wet.toFixed(2)}; c*=1.-gWet*.38; diffuseColor.rgb*=c; }`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(gArm.g*roughness*${rough.toFixed(2)}+.02,.05,1.); roughnessFactor=mix(roughnessFactor,roughnessFactor*.42+max(vWn.y,0.)*-.08,gWet);`)
+        ${moss ? `float mm=vn(vWp.xz*.55+vWp.y*.8)*.6+vn(vWp.xy*2.5+vWp.z*2.1)*.4; mm=smoothstep(.48,.76,mm+max(vWn.y,0.)*.26+(1.-S.a)*.38)*${moss.toFixed(2)}; vec3 mc=vec3(.065,.088,.028)*(.45+1.25*dot(S.rgb,vec3(.33))/max(dot(avg,vec3(.33)),.01)); c=mix(c,mc,mm*.84); gArm.g=mix(gArm.g,.96,mm);` : ''}
+        gWet=uWetV*${wet.toFixed(2)}; c*=1.-gWet*.42; diffuseColor.rgb*=c; }`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(gArm.g*roughness*${rough.toFixed(2)}+.02,.04,1.); float pud=max(vWn.y,0.)*smoothstep(.52,.72,vn(vWp.xz*.55))*gWet; roughnessFactor=mix(mix(roughnessFactor,roughnessFactor*.38,gWet),.05,pud);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gArm.b*metalness;')
-      .replace('#include <normal_fragment_maps>', `{ vec3 nn=textureGrad(tN,pUv,pDx,pDy).xyz*2.-1.; nn.xy*=${nk.toFixed(2)}; vec3 N0=normal; normal=normalize(gT*nn.x+gB*nn.y+N0*max(nn.z,.2)); }`)
-      .replace('#include <aomap_fragment>', 'float ambientOcclusion=gArm.r; reflectedLight.indirectDiffuse*=ambientOcclusion; reflectedLight.indirectSpecular*=ambientOcclusion*ambientOcclusion; reflectedLight.directDiffuse*=mix(1.,ambientOcclusion,.35);');
+      .replace('#include <normal_fragment_maps>', `{ vec3 nn=textureGrad(tN,pUv,pDx,pDy).xyz*2.-1.; nn.xy*=${(nk * 1.18).toFixed(2)}; vec3 N0=normal; normal=normalize(gT*nn.x+gB*nn.y+N0*max(nn.z,.2)); }`)
+      .replace('#include <aomap_fragment>', 'float ambientOcclusion=gArm.r; reflectedLight.indirectDiffuse*=ambientOcclusion; reflectedLight.indirectSpecular*=ambientOcclusion*ambientOcclusion; reflectedLight.directDiffuse*=mix(1.,ambientOcclusion,.42);');
   };
   m.customProgramCacheKey = () => JSON.stringify([relief, moss, macro, sat, nk, rough, wet]); return m;
 }
@@ -82,28 +84,29 @@ const MODELS = ['treasure_chest', 'ornate_medieval_mace', 'ornate_medieval_dagge
 export async function buildMaterials(onStep) {
   const tasks = [...SETS.map((k) => async () => (TEX[k] = await loadSet(k))), ...MODELS.map((k) => () => loadModel(k)), loadHuman, ...skinTasks()];
   for (const k of ['hojas1', 'hojas2', 'hierba']) tasks.push(async () => (TEX[`f_${k}`] = { map: await loadTex(`f_${k}_c`, { srgb: true, wrap: false }), normalMap: await loadTex(`f_${k}_n`, { wrap: false }) }));
-  await pool(tasks, onStep, 8); TEX.hierro = bake(iron, { strength: 1 }); TEX.malla = bake(mail, { strength: 2.4 });
+  await pool(tasks, onStep, 8); TEX.hierro = bake(iron, { strength: 1.25 }); TEX.malla = bake(mail, { strength: 2.5 });
   TEX.brillo = radial([[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]);
   const D = THREE.DoubleSide;
-  MAT.sillar = photo(TEX.sillar, { relief: 0.022, moss: 0.35, sat: 0.5, tint: [1.55, 1.5, 1.42], macro: 0.4, nk: 1.15 }); MAT.marmol = photo(TEX.barro, { sat: 0.22, tint: [3.2, 3.05, 2.8], rough: 0.7, macro: 0.6 });
-  MAT.mamposteria = photo(TEX.mamposteria, { relief: 0.035, moss: 0.6, sat: 0.72, macro: 0.4, tint: [0.95, 0.9, 0.82] });
-  MAT.laja = photo(TEX.laja, { relief: 0.05, moss: 0.6, sat: 0.6, macro: 0.45, tint: [1.0, 0.97, 0.92] });
-  MAT.revoco = photo(TEX.revoco, { relief: 0.014, moss: 0.15, sat: 0.85 });
-  MAT.barro = photo(TEX.barro, { sat: 0.8 });
-  MAT.madera = photo(TEX.madera, { relief: 0.008, macro: 0.3, sat: 1.1, tint: [1.35, 1.2, 1.05] });
-  MAT.viga = photo(TEX.madera, { macro: 0.25, sat: 1.2, tint: [1.15, 0.95, 0.78], nk: 1.3 });
-  MAT.tablon = photo(TEX.tablon, { relief: 0.008, macro: 0.3 });
-  MAT.porton = photo(TEX.porton, { relief: 0.02, macro: 0.2, tint: 0xc9b49a });
-  MAT.paja = photo(TEX.paja, { relief: 0.05, moss: 0.35, macro: 0.5, tint: 0xd6cab4, side: D, nk: 1.3 });
-  MAT.losa = photo(TEX.losa, { relief: 0.03, moss: 0.5, macro: 0.5, tint: 0xb9b4ae });
-  MAT.tierra = photo(TEX.suelo, { relief: 0.01, tint: 0xffecd2, sat: 0.9 });
-  MAT.empedrado = photo(TEX.empedrado, { relief: 0.045, tint: 0xd8cfc0, sat: 0.8 });
-  MAT.enlosado = photo(TEX.enlosado, { relief: 0.02, sat: 0.22, tint: [2.3, 2.0, 1.6], rough: 0.85, macro: 0.3 });
-  MAT.corteza = photo(TEX.corteza, { moss: 0.5, macro: 0.2, tint: 0xf4ead8, nk: 1.4 });
-  MAT.hierba = photo(TEX.hierba, {}); MAT.roca = photo(TEX.roca, { relief: 0.02, moss: 0.7, sat: 0.35, tint: [2.6, 2.5, 2.35], macro: 0.3 });
-  MAT.hierro = photo(TEX.hierro, { macro: 0, tint: 0xb0aaa4 }); MAT.oro = photo(TEX.hierro, { macro: 0, tint: 0xffc060, rough: 0.7 });
-  MAT.tela = photo(TEX.lino, { side: D, macro: 0.1, wet: 0.7, metalness: 0 }); MAT.lana = photo(TEX.lana, { side: D, macro: 0.1, wet: 0.7, metalness: 0 }); MAT.saco = photo(TEX.arpillera, { side: D, macro: 0.1, tint: 0xc8a878, metalness: 0 }); MAT.cuero = photo(TEX.cuero, { side: D, macro: 0.15, metalness: 0 });
-  MAT.ascua = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.7, 0.35), vertexColors: true });
+  // Paleta gótica atlántica (granito envejecido, pizarra oscura, roble curado, hierro pavonado)
+  MAT.sillar = photo(TEX.sillar, { relief: 0.022, moss: 0.45, sat: 0.42, tint: [1.28, 1.24, 1.2], macro: 0.45, nk: 1.25 }); MAT.marmol = photo(TEX.barro, { sat: 0.2, tint: [2.7, 2.58, 2.42], rough: 0.65, macro: 0.6 });
+  MAT.mamposteria = photo(TEX.mamposteria, { relief: 0.032, moss: 0.72, sat: 0.58, macro: 0.48, tint: [0.82, 0.79, 0.75], nk: 1.2 });
+  MAT.laja = photo(TEX.laja, { relief: 0.042, moss: 0.74, sat: 0.48, macro: 0.5, tint: [0.82, 0.82, 0.84], nk: 1.22 });
+  MAT.revoco = photo(TEX.revoco, { relief: 0.012, moss: 0.28, sat: 0.7, tint: [0.88, 0.84, 0.78] });
+  MAT.barro = photo(TEX.barro, { sat: 0.72, tint: [0.9, 0.85, 0.8] });
+  MAT.madera = photo(TEX.madera, { relief: 0.008, macro: 0.35, sat: 0.95, tint: [1.05, 0.92, 0.8], nk: 1.2 });
+  MAT.viga = photo(TEX.madera, { macro: 0.3, sat: 0.9, tint: [0.82, 0.68, 0.56], nk: 1.38 });
+  MAT.tablon = photo(TEX.tablon, { relief: 0.008, macro: 0.32, tint: [0.92, 0.84, 0.75] });
+  MAT.porton = photo(TEX.porton, { relief: 0.018, macro: 0.25, tint: 0xa68e74, nk: 1.25 });
+  MAT.paja = photo(TEX.paja, { relief: 0.038, moss: 0.45, macro: 0.52, tint: 0xb6a88e, side: D, nk: 1.35 });
+  MAT.losa = photo(TEX.losa, { relief: 0.026, moss: 0.62, macro: 0.52, tint: 0x8d8e94, nk: 1.25 });
+  MAT.tierra = photo(TEX.suelo, { relief: 0.01, tint: 0xd9c6ae, sat: 0.8 });
+  MAT.empedrado = photo(TEX.empedrado, { relief: 0.038, tint: 0xb4aea4, sat: 0.65, nk: 1.25 });
+  MAT.enlosado = photo(TEX.enlosado, { relief: 0.018, sat: 0.2, tint: [1.85, 1.72, 1.52], rough: 0.75, macro: 0.35, nk: 1.2 });
+  MAT.corteza = photo(TEX.corteza, { moss: 0.62, macro: 0.25, tint: 0xd4c8b6, nk: 1.45 });
+  MAT.hierba = photo(TEX.hierba, { sat: 0.82, tint: [0.85, 0.9, 0.82] }); MAT.roca = photo(TEX.roca, { relief: 0.018, moss: 0.82, sat: 0.3, tint: [2.1, 2.05, 1.98], macro: 0.38, nk: 1.25 });
+  MAT.hierro = photo(TEX.hierro, { macro: 0, tint: 0x7c7b7e, rough: 0.72 }); MAT.oro = photo(TEX.hierro, { macro: 0, tint: 0xe6ad4c, rough: 0.58 });
+  MAT.tela = photo(TEX.lino, { side: D, macro: 0.14, wet: 0.75, metalness: 0, sat: 0.86 }); MAT.lana = photo(TEX.lana, { side: D, macro: 0.14, wet: 0.75, metalness: 0, sat: 0.86 }); MAT.saco = photo(TEX.arpillera, { side: D, macro: 0.14, tint: 0xb0946c, metalness: 0 }); MAT.cuero = photo(TEX.cuero, { side: D, macro: 0.18, metalness: 0, tint: 0xd8cec2 });
+  MAT.ascua = new THREE.MeshBasicMaterial({ color: new THREE.Color(6.2, 1.9, 0.32), vertexColors: true });
   // modelos fotogramétricos
   for (const id in MODEL) MODEL[id].forEach((p, i) => { const m = p.mat, k = `glb:${id}`; m.vertexColors = true; m.envMapIntensity = 1; if (m.alphaTest || m.transparent) { m.transparent = false; m.alphaTest = 0.4; m.side = D; } MAT[k] ??= m; if (MAT[k] !== m) MAT[(p.key = `${k}:${i}`)] = m; else p.key = k; if (m === MAT[k]) p.key = k; });
 }

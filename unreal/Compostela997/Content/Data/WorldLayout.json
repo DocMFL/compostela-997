@@ -1,0 +1,891 @@
+{
+  "meta": {
+    "project": "Compostela 997 — La campana de Airas",
+    "scaleCmPerMeter": 100,
+    "worldHalfSizeCm": 32000,
+    "cityPlateauHeightCm": 1400,
+    "waterLevelCm": 200
+  },
+  "wallVerticesCm": [
+    {
+      "X": -700,
+      "Y": 8200,
+      "Z": 1400
+    },
+    {
+      "X": -3800,
+      "Y": 7700,
+      "Z": 1400
+    },
+    {
+      "X": -6400,
+      "Y": 6000,
+      "Z": 1400
+    },
+    {
+      "X": -8200,
+      "Y": 3400,
+      "Z": 1400
+    },
+    {
+      "X": -8800,
+      "Y": 200,
+      "Z": 1400
+    },
+    {
+      "X": -8200,
+      "Y": -3200,
+      "Z": 1400
+    },
+    {
+      "X": -6200,
+      "Y": -6000,
+      "Z": 1400
+    },
+    {
+      "X": -3000,
+      "Y": -7600,
+      "Z": 1400
+    },
+    {
+      "X": 600,
+      "Y": -8000,
+      "Z": 1400
+    },
+    {
+      "X": 4200,
+      "Y": -7400,
+      "Z": 1400
+    },
+    {
+      "X": 7000,
+      "Y": -5400,
+      "Z": 1400
+    },
+    {
+      "X": 8700,
+      "Y": -1900,
+      "Z": 1400
+    },
+    {
+      "X": 8700,
+      "Y": -500,
+      "Z": 1400
+    },
+    {
+      "X": 8400,
+      "Y": 2800,
+      "Z": 1400
+    },
+    {
+      "X": 6600,
+      "Y": 5600,
+      "Z": 1400
+    },
+    {
+      "X": 4000,
+      "Y": 7400,
+      "Z": 1400
+    },
+    {
+      "X": 700,
+      "Y": 8200,
+      "Z": 1400
+    }
+  ],
+  "gates": [
+    {
+      "id": "sur",
+      "name": "Puerta de la Mámoa",
+      "seg": 16,
+      "locationCm": {
+        "X": 0,
+        "Y": 8200,
+        "Z": 1400
+      },
+      "rotationYawDeg": 0
+    },
+    {
+      "id": "este",
+      "name": "Puerta del Camino",
+      "seg": 11,
+      "locationCm": {
+        "X": 8700,
+        "Y": -1200,
+        "Z": 1400
+      },
+      "rotationYawDeg": 90
+    }
+  ],
+  "squares": [
+    {
+      "id": "plaza_basilica",
+      "locationCm": {
+        "X": -2900,
+        "Y": -800,
+        "Z": 1400
+      },
+      "radiusCm": 1300
+    },
+    {
+      "id": "mercado",
+      "locationCm": {
+        "X": 100,
+        "Y": 2500,
+        "Z": 1400
+      },
+      "radiusCm": 1400
+    }
+  ],
+  "houses": [
+    {
+      "id": "house_1",
+      "locationCm": {
+        "X": -1000,
+        "Y": 6600,
+        "Z": 1400
+      },
+      "rotationYawDeg": 90,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_2",
+      "locationCm": {
+        "X": -1000,
+        "Y": 5400,
+        "Z": 1400
+      },
+      "rotationYawDeg": 90,
+      "widthCm": 900,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_3",
+      "locationCm": {
+        "X": -900,
+        "Y": 4300,
+        "Z": 1400
+      },
+      "rotationYawDeg": 90,
+      "widthCm": 800,
+      "depthCm": 650,
+      "style": "piedra"
+    },
+    {
+      "id": "house_4",
+      "locationCm": {
+        "X": 1050,
+        "Y": 6800,
+        "Z": 1400
+      },
+      "rotationYawDeg": -90,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_5",
+      "locationCm": {
+        "X": 1100,
+        "Y": 5700,
+        "Z": 1400
+      },
+      "rotationYawDeg": -90,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_6",
+      "locationCm": {
+        "X": -2400,
+        "Y": 6000,
+        "Z": 1400
+      },
+      "rotationYawDeg": 11,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_7",
+      "locationCm": {
+        "X": -4000,
+        "Y": 5800,
+        "Z": 1400
+      },
+      "rotationYawDeg": 29,
+      "widthCm": 900,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_8",
+      "locationCm": {
+        "X": -4800,
+        "Y": 4000,
+        "Z": 1400
+      },
+      "rotationYawDeg": 69,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_9",
+      "locationCm": {
+        "X": -5200,
+        "Y": 2600,
+        "Z": 1400
+      },
+      "rotationYawDeg": 86,
+      "widthCm": 800,
+      "depthCm": 650,
+      "style": "piedra"
+    },
+    {
+      "id": "house_10",
+      "locationCm": {
+        "X": -5600,
+        "Y": -1000,
+        "Z": 1400
+      },
+      "rotationYawDeg": 90,
+      "widthCm": 900,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_11",
+      "locationCm": {
+        "X": -6000,
+        "Y": -2400,
+        "Z": 1400
+      },
+      "rotationYawDeg": 80,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_12",
+      "locationCm": {
+        "X": -7000,
+        "Y": 1200,
+        "Z": 1400
+      },
+      "rotationYawDeg": 92,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "palloza"
+    },
+    {
+      "id": "house_13",
+      "locationCm": {
+        "X": -6600,
+        "Y": 2800,
+        "Z": 1400
+      },
+      "rotationYawDeg": 74,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "palloza"
+    },
+    {
+      "id": "house_14",
+      "locationCm": {
+        "X": -5400,
+        "Y": -4200,
+        "Z": 1400
+      },
+      "rotationYawDeg": 40,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_15",
+      "locationCm": {
+        "X": -1200,
+        "Y": -6000,
+        "Z": 1400
+      },
+      "rotationYawDeg": 0,
+      "widthCm": 700,
+      "depthCm": 600,
+      "style": "piedra"
+    },
+    {
+      "id": "house_16",
+      "locationCm": {
+        "X": 2400,
+        "Y": -5600,
+        "Z": 1400
+      },
+      "rotationYawDeg": -6,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_17",
+      "locationCm": {
+        "X": 3800,
+        "Y": -5200,
+        "Z": 1400
+      },
+      "rotationYawDeg": -17,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_18",
+      "locationCm": {
+        "X": 5600,
+        "Y": -4000,
+        "Z": 1400
+      },
+      "rotationYawDeg": -46,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_19",
+      "locationCm": {
+        "X": 6600,
+        "Y": -2400,
+        "Z": 1400
+      },
+      "rotationYawDeg": -57,
+      "widthCm": 800,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_20",
+      "locationCm": {
+        "X": 7000,
+        "Y": 600,
+        "Z": 1400
+      },
+      "rotationYawDeg": 195,
+      "widthCm": 900,
+      "depthCm": 700,
+      "style": "piedra"
+    },
+    {
+      "id": "house_21",
+      "locationCm": {
+        "X": 6500,
+        "Y": 1900,
+        "Z": 1400
+      },
+      "rotationYawDeg": 223,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "entramado"
+    },
+    {
+      "id": "house_22",
+      "locationCm": {
+        "X": 6800,
+        "Y": 3400,
+        "Z": 1400
+      },
+      "rotationYawDeg": 241,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "palloza"
+    },
+    {
+      "id": "house_23",
+      "locationCm": {
+        "X": 2600,
+        "Y": 2600,
+        "Z": 1400
+      },
+      "rotationYawDeg": 17,
+      "widthCm": 800,
+      "depthCm": 650,
+      "style": "entramado"
+    },
+    {
+      "id": "house_24",
+      "locationCm": {
+        "X": 10400,
+        "Y": 10600,
+        "Z": 770
+      },
+      "rotationYawDeg": 6,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "palloza"
+    },
+    {
+      "id": "house_25",
+      "locationCm": {
+        "X": 11800,
+        "Y": 9800,
+        "Z": 770
+      },
+      "rotationYawDeg": 11,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "palloza"
+    },
+    {
+      "id": "house_26",
+      "locationCm": {
+        "X": 13200,
+        "Y": 10400,
+        "Z": 770
+      },
+      "rotationYawDeg": -23,
+      "widthCm": 800,
+      "depthCm": 650,
+      "style": "entramado"
+    },
+    {
+      "id": "house_27",
+      "locationCm": {
+        "X": 11200,
+        "Y": 13600,
+        "Z": 770
+      },
+      "rotationYawDeg": 183,
+      "widthCm": 700,
+      "depthCm": 700,
+      "style": "palloza"
+    },
+    {
+      "id": "house_28",
+      "locationCm": {
+        "X": 12800,
+        "Y": 13400,
+        "Z": 770
+      },
+      "rotationYawDeg": 166,
+      "widthCm": 750,
+      "depthCm": 700,
+      "style": "palloza"
+    }
+  ],
+  "places": [
+    {
+      "Name": "basilica",
+      "DisplayName": "Basílica del Apóstol",
+      "Icon": "✠",
+      "bKnownAtStart": true,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 0,
+        "Y": -1000,
+        "Z": 1400
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "palacio",
+      "DisplayName": "Palacio episcopal",
+      "Icon": "♜",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": -3200,
+        "Y": -4400,
+        "Z": 1400
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "antealtares",
+      "DisplayName": "Monasterio de Antealtares",
+      "Icon": "✝",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 3800,
+        "Y": -1200,
+        "Z": 1400
+      },
+      "RotationYawDeg": -90
+    },
+    {
+      "Name": "pinario",
+      "DisplayName": "San Martín Pinario",
+      "Icon": "✝",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 400,
+        "Y": -5400,
+        "Z": 1400
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "taberna",
+      "DisplayName": "Taberna de Aldonza",
+      "Icon": "♨",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": -3000,
+        "Y": 3200,
+        "Z": 1400
+      },
+      "RotationYawDeg": 180
+    },
+    {
+      "Name": "herreria",
+      "DisplayName": "Herrería de Tegra",
+      "Icon": "⚒",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 2400,
+        "Y": 4000,
+        "Z": 1400
+      },
+      "RotationYawDeg": -90
+    },
+    {
+      "Name": "cuartel",
+      "DisplayName": "Patio de armas",
+      "Icon": "⚔",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 3800,
+        "Y": 5600,
+        "Z": 1400
+      },
+      "RotationYawDeg": 180
+    },
+    {
+      "Name": "vimara",
+      "DisplayName": "vimara",
+      "Icon": "",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": -5400,
+        "Y": 600,
+        "Z": 1400
+      },
+      "RotationYawDeg": 90
+    },
+    {
+      "Name": "gonzalo",
+      "DisplayName": "gonzalo",
+      "Icon": "",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 4800,
+        "Y": 2800,
+        "Z": 1400
+      },
+      "RotationYawDeg": 180
+    },
+    {
+      "Name": "plaza",
+      "DisplayName": "plaza",
+      "Icon": "",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": -2900,
+        "Y": -800,
+        "Z": 1400
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "mercado",
+      "DisplayName": "Mercado",
+      "Icon": "⚖",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": true,
+      "LocationCm": {
+        "X": 100,
+        "Y": 2500,
+        "Z": 1400
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "aldea",
+      "DisplayName": "Aldea de Sar",
+      "Icon": "⌂",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": 12800,
+        "Y": 10800,
+        "Z": 700
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "molino",
+      "DisplayName": "molino",
+      "Icon": "",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": 15800,
+        "Y": 12800,
+        "Z": 700
+      },
+      "RotationYawDeg": 90
+    },
+    {
+      "Name": "mamoa",
+      "DisplayName": "A Mámoa",
+      "Icon": "◠",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": -7800,
+        "Y": 16800,
+        "Z": 700
+      },
+      "RotationYawDeg": 29
+    },
+    {
+      "Name": "meiga",
+      "DisplayName": "Choza de Xoana",
+      "Icon": "❦",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": -21600,
+        "Y": -9600,
+        "Z": 700
+      },
+      "RotationYawDeg": 34
+    },
+    {
+      "Name": "bandidos",
+      "DisplayName": "Guarida de bandidos",
+      "Icon": "☠",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": 12200,
+        "Y": -19600,
+        "Z": 700
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "moros",
+      "DisplayName": "Campamento cordobés",
+      "Icon": "☾",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": -11800,
+        "Y": 24600,
+        "Z": 700
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "granja",
+      "DisplayName": "Granja quemada",
+      "Icon": "♨",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": 1400,
+        "Y": 20500,
+        "Z": 700
+      },
+      "RotationYawDeg": 23
+    },
+    {
+      "Name": "inicio",
+      "DisplayName": "inicio",
+      "Icon": "",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": -4600,
+        "Y": 28800,
+        "Z": 700
+      },
+      "RotationYawDeg": 0
+    },
+    {
+      "Name": "puente",
+      "DisplayName": "puente",
+      "Icon": "",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": 18800,
+        "Y": -1000,
+        "Z": 700
+      },
+      "RotationYawDeg": 0
+    }
+  ],
+  "roadsCount": 5,
+  "streetsCount": 4,
+  "riversCount": 2,
+  "codex": [
+    {
+      "title": "La campaña de 997",
+      "body": "La caballería cordobesa salió el 3 de julio de 997; la infantería viajó por mar hasta Oporto y se le unió en el Duero. En el camino se sumaron condes cristianos vasallos o aliados de Almanzor. Tras destruir Iria Flavia, el ejército llegó a Compostela el <b>10 de agosto</b>, la encontró abandonada y permaneció allí alrededor de una semana."
+    },
+    {
+      "title": "Almanzor",
+      "body": "Muhammad ibn Abi Amir era hayib —primer ministro— del califa Hisham II y gobernaba en su nombre. Adoptó el título de <i>al-Mansur</i>, «el Victorioso», y dirigió decenas de campañas contra los reinos del norte. La de Santiago fue la más célebre."
+    },
+    {
+      "title": "Pedro de Mezonzo",
+      "body": "Monje de Sobrado, abad de Antealtares y obispo de Iria-Compostela durante la campaña. Organizó la evacuación de la ciudad y de las reliquias, y después dirigió la reconstrucción. La tradición le atribuye la <i>Salve Regina</i>, aunque los historiadores lo discuten."
+    },
+    {
+      "title": "El sepulcro respetado",
+      "body": "Almanzor hizo derribar la basílica, los monasterios y las murallas, pero mandó poner guardia al sepulcro para que nadie lo tocase. La historia del viejo monje que rezaba solo junto a la tumba y a quien ordenó dejar en paz es una <b>tradición</b> posterior muy repetida; aquí se llama Martiño."
+    },
+    {
+      "title": "Las campanas",
+      "body": "Las campanas y las puertas del templo fueron llevadas a Córdoba a hombros de cautivos cristianos —las crónicas hablan de cuatro mil—, y con las campanas se hicieron lámparas para la mezquita mayor. Cuenta la tradición que en 1236, al tomar Córdoba, Fernando III las hizo volver a Compostela a hombros de cautivos musulmanes."
+    },
+    {
+      "title": "La muralla de Sisnando",
+      "body": "El obispo Sisnando II rodeó el lugar de muros, torres y fosos a mediados del siglo X por miedo a los normandos. Fue la primera muralla de Compostela. Los nombres de las puertas del juego —de la Mámoa, del Camino— están tomados de la muralla del siglo XI, mejor documentada."
+    },
+    {
+      "title": "¿Hubo asedio?",
+      "body": "Las crónicas dicen que la ciudad estaba <b>vacía</b>. La defensa de la puerta que se juega aquí es ficción: una noche inventada para dar tiempo a una evacuación que sí ocurrió. Nuño, Ordoño, Gonzalo, Tegra, Xoana y casi todos los demás son personajes imaginados."
+    },
+    {
+      "title": "El camino",
+      "body": "A finales del siglo X ya llegaban peregrinos de más allá de los Pirineos: Gotescalco, obispo de Le Puy, viajó en 950. Guilhem de Tolosa es ficticio, pero no habría estado solo."
+    },
+    {
+      "title": "Mámoas y mouras",
+      "body": "Las <i>mámoas</i> son túmulos funerarios de hace más de cinco mil años. El folclore gallego los pobló de <i>mouras</i>: mujeres encantadas que guardan oro y peinan sus cabellos con peines de oro. No tienen nada que ver con los musulmanes de al-Ándalus."
+    }
+  ],
+  "prologue": [
+    "Verano del año 997. Desde Córdoba, el hayib Muhammad ibn Abi Amir —al que los cristianos llaman <b>Almanzor</b>— ha enviado su caballería hacia el norte. Ningún ejército del califa ha llegado nunca tan lejos.",
+    "A su paso se le han unido condes cristianos que prefieren cobrar a resistir. Iria Flavia, sede de los obispos, ardió anteayer.",
+    "Tú eres <b>Nuño</b>, hijo de Airas, el fundidor de campanas. Tu padre no quiso abandonar el taller. Lo último que viste de él fue su espalda, entre el humo, empujando la puerta para que no la siguieras.",
+    "La mayor de sus campanas cuelga en Compostela, sobre el sepulcro del Apóstol. A pie, por la vieja calzada, hay media jornada."
+  ],
+  "skills": [
+    {
+      "id": "fuerza",
+      "name": "Fuerza",
+      "desc": "Daño cuerpo a cuerpo y peso que puedes cargar."
+    },
+    {
+      "id": "agilidad",
+      "name": "Agilidad",
+      "desc": "Rapidez de ataque y coste de energía."
+    },
+    {
+      "id": "vitalidad",
+      "name": "Vitalidad",
+      "desc": "Salud y energía máximas."
+    },
+    {
+      "id": "oratoria",
+      "name": "Oratoria",
+      "desc": "Convencer, engañar y regatear."
+    },
+    {
+      "id": "espada",
+      "name": "Armas",
+      "desc": "Daño, contraataques y golpe maestro (nivel 5)."
+    },
+    {
+      "id": "defensa",
+      "name": "Defensa",
+      "desc": "Amplía la ventana de parada perfecta."
+    },
+    {
+      "id": "arco",
+      "name": "Arco",
+      "desc": "Pulso y potencia de tiro."
+    },
+    {
+      "id": "sigilo",
+      "name": "Sigilo",
+      "desc": "Te oyen y te ven menos."
+    },
+    {
+      "id": "ganzua",
+      "name": "Cerrajería",
+      "desc": "Cerraduras más fáciles, ganzúas más duras."
+    },
+    {
+      "id": "alquimia",
+      "name": "Alquimia",
+      "desc": "Pociones mejores y más dosis."
+    }
+  ],
+  "perks": [
+    {
+      "id": "campanero",
+      "name": "Oído de campanero",
+      "desc": "La ventana de parada perfecta aumenta un 30 %."
+    },
+    {
+      "id": "corredoira",
+      "name": "Piernas de corredoira",
+      "desc": "Correr cuesta la mitad de energía."
+    },
+    {
+      "id": "mula",
+      "name": "Mula de carga",
+      "desc": "+15 de peso transportable."
+    },
+    {
+      "id": "furtivo",
+      "name": "Paso de raposo",
+      "desc": "Agachado te mueves más deprisa y con menos ruido."
+    },
+    {
+      "id": "verdugo",
+      "name": "Mano pesada",
+      "desc": "+15 % de daño en contraataques y golpes maestros."
+    },
+    {
+      "id": "piel",
+      "name": "Piel curtida",
+      "desc": "Recibes un 12 % menos de daño."
+    },
+    {
+      "id": "pico",
+      "name": "Pico de oro",
+      "desc": "+3 a la Oratoria efectiva."
+    },
+    {
+      "id": "botica",
+      "name": "Botica de Antealtares",
+      "desc": "Las pociones curan un 40 % más."
+    },
+    {
+      "id": "halcon",
+      "name": "Ojo de halcón",
+      "desc": "Contener la respiración al apuntar no gasta energía."
+    },
+    {
+      "id": "santo",
+      "name": "Favor del Apóstol",
+      "desc": "Una vez al día, un golpe mortal te deja con vida."
+    }
+  ]
+}

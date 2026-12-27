@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --open",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "export:ue5": "node tools/export_to_ue5.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^6.0.0",

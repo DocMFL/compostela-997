@@ -1,0 +1,3194 @@
+[
+  {
+    "Name": "lope",
+    "DisplayName": "Lope",
+    "Title": "guardia de la puerta",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 100,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 175,
+      "Y": 8860,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "g_sur",
+    "DisplayName": "Guardia",
+    "Title": "",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -175,
+      "Y": 8860,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "g_este1",
+    "DisplayName": "Guardia",
+    "Title": "",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 9360,
+      "Y": -1030,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "g_este2",
+    "DisplayName": "Guardia",
+    "Title": "",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 9360,
+      "Y": -1370,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "g_ronda1",
+    "DisplayName": "Guardia de ronda",
+    "Title": "",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "espada_vieja",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 100,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 0,
+      "Y": 6000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 0,
+        "Y": 6000,
+        "Z": 1400
+      },
+      {
+        "X": 300,
+        "Y": 4000,
+        "Z": 1400
+      },
+      {
+        "X": -600,
+        "Y": 1800,
+        "Z": 1400
+      },
+      {
+        "X": -2600,
+        "Y": 600,
+        "Z": 1400
+      },
+      {
+        "X": -2800,
+        "Y": -2000,
+        "Z": 1400
+      },
+      {
+        "X": 0,
+        "Y": -3500,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": -3000,
+        "Z": 1400
+      },
+      {
+        "X": 6400,
+        "Y": -1000,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": 1200,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "g_ronda2",
+    "DisplayName": "Guardia de ronda",
+    "Title": "",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "espada_vieja",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 100,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 2000,
+      "Y": 2000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 2000,
+        "Y": 2000,
+        "Z": 1400
+      },
+      {
+        "X": 5200,
+        "Y": 600,
+        "Z": 1400
+      },
+      {
+        "X": 6600,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 3000,
+        "Y": 1800,
+        "Z": 1400
+      },
+      {
+        "X": 400,
+        "Y": 1400,
+        "Z": 1400
+      },
+      {
+        "X": -1800,
+        "Y": 1400,
+        "Z": 1400
+      },
+      {
+        "X": -1400,
+        "Y": 3000,
+        "Z": 1400
+      },
+      {
+        "X": 200,
+        "Y": 4400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "ordono",
+    "DisplayName": "Capitán Ordoño",
+    "Title": "capitán de la guardia",
+    "Faction": "Guard",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "espada",
+    "bHasShield": false,
+    "CombatSkill": 11,
+    "MaxHealth": 170,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 3640,
+      "Y": 5260,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 360,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "bermudo",
+    "DisplayName": "Bermudo",
+    "Title": "maestro de armas",
+    "Faction": "Guard",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "espada_vieja",
+    "bHasShield": true,
+    "CombatSkill": 10,
+    "MaxHealth": 150,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 4400,
+      "Y": 5900,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 360,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mezonzo",
+    "DisplayName": "Pedro de Mezonzo",
+    "Title": "obispo de Iria",
+    "Faction": "Church",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3200,
+      "Y": -4460,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "gonzalo",
+    "DisplayName": "Gonzalo",
+    "Title": "mayordomo del obispo",
+    "Faction": "Church",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3760,
+      "Y": -4440,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "martino",
+    "DisplayName": "Martiño",
+    "Title": "el viejo del sepulcro",
+    "Faction": "Church",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1210,
+      "Y": -850,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 144,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "aldonza",
+    "DisplayName": "Aldonza",
+    "Title": "tabernera",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 120,
+    "SpawnLocationCm": {
+      "X": -3290,
+      "Y": 3510,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "breixo",
+    "DisplayName": "Breixo",
+    "Title": "tahúr",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3040,
+      "Y": 3215,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "sabela",
+    "DisplayName": "Sabela",
+    "Title": "empanadera",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 60,
+    "SpawnLocationCm": {
+      "X": 760,
+      "Y": 1940,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -36,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "vimara",
+    "DisplayName": "Vímara",
+    "Title": "mercader de paños",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 320,
+    "SpawnLocationCm": {
+      "X": -720,
+      "Y": 3230,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 135,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "tegra",
+    "DisplayName": "Tegra",
+    "Title": "herrera",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 260,
+    "SpawnLocationCm": {
+      "X": 2410,
+      "Y": 3940,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ero",
+    "DisplayName": "Fray Ero",
+    "Title": "escribano de Pinario",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 60,
+    "SpawnLocationCm": {
+      "X": 270,
+      "Y": -5510,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ramiro",
+    "DisplayName": "Fray Ramiro",
+    "Title": "enfermero de Antealtares",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 90,
+    "SpawnLocationCm": {
+      "X": 3620,
+      "Y": -760,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "monje1",
+    "DisplayName": "Monje",
+    "Title": "",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -400,
+      "Y": -1200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "monje2",
+    "DisplayName": "Monje",
+    "Title": "",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -200,
+      "Y": -780,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "xoana",
+    "DisplayName": "Xoana",
+    "Title": "la meiga",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 70,
+    "SpawnLocationCm": {
+      "X": -21454,
+      "Y": -9652,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 124,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "elvira",
+    "DisplayName": "Elvira",
+    "Title": "labradora",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1367,
+      "Y": 21089,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 203,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "paio",
+    "DisplayName": "Paio",
+    "Title": "juez de Sar",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 12400,
+      "Y": 11600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 34,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "guilhem",
+    "DisplayName": "Guilhem de Tolosa",
+    "Title": "peregrino franco",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 12150,
+      "Y": -1540,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -138,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "xan",
+    "DisplayName": "Xan",
+    "Title": "ratero",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 15850,
+      "Y": 12680,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v0",
+    "DisplayName": "Vecino",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -840,
+      "Y": 3000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -46,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v1",
+    "DisplayName": "Vecino",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 620,
+      "Y": 2220,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 138,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v2",
+    "DisplayName": "Vecino",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -620,
+      "Y": 5800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v3",
+    "DisplayName": "Vecino",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 3060,
+      "Y": 2800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 34,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v4",
+    "DisplayName": "Vecino",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -460,
+      "Y": 2260,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -126,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v5",
+    "DisplayName": "Vecina",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 300,
+      "Y": 2840,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v6",
+    "DisplayName": "Vecina",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -140,
+      "Y": 2720,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 97,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v7",
+    "DisplayName": "Vecina",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -600,
+      "Y": 4500,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 86,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "v8",
+    "DisplayName": "Vecina",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2040,
+      "Y": 5750,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 23,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "s0",
+    "DisplayName": "Aldeano",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 13700,
+      "Y": 11200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 57,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "s1",
+    "DisplayName": "Aldeana",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 12200,
+      "Y": 11300,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 115,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "s2",
+    "DisplayName": "Aldeano",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 13150,
+      "Y": 10700,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 178,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "s3",
+    "DisplayName": "Aldeana",
+    "Title": "",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 11200,
+      "Y": 11100,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 29,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "raider",
+    "DisplayName": "Saqueador",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "hacha",
+    "bHasShield": false,
+    "CombatSkill": 2,
+    "MaxHealth": 62,
+    "GoldSilver": 9,
+    "SpawnLocationCm": {
+      "X": 1879,
+      "Y": 20862,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -67,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ban0",
+    "DisplayName": "Bandido",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "daga",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 75,
+    "GoldSilver": 6,
+    "SpawnLocationCm": {
+      "X": 11960,
+      "Y": -19460,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 109,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ban1",
+    "DisplayName": "Bandido",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "hacha",
+    "bHasShield": false,
+    "CombatSkill": 4,
+    "MaxHealth": 75,
+    "GoldSilver": 11,
+    "SpawnLocationCm": {
+      "X": 12320,
+      "Y": -19340,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -155,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ban2",
+    "DisplayName": "Bandido",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "espada_vieja",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 75,
+    "GoldSilver": 16,
+    "SpawnLocationCm": {
+      "X": 11900,
+      "Y": -19000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 23,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ban3",
+    "DisplayName": "Bandido",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "maza",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 75,
+    "GoldSilver": 21,
+    "SpawnLocationCm": {
+      "X": 12900,
+      "Y": -19700,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -69,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "sancho",
+    "DisplayName": "Sancho Cortacuellos",
+    "Title": "cabecilla",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "espada_vieja",
+    "bHasShield": true,
+    "CombatSkill": 8,
+    "MaxHealth": 130,
+    "GoldSilver": 60,
+    "SpawnLocationCm": {
+      "X": 12620,
+      "Y": -20020,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 34,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mor0",
+    "DisplayName": "Guerrero cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 14,
+    "SpawnLocationCm": {
+      "X": -12380,
+      "Y": 24860,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 149,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mor1",
+    "DisplayName": "Guerrero cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "jineta",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 14,
+    "SpawnLocationCm": {
+      "X": -11220,
+      "Y": 25040,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -149,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mor2",
+    "DisplayName": "Guerrero cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 14,
+    "SpawnLocationCm": {
+      "X": -11710,
+      "Y": 25440,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 206,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mor3",
+    "DisplayName": "Guerrero cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "jineta",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 14,
+    "SpawnLocationCm": {
+      "X": -12760,
+      "Y": 25600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 34,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mor4",
+    "DisplayName": "Guerrero cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 14,
+    "SpawnLocationCm": {
+      "X": -10800,
+      "Y": 25440,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 11,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "mcen0",
+    "DisplayName": "Centinela cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 7,
+    "MaxHealth": 100,
+    "GoldSilver": 16,
+    "SpawnLocationCm": {
+      "X": -12800,
+      "Y": 26600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -12800,
+        "Y": 26600,
+        "Z": 1400
+      },
+      {
+        "X": -13800,
+        "Y": 25200,
+        "Z": 1400
+      },
+      {
+        "X": -13700,
+        "Y": 23800,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "mcen1",
+    "DisplayName": "Centinela cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 7,
+    "MaxHealth": 100,
+    "GoldSilver": 16,
+    "SpawnLocationCm": {
+      "X": -10800,
+      "Y": 23400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -10800,
+        "Y": 23400,
+        "Z": 1400
+      },
+      {
+        "X": -9800,
+        "Y": 24800,
+        "Z": 1400
+      },
+      {
+        "X": -10200,
+        "Y": 26200,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "mcen2",
+    "DisplayName": "Centinela cordobés",
+    "Title": "",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 7,
+    "MaxHealth": 100,
+    "GoldSilver": 16,
+    "SpawnLocationCm": {
+      "X": -12200,
+      "Y": 24200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -12200,
+        "Y": 24200,
+        "Z": 1400
+      },
+      {
+        "X": -11200,
+        "Y": 24100,
+        "Z": 1400
+      },
+      {
+        "X": -11300,
+        "Y": 25500,
+        "Z": 1400
+      },
+      {
+        "X": -12500,
+        "Y": 25300,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "suhayl",
+    "DisplayName": "Caíd Suhayl",
+    "Title": "caíd de la vanguardia",
+    "Faction": "Cordoban",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "jineta",
+    "bHasShield": false,
+    "CombatSkill": 13,
+    "MaxHealth": 210,
+    "GoldSilver": 90,
+    "SpawnLocationCm": {
+      "X": -12060,
+      "Y": 24140,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 23,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "c_gaiteiro",
+    "DisplayName": "Mendiño",
+    "Title": "gaiteiro",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 320,
+      "Y": 2820,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -40,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "c_jogral",
+    "DisplayName": "Xograr",
+    "Title": "zanfonista",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2600,
+      "Y": -600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -69,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm0",
+    "DisplayName": "Tendereiro",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -60,
+      "Y": 1510,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 5,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm1",
+    "DisplayName": "Oleira",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 440,
+      "Y": 1530,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -7,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm2",
+    "DisplayName": "Peixeira",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1090,
+      "Y": 2620,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm3",
+    "DisplayName": "Curtidor",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1270,
+      "Y": 2580,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm4",
+    "DisplayName": "Meleira",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -220,
+      "Y": 3770,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 173,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm5",
+    "DisplayName": "Tejedor",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 480,
+      "Y": 3790,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -169,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm6",
+    "DisplayName": "Herboleira",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -780,
+      "Y": 2040,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 50,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm7",
+    "DisplayName": "Concheiro",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1020,
+      "Y": 3180,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -133,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm8",
+    "DisplayName": "Cargador",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -320,
+      "Y": 2440,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 52,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cm9",
+    "DisplayName": "Mozo de carros",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 580,
+      "Y": 2720,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -69,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv0",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -420,
+      "Y": 2980,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -420,
+        "Y": 2980,
+        "Z": 1400
+      },
+      {
+        "X": 580,
+        "Y": 2180,
+        "Z": 1400
+      },
+      {
+        "X": -300,
+        "Y": 2200,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv1",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 600,
+      "Y": 2250,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 126,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv2",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -480,
+      "Y": 2320,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 69,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv3",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 680,
+      "Y": 2980,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 680,
+        "Y": 2980,
+        "Z": 1400
+      },
+      {
+        "X": -100,
+        "Y": 3250,
+        "Z": 1400
+      },
+      {
+        "X": 300,
+        "Y": 2500,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv4",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -80,
+      "Y": 1880,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 166,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv5",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 400,
+      "Y": 1880,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -166,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv6",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -740,
+      "Y": 2640,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -740,
+        "Y": 2640,
+        "Z": 1400
+      },
+      {
+        "X": 900,
+        "Y": 2550,
+        "Z": 1400
+      },
+      {
+        "X": 0,
+        "Y": 2800,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv7",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 920,
+      "Y": 2520,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 86,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv8",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -180,
+      "Y": 3400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv9",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 420,
+      "Y": 3400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 420,
+        "Y": 3400,
+        "Z": 1400
+      },
+      {
+        "X": -350,
+        "Y": 2820,
+        "Z": 1400
+      },
+      {
+        "X": -300,
+        "Y": 2200,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv10",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -20,
+      "Y": 2940,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 160,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv11",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 360,
+      "Y": 2460,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -109,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv12",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 0,
+      "Y": 4800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 0,
+        "Y": 4800,
+        "Z": 1400
+      },
+      {
+        "X": 200,
+        "Y": 3600,
+        "Z": 1400
+      },
+      {
+        "X": 300,
+        "Y": 2500,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv13",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -400,
+      "Y": 6000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -17,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv14",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 600,
+      "Y": 6600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 160,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv15",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1600,
+      "Y": 2600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -1600,
+        "Y": 2600,
+        "Z": 1400
+      },
+      {
+        "X": -2200,
+        "Y": 1200,
+        "Z": 1400
+      },
+      {
+        "X": 0,
+        "Y": 2800,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv16",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1800,
+      "Y": 2200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -69,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv17",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 2800,
+      "Y": 600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -138,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv18",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2400,
+      "Y": 1600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -2400,
+        "Y": 1600,
+        "Z": 1400
+      },
+      {
+        "X": -3400,
+        "Y": -200,
+        "Z": 1400
+      },
+      {
+        "X": -300,
+        "Y": 2200,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv19",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 4200,
+      "Y": -200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -86,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv20",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 5400,
+      "Y": -800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -92,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv21",
+    "DisplayName": "Vecino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1200,
+      "Y": -2600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -1200,
+        "Y": -2600,
+        "Z": 1400
+      },
+      {
+        "X": 600,
+        "Y": -3400,
+        "Z": 1400
+      },
+      {
+        "X": 300,
+        "Y": 2500,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cv22",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1200,
+      "Y": -3200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 138,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cv23",
+    "DisplayName": "Vecina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3800,
+      "Y": -2200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 52,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp0",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -600,
+      "Y": -1160,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp1",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -400,
+      "Y": -840,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp2",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -150,
+      "Y": -1200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp3",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 150,
+      "Y": -800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp4",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 420,
+      "Y": -1180,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp5",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 600,
+      "Y": -860,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp6",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2600,
+      "Y": -1000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 86,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp7",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2900,
+      "Y": -400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 69,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp8",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3400,
+      "Y": -1200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 46,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp9",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3700,
+      "Y": -200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 29,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp10",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3800,
+      "Y": -1400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -23,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cp11",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 6800,
+      "Y": -1000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 6800,
+        "Y": -1000,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": -2500,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 100,
+        "Y": 2400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cp12",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 8200,
+      "Y": -1100,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 8200,
+        "Y": -1100,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": -2500,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 100,
+        "Y": 2400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cp13",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 10600,
+      "Y": -1300,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 10600,
+        "Y": -1300,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": -2500,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 100,
+        "Y": 2400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cp14",
+    "DisplayName": "Peregrino",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 2400,
+      "Y": -1800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 2400,
+        "Y": -1800,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": -2500,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 100,
+        "Y": 2400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cp15",
+    "DisplayName": "Peregrina",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -600,
+      "Y": 1200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -600,
+        "Y": 1200,
+        "Z": 1400
+      },
+      {
+        "X": 4000,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": -2500,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 100,
+        "Y": 2400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cmo0",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 780,
+      "Y": -1220,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cmo1",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 780,
+      "Y": -780,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cmo2",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 3950,
+      "Y": -1050,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cmo3",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 3600,
+      "Y": -1450,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -4,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cmo4",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 0,
+      "Y": -5500,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cmo5",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 540,
+      "Y": -5500,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cmo6",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1800,
+      "Y": -2400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 1800,
+        "Y": -2400,
+        "Z": 1400
+      },
+      {
+        "X": -2400,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 2600,
+        "Y": -1600,
+        "Z": 1400
+      },
+      {
+        "X": 400,
+        "Y": -3400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cmo7",
+    "DisplayName": "Monje",
+    "Title": "Vecino de Compostela",
+    "Faction": "Church",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1400,
+      "Y": -2200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -1400,
+        "Y": -2200,
+        "Z": 1400
+      },
+      {
+        "X": -2400,
+        "Y": -800,
+        "Z": 1400
+      },
+      {
+        "X": 2600,
+        "Y": -1600,
+        "Z": 1400
+      },
+      {
+        "X": 400,
+        "Y": -3400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "ct0",
+    "DisplayName": "Parroquiano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -500,
+      "Y": 3000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct1",
+    "DisplayName": "Parroquiano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -150,
+      "Y": 2400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 57,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct2",
+    "DisplayName": "Parroquiano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 200,
+      "Y": 3000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 115,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct3",
+    "DisplayName": "Parroquiano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 550,
+      "Y": 2400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 172,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct4",
+    "DisplayName": "Parroquiano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3280,
+      "Y": 3095,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct5",
+    "DisplayName": "Parroquiana",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3120,
+      "Y": 3215,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 180,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct6",
+    "DisplayName": "Parroquiana",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -250,
+      "Y": 3020,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 34,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "ct7",
+    "DisplayName": "Parroquiano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 550,
+      "Y": 2880,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -52,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg0",
+    "DisplayName": "Guardia",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1700,
+      "Y": -1400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg1",
+    "DisplayName": "Guardia",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1700,
+      "Y": -600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -90,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg2",
+    "DisplayName": "Guardia",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 7,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -3440,
+      "Y": -3780,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg3",
+    "DisplayName": "Guardia",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2960,
+      "Y": -3780,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg4",
+    "DisplayName": "Guardia",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 600,
+      "Y": 7400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 11,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg5",
+    "DisplayName": "Guardia",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "lanza",
+    "bHasShield": false,
+    "CombatSkill": 7,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -600,
+      "Y": 7400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -11,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cg6",
+    "DisplayName": "Guardia de ronda",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "espada_vieja",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -200,
+      "Y": 2600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": -200,
+        "Y": 2600,
+        "Z": 1400
+      },
+      {
+        "X": 2000,
+        "Y": 2600,
+        "Z": 1400
+      },
+      {
+        "X": 3800,
+        "Y": 1000,
+        "Z": 1400
+      },
+      {
+        "X": 1600,
+        "Y": -2400,
+        "Z": 1400
+      },
+      {
+        "X": -2200,
+        "Y": -2400,
+        "Z": 1400
+      },
+      {
+        "X": -3800,
+        "Y": 0,
+        "Z": 1400
+      },
+      {
+        "X": -2000,
+        "Y": 2400,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cg7",
+    "DisplayName": "Guardia de ronda",
+    "Title": "Vecino de Compostela",
+    "Faction": "Guard",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "espada_vieja",
+    "bHasShield": false,
+    "CombatSkill": 6,
+    "MaxHealth": 95,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 1000,
+      "Y": 7400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 0,
+    "PatrolPointsCm": [
+      {
+        "X": 1000,
+        "Y": 7400,
+        "Z": 1400
+      },
+      {
+        "X": 3200,
+        "Y": 5600,
+        "Z": 1400
+      },
+      {
+        "X": 5600,
+        "Y": 2000,
+        "Z": 1400
+      },
+      {
+        "X": 8200,
+        "Y": -1000,
+        "Z": 1400
+      },
+      {
+        "X": 5000,
+        "Y": -2800,
+        "Z": 1400
+      },
+      {
+        "X": 0,
+        "Y": -3800,
+        "Z": 1400
+      },
+      {
+        "X": -3400,
+        "Y": -1800,
+        "Z": 1400
+      },
+      {
+        "X": -1200,
+        "Y": 5200,
+        "Z": 1400
+      }
+    ]
+  },
+  {
+    "Name": "cs0",
+    "DisplayName": "Aldeano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 12600,
+      "Y": 11800,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 29,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cs1",
+    "DisplayName": "Aldeana",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 11800,
+      "Y": 12000,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -46,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cs2",
+    "DisplayName": "Aldeano",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 13200,
+      "Y": 11500,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 126,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cs3",
+    "DisplayName": "Aldeana",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 11400,
+      "Y": 10600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 63,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cs4",
+    "DisplayName": "Caminante",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -1600,
+      "Y": 15200,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 6,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "cs5",
+    "DisplayName": "Caminante",
+    "Title": "Vecino de Compostela",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": true,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": 13800,
+      "Y": -1600,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -86,
+    "PatrolPointsCm": []
+  }
+]

@@ -23,7 +23,8 @@ export class Actor {
   /* ---------- cuerpo ---------- */
   ensureBody(d) {
     if (this.body || this.gone) return; const g = this.g; if (g.bodyBudget <= 0 && d > 8) return; g.bodyBudget--;
-    const b = (this.body = makeBody({ ...this.def.look, seed: this.def.look.seed ?? this.i + 3 })); this.anim = new Anim(b, (this.i * 0.377) % 1); g.world.scene.add(b.root); this.anim.step = () => { if (this.d < 16) g.audio.play(g.surface(this.pos) , this.pos, this.def.look.mail ? 1 : 0.8); if (this.def.look.mail && this.d < 7) g.audio.play('malla', this.pos); };
+    const initLod = d < 6 ? 0 : d < 22 ? 1 : 2;
+    const b = (this.body = makeBody({ ...this.def.look, seed: this.def.look.seed ?? this.i + 3 }, initLod)); this.anim = new Anim(b, (this.i * 0.377) % 1); g.world.scene.add(b.root); this.anim.step = () => { if (this.d < 16) g.audio.play(g.surface(this.pos), this.pos, this.def.look.mail ? 1 : 0.8); if (this.def.look.mail && this.d < 7) g.audio.play('malla', this.pos); };
     if (this.weapon) { this.wep = makeWeapon(this.weapon.m); this.hold(this.weapon.m === 'lanza'); } if (this.def.item) { this.tool = makeWeapon(this.def.item); b.attach(this.tool); } if (this.shield) { this.sh = makeWeapon(this.def.adarga ? 'adarga' : 'escudo'); this.back(); } if (this.def.antorcha) { this.tor = makeWeapon('antorcha'); b.attach(this.tor, 'L'); this.fire = g.world.fires.add({ x: 0, y: -50, z: 0, size: 0.3, light: 0.8 }); }
     if (this.dead || this.ko) { this.anim.dead = 9; for (let k = 0; k < 30; k++) this.anim.update(0.1); } this.anim.first = !this.dead;
   }
@@ -113,6 +114,9 @@ export class Actor {
     const py = this.pos.y + 1.25, mx = lerp(this.pos.x, att.pos.x, 0.3), mz = lerp(this.pos.z, att.pos.z, 0.3);
     if (R() < block) { this.sta -= h.dmg * 0.85; g.audio.play(this.shield && R() < 0.6 ? 'madera' : 'choque', this.pos); g.world.parts.clash(mx, py, mz, 12); this.atk = null; this.blk = 0.32; this.guard = h.dir; if (this.sta <= 0) { this.stun = 1.1; this.sta = 25; } else if (R() < this.skill * 0.022) this.cool = 0; return 'parado'; }
     const ar = this.armor * (1 - (h.pen || 0)) * (h.point ? 0.6 : 1); let dmg = h.dmg * (34 / (34 + ar)) * (aware || h.shot ? 1 : 1.7) * (h.master ? 1.7 : h.riposte ? 1.35 : 1) * (h.head ? 2.1 : 1); this.hp -= dmg; this.stun = Math.max(this.stun, h.master ? 0.9 : 0.36); this.atk = null; if (dmg > 13 && R() < 0.35) this.bleed = Math.max(this.bleed, 0.8); if (h.poison) this.bleed = Math.max(this.bleed, 4); if (this.anim) { this.anim.hit = 0.32; this.anim.hitDir = h.dir === 1 ? -1 : 1; }
+    // Retroceso físico estilo GTA IV al recibir impacto pesado
+    const kdx = this.pos.x - att.pos.x, kdz = this.pos.z - att.pos.z, kl = Math.hypot(kdx, kdz) || 1;
+    const kb = clamp(dmg * 0.14, 1.1, 4.6); this.vx += (kdx / kl) * kb; this.vz += (kdz / kl) * kb;
     g.audio.play('carne', this.pos); if (this.hp > 0) g.audio.play(this.fem ? 'quejido_f' : 'quejido', this.pos); g.world.parts.blood(this.pos.x, py, this.pos.z, this.pos.x - att.pos.x, this.pos.z - att.pos.z, 10); if (ar > 12) g.world.parts.clash(mx, py, mz, 4);
     if (this.hp <= 0) { this.die(att); return 'muerto'; } if (this.yieldAt && this.hp < this.maxHp * this.yieldAt) { this.hp = Math.max(this.hp, 8); g.onYield(this); return 'herido'; }
     if (!aware) this.engage(att); else if (!pl && !this.foe?.alive) this.foe = att; return 'herido';
@@ -126,7 +130,22 @@ export class Actor {
       this.vx = damp(this.vx, ux * want, 8, dt); this.vz = damp(this.vz, uz * want, 8, dt); if (this.state !== 'lucha' || want > 2.2) this.yaw = dampAngle(this.yaw, Math.atan2(this.hx, this.hz), 7, dt);
       if ((this.dt = (this.dt || 0) - dt) < 0) { this.dt = 0.3; for (const o of g.world.doors) if (o.target === 0 && !o.broken && !(o.big && o.barred) && Math.abs(o.x - this.pos.x) < 1.7 && Math.abs(o.z - this.pos.z) < 1.7) { g.world.toggleDoor(o, this.pos); g.audio.play('puerta', { x: o.x, y: o.y, z: o.z }, 0.7); o.shut = 5; } }
     } else { this.vx = damp(this.vx, 0, 10, dt); this.vz = damp(this.vz, 0, 10, dt); }
-    const ox = this.pos.x, oz = this.pos.z, v = Math.hypot(this.vx, this.vz); if (v > 0.02) { this.still = false; this.pos.x += this.vx * dt; this.pos.z += this.vz * dt; if (this.d < 60) { ph.resolve(this.pos, 0.27, this.pos.y); const P = g.player, pd = this.d; if (pd < 0.62 && !g.cine) { const k = 0.62 / Math.max(pd, 0.05); this.pos.x = P.pos.x + (this.pos.x - P.pos.x) * k; this.pos.z = P.pos.z + (this.pos.z - P.pos.z) * k; } } this.pos.y = damp(this.pos.y, ph.ground(this.pos.x, this.pos.z, this.pos.y, 0.6), 14, dt); const real = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4); this.blocked = want > 0.3 && real < want * 0.25 ? (this.blocked || 0) + dt : 0; this.speed = real; } else this.speed = 0;
+    // Empujón físico estilo GTA IV si el jugador choca corriendo contra un peatón
+    const P = g.player;
+    if (this.d < 0.85 && !g.cine && !this.busy && this.alive && this.state === 'rutina') {
+      const pSp = Math.hypot(P.vel.x, P.vel.z);
+      if (pSp > 3.6 && (this.shoveCD || 0) <= 0) {
+        this.shoveCD = 4.5;
+        const ex = this.pos.x - P.pos.x, ez = this.pos.z - P.pos.z, el = Math.hypot(ex, ez) || 1;
+        this.vx += (ex / el) * 3.8; this.vz += (ez / el) * 3.8;
+        if (this.anim) { this.anim.hit = 0.28; this.anim.hitDir = R() < 0.5 ? -1 : 1; }
+        g.audio.play(this.fem ? 'quejido_f' : 'quejido', this.pos, 0.55);
+        const line = g.pick(['¡Eh! ¡Mira por dónde corres, bestia!', '¡Cuidado, pardiez! ¿Llevas al diablo detrás?', '¡Quita de encima, borracho!', '¡Vaya modos por la rúa!']);
+        this.barkT = 2.4; g.ui.bark(this.name, line);
+      }
+    }
+    if (this.shoveCD > 0) this.shoveCD -= dt;
+    const ox = this.pos.x, oz = this.pos.z, v = Math.hypot(this.vx, this.vz); if (v > 0.02) { this.still = false; this.pos.x += this.vx * dt; this.pos.z += this.vz * dt; if (this.d < 60) { ph.resolve(this.pos, 0.27, this.pos.y); const pd = this.d; if (pd < 0.62 && !g.cine) { const k = 0.62 / Math.max(pd, 0.05); this.pos.x = P.pos.x + (this.pos.x - P.pos.x) * k; this.pos.z = P.pos.z + (this.pos.z - P.pos.z) * k; } } this.pos.y = damp(this.pos.y, ph.ground(this.pos.x, this.pos.z, this.pos.y, 0.6), 14, dt); const real = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4); this.blocked = want > 0.3 && real < want * 0.25 ? (this.blocked || 0) + dt : 0; this.speed = real; } else this.speed = 0;
     if (this.d < 50 || v) this.snap = false;
   }
   pose(dt) {

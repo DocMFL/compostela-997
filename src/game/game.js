@@ -32,7 +32,7 @@ export class Game {
   /* ================= partida ================= */
   reset() {
     this.cinematics?.stop(false);
-    for (const a of this.actors || []) a.dropBody(); for (const a of this.arrows) a.m.removeFromParent(); this.arrows = []; this.timers = []; this.flags = {}; this.quests = {}; this.log = []; this.day = 1; this.hour = 9.2; this.reput = { ciudad: 0, guardia: 0, iglesia: 0 }; this.bounty = 0; this.wanted = false; this.asleep = false; this.truce = false; this.timeLock = false; this.siege = null; this.contest = null; this.spying = null; this.chests = {}; this.known = new Set(MARKERS.filter((m) => m.known).map((m) => m.id)); this.track = null; this.talkS = null; this.talk = null; this._afterTalk = null; this.slow = 0; this.combat = 0; this.cine = false; this.camHeld = false; this.barkT = 9;
+    for (const a of this.actors || []) a.dropBody(); for (const a of this.arrows) a.m.removeFromParent(); this.arrows = []; this.timers = []; this.flags = {}; this.quests = {}; this.log = []; this.day = 1; this.hour = 9.2; this.reput = { ciudad: 0, guardia: 0, iglesia: 0 }; this.bounty = 0; this.wanted = false; this.wantedLevel = 0; this.wantEvading = false; this.asleep = false; this.truce = false; this.timeLock = false; this.siege = null; this.contest = null; this.spying = null; this.chests = {}; this.known = new Set(MARKERS.filter((m) => m.known).map((m) => m.id)); this.track = null; this.talkS = null; this.talk = null; this._afterTalk = null; this.slow = 0; this.combat = 0; this.cine = false; this.camHeld = false; this.barkT = 9;
     if (this.player) { this.player.body?.dispose(); this.player.arms?.dispose(); this.player.rig.removeFromParent(); if (this.player.torch) this.player.toggleTorch(); }
     this.player = new Player(this); this.player.pos.y = this.world.terrain.heightAt(-46, 288);
     const cap = this.crowdCap(), baseN = NPCS.length;
@@ -41,7 +41,7 @@ export class Game {
       ...CROWD.map((d, i) => { const a = new Actor(this, d, baseN + i); a.crowd = true; a.crowdIdx = i; if (i >= cap) a.gone = true; return a; }),
       ...FOES.map((d, i) => new Actor(this, d, baseN + CROWD.length + i)),
     ];
-    for (const h of this.herbs) this.showHerb(h, true); for (const d of this.world.doors) { d.broken = false; d.barred = false; d.target = d.open = 0; d.unlocked = false; d.group.rotation.y = d.base; d.group.visible = true; d.col.on = true; } this.gate(false); this.world.sky.red = 0; this.world.sky.targetRain = 0; this.world.sky.targetCloud = 0.42;
+    for (const h of this.herbs) this.showHerb(h, true); for (const d of this.world.doors) { d.broken = false; d.barred = false; d.target = d.open = 0; d.unlocked = false; d.group.rotation.y = d.base; d.group.visible = true; d.col.on = true; } this.gate(false); this.world.sky.red = 0; this.world.sky.targetRain = 0; this.world.sky.targetCloud = 0.56;
   }
   gate(open, k) {
     for (const g of k ? [k] : ['sur', 'este']) { this.world.setGate(g, open); for (const d of this.world.api.gates[g]) d.barred = !open; }
@@ -113,18 +113,66 @@ export class Game {
     if (P.has('hierro_sar') && !F.hierroSabe) F.hierroSabe = 1; const s = this.npc('sancho'); if (s.dead) F.sanchoMuerto = 1; if (s.ko) F.sanchoKo = 1;
     if (this.stage('niebla') === 10 && P.has('carta')) this.stage('niebla', 20); if (this.asleep && this.stage('niebla') > 10 && Math.hypot(p.x - PLACES.moros[0], p.z - PLACES.moros[1]) > 90) { this.asleep = false; for (const a of this.actors) if (a.fac === 'moros') { a.goal = null; if (a.state === 'rutina') a.arrived = false; } }
     if (this.bounty > 0 && !this.wanted && !this.siege && this.mode === 'juego') { const g = this.near.find((a) => a.fac === 'guardia' && a.alive && a.state === 'rutina' && a.d < 16 && (a.follow || a.sees(p, 1.5))); if (g) { g.follow = P; if (g.d < 2.7) { g.follow = null; this.startTalk(g, () => talk(this, '_arresto')); } } }
-    if (this.wanted && !this.near.some((a) => a.fac === 'guardia' && a.state === 'lucha')) { this.wantT = (this.wantT || 0) + 0.25; if (this.wantT > 25) { this.wanted = false; this.wantT = 0; for (const a of this.actors) if (a.fac === 'guardia') a.mad = false; } } else this.wantT = 0;
+    // Sistema de persecución y enfriamiento estilo GTA IV (niveles 1..4)
+    const chasing = this.near.some((a) => a.fac === 'guardia' && a.alive && (a.state === 'lucha' || a.state === 'alerta') && a.d < 34);
+    this.wantEvading = !!(this.wanted && !chasing);
+    if (this.wanted && !chasing) {
+      this.wantT = (this.wantT || 0) + 0.25;
+      const cool = 16 + (this.wantedLevel || 1) * 5;
+      if (this.wantT > cool) {
+        this.wantT = 0;
+        this.wantedLevel = Math.max(0, (this.wantedLevel || 1) - 1);
+        if (this.wantedLevel <= 1) {
+          this.wanted = false; this.wantedLevel = this.bounty > 0 ? 1 : 0;
+          for (const a of this.actors) if (a.fac === 'guardia') { a.mad = false; if (a.state === 'alerta') a.calm(); }
+          this.ui.note('Has despistado a la guardia compostelana.', 'ayuda', 4.5);
+        }
+      }
+    } else if (chasing) { this.wantT = 0; this.lastCrime = { x: p.x, z: p.z }; }
     if (this.siege) this.siegeTick(0.25); if (this.contest) this.contestTick();
   }
 
-  /* ================= delitos ================= */
-  witnesses(r = 14) { return this.near.filter((a) => a.alive && a.d < r && ['ciudad', 'guardia', 'iglesia'].includes(a.fac) && a.act !== 'dormir' && a.sees(this.player.pos, 1.4) && Math.abs(wrapAngle(Math.atan2(this.player.pos.x - a.pos.x, this.player.pos.z - a.pos.z) - a.yaw)) < 1.7); }
-  crime(amount, what, who) { const w = this.witnesses().filter((a) => a !== who); if (!w.length && !who?.alive) return false; this.bounty += amount; this.rep('ciudad', -amount / 8); this.rep('guardia', -amount / 8); this.ui.note(`Te han visto: ${what}. (+${amount} de multa)`, 'delito', 6); return true; }
-  onAssault(a) { if (a.mad || a.spar || this.hostile(this.player, a)) return; a.mad = true; this.crime(40, 'agresión', a); if (a.weapon) a.engage(this.player); else a.flee(this.player); for (const g of this.near) if (g.fac === 'guardia' && g.alive && g !== a && g.d < 24) { this.wanted = true; g.engage(this.player); } if (a.fac === 'guardia') this.wanted = true; }
-  resist() { this.wanted = true; for (const g of this.near) if (g.fac === 'guardia' && g.d < 18) g.engage(this.player); }
-  jail() { this.ui.black(['Un día y una noche en el calabozo de Ordoño. La paja es la misma que en la taberna; la conversación, mejor.'], () => { this.bounty = 0; this.wanted = false; this.addHours(24); const [x, z, y] = at('cuartel', -4, 4.6, Math.PI); this.teleport(x, z, y); this.player.food = Math.max(20, this.player.food - 30); for (const a of this.actors) { a.follow = null; a.mad = false; if (a.state !== 'muerto') a.calm(); } }); }
+  /* ================= delitos y búsqueda estilo GTA IV ================= */
+  witnesses(r = 16) { return this.near.filter((a) => a.alive && a.d < r && ['ciudad', 'guardia', 'iglesia'].includes(a.fac) && a.act !== 'dormir' && a.sees(this.player.pos, 1.4) && Math.abs(wrapAngle(Math.atan2(this.player.pos.x - a.pos.x, this.player.pos.z - a.pos.z) - a.yaw)) < 1.85); }
+  setWanted(lvl) {
+    const prev = this.wantedLevel || 0;
+    this.wantedLevel = Math.max(prev, clamp(lvl, 0, 4));
+    if (this.wantedLevel >= 2) this.wanted = true;
+    this.wantT = 0;
+    this.lastCrime = { x: this.player.pos.x, z: this.player.pos.z };
+    if (this.wantedLevel > prev && this.wantedLevel >= 2) {
+      this.audio.play('cuerno', this.player.pos, 1.3);
+      if (this.wantedLevel >= 3) {
+        this.world.ringBells(0.6);
+        this.ui.note('<b>¡Alarma en Compostela!</b> La guardia acude a rodear la zona.', 'delito', 5.5);
+        // Refuerzos de la guardia acuden hacia la última posición vista
+        let sent = 0;
+        for (const a of this.actors) {
+          if (a.fac === 'guardia' && a.alive && !a.gone && a.state !== 'lucha' && a.d > 14 && a.d < 95 && sent < this.wantedLevel) {
+            a.state = 'alerta'; a.alertT = 22; a.lastSeen = { ...this.lastCrime }; a.sus = 0.85; sent++;
+          }
+        }
+      }
+    }
+  }
+  panicCrowd(radius = 16) {
+    let shouted = false;
+    for (const c of this.near) {
+      if (!c.alive || c.gone || c.d > radius || c.weapon || !['ciudad', 'iglesia'].includes(c.fac)) continue;
+      c.flee(this.player);
+      if (!shouted && c.d < 12) {
+        shouted = true;
+        c.barkT = 2.8;
+        this.ui.bark(c.name, this.pick(['¡Guardias! ¡Socorro, un loco armado!', '¡Abrid paso! ¡Matan gente en la plaza!', '¡Por Santiago, llamad a Ordoño!']));
+      }
+    }
+  }
+  crime(amount, what, who) { const w = this.witnesses().filter((a) => a !== who); if (!w.length && !who?.alive) return false; this.bounty += amount; this.rep('ciudad', -amount / 8); this.rep('guardia', -amount / 8); this.setWanted(this.bounty >= 220 ? 4 : this.bounty >= 110 ? 3 : this.bounty >= 40 ? 2 : 1); this.ui.note(`Te han visto: ${what}. (+${amount} de multa)`, 'delito', 6); return true; }
+  onAssault(a) { if (a.mad || a.spar || this.hostile(this.player, a)) return; a.mad = true; this.crime(40, 'agresión', a); this.setWanted(a.fac === 'guardia' ? 3 : 2); this.panicCrowd(17); if (a.weapon) a.engage(this.player); else a.flee(this.player); for (const g of this.near) if (g.fac === 'guardia' && g.alive && g !== a && g.d < 28) { this.wanted = true; g.engage(this.player); } if (a.fac === 'guardia') this.wanted = true; }
+  resist() { this.setWanted(Math.max(2, (this.wantedLevel || 1) + 1)); this.panicCrowd(14); for (const g of this.near) if (g.fac === 'guardia' && g.d < 22) g.engage(this.player); }
+  jail() { this.ui.black(['Un día y una noche en el calabozo de Ordoño. La paja es la misma que en la taberna; la conversación, mejor.'], () => { this.bounty = 0; this.wanted = false; this.wantedLevel = 0; this.wantEvading = false; this.addHours(24); const [x, z, y] = at('cuartel', -4, 4.6, Math.PI); this.teleport(x, z, y); this.player.food = Math.max(20, this.player.food - 30); for (const a of this.actors) { a.follow = null; a.mad = false; if (a.state !== 'muerto') a.calm(); } }); }
   onDeath(a, att) {
-    const pl = att?.isPlayer; if (pl) { this.player.xp('vitalidad', 4); if (!['moros', 'bandidos', 'corte'].includes(a.fac)) { this.crime(150, 'asesinato'); this.rep('ciudad', -20); } } if (a.fac === 'moros' && this.siege) this.siege.kills++; if (a.foe?.isPlayer && !this.near.some((q) => q !== a && q.alive && q.state === 'lucha' && q.foe === this.player)) this.combat = Math.min(this.combat, 1.5);
+    const pl = att?.isPlayer; if (pl) { this.player.xp('vitalidad', 4); if (!['moros', 'bandidos', 'corte'].includes(a.fac)) { this.crime(150, 'asesinato'); this.setWanted(a.fac === 'guardia' ? 4 : 3); this.panicCrowd(22); this.rep('ciudad', -20); } } if (a.fac === 'moros' && this.siege) this.siege.kills++; if (a.foe?.isPlayer && !this.near.some((q) => q !== a && q.alive && q.state === 'lucha' && q.foe === this.player)) this.combat = Math.min(this.combat, 1.5);
   }
   onCombat(a) { this.combat = 7; if (!this.seenFight) { this.seenFight = 1; this.ui.note('<b>Clic izq.</b> golpear · <b>Clic der.</b> parar · mueve el ratón para elegir la dirección · <b>Tab</b> cambia de rival', 'ayuda', 10); } }
 
@@ -345,7 +393,7 @@ export class Game {
     const m = { KeyI: 'inventario', KeyJ: 'diario', KeyM: 'mapa', KeyK: 'habilidades', KeyL: 'cronica' }[code]; if (m) this.ui.tabs(m); if (code === 'Escape' || code === 'KeyP') this.ui.pause(); if (code === 'KeyZ') { if (this.combat > 0 || this.siege) this.ui.note('No es momento de esperar.'); else this.ui.waitPanel(); } if (code === 'F5') this.ui.note('Se guarda al dormir, con hidromiel de romero y al avanzar la historia.');
   }
   tick(real) {
-    const dt0 = Math.min(real, 0.05), P = this.player, I = this.input; this.frame++; if (this.slow > 0) this.slow -= dt0; const dt = this.slow > 0 ? dt0 * 0.3 : dt0, play = this.mode === 'juego', sim = play || this.mode === 'talk' || this.mode === 'cine' || (this.mode === 'muerte' && dt0), W = this.world; this.pathBudget = 4; this.bodyBudget = 3;
+    const dt0 = Math.min(real, 0.05), P = this.player, I = this.input; this.frame++; if (this.slow > 0) this.slow -= dt0; const dt = this.slow > 0 ? dt0 * 0.3 : dt0, play = this.mode === 'juego', sim = play || this.mode === 'talk' || this.mode === 'cine' || (this.mode === 'muerte' && dt0), W = this.world; this.pathBudget = 3; this.bodyBudget = 1;
     if (sim) {
       this.time += dt; for (const t of [...this.timers]) if ((t.t -= dt0) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); } if (play && !this.timeLock) { this.hour += dt / 120; if (this.hour >= 24) { this.hour -= 24; this.day++; } P.body_(dt, dt / 120); this.weather(dt); } else if (play) P.body_(dt, 0); this.combat = Math.max(0, this.combat - dt); if (this.near.some((a) => a.alive && a.state === 'lucha' && a.foe === P && a.d < 18)) this.combat = Math.max(this.combat, 3);
       if (this.mode === 'cine') this.cinematics.update(dt0);
@@ -380,7 +428,7 @@ export class Game {
   /** Cámara del inventario: el jugador visto de frente. */
   mirrorCam() { const P = this.player, C = this.cam; this.camHeld = true; P.anim.combat = false; P.show(true); const f = V(Math.sin(P.yaw), 0, Math.cos(P.yaw)), s = V(f.z, 0, -f.x), t = V(P.pos.x, P.pos.y + 0.95, P.pos.z), r = this.world.phys.ray(t.x, t.y + 0.4, t.z, t.x + f.x * 3.4, t.y + 0.4, t.z + f.z * 3.4), d = r ? clamp(r.t * 3.4 - 0.25, 1.1, 3.1) : 3.1; C.fov = 42; C.updateProjectionMatrix(); C.position.copy(t).addScaledVector(f, d); C.position.y += 0.25; C.lookAt(t.x + s.x * d * 0.08, t.y, t.z + s.z * d * 0.08); C.updateMatrixWorld(true); }
   menuCam(dt) { this.menuT = (this.menuT || 0) + dt; const shots = this.menuShots ?? [[[-52, 24, 26], [-50, 21, 12], [-6, 21, -10]], [[7, 15.6, 61], [2, 15.5, 47], [1, 17, 10]], [[-30, 17, 128], [-6, 18, 112], [0, 22, 70]]], T = 16, k = Math.floor(this.menuT / T) % shots.length, f = (this.menuT % T) / T, [a, b, t] = shots[k], C = this.cam; this.hour = [7.6, 18.6, 7.2][k]; C.fov = 50; C.updateProjectionMatrix(); C.position.set(lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)); C.lookAt(...t); C.updateMatrixWorld(true); this.ui.menuFade(Math.min(f * 6, (1 - f) * 6, 1)); }
-  weather(dt) { const s = this.world.sky; if ((this.wx = (this.wx ?? 200) - dt) < 0) { this.wx = 160 + R() * 260; const r = R(); s.targetRain = r > 0.8 ? 0.35 + R() * 0.65 : 0; s.targetCloud = r > 0.8 ? 0.95 : 0.2 + R() * 0.45; } if (s.rain > 0.6 && R() < dt * 0.02) this.audio.play('trueno'); }
+  weather(dt) { const s = this.world.sky; if ((this.wx = (this.wx ?? 180) - dt) < 0) { this.wx = 140 + R() * 220; const r = R(); s.targetRain = r > 0.68 ? 0.4 + R() * 0.6 : 0; s.targetCloud = r > 0.68 ? 0.96 : 0.45 + R() * 0.35; } if (s.rain > 0.55 && R() < dt * 0.03) { s.triggerLightning(); this.later(() => this.audio.play('trueno'), 0.35 + R() * 0.5); } }
   sound(dt) {
     const W = this.world, C = this.cam, P = this.player, i = W.inside;
     let f = 0; for (const q of W.fires.vis || []) if (q.d < 7) f = Math.max(f, 1 - q.d / 7);

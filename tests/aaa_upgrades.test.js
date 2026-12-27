@@ -76,3 +76,24 @@ test('Cinematics dirige planos 3D, subtítulos, avance y salto correctamente', (
 test('GalicianMusic expone los modos musicales medievales gallegos', () => {
   assert.equal(typeof GalicianMusic, 'function');
 });
+
+test('Proyecto Unreal Engine 5 y DataTables exportadas son válidos y coherentes', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { GroundMist } = await import('../src/render/effects.js');
+  assert.equal(typeof GroundMist, 'function');
+
+  const uproject = JSON.parse(readFileSync('unreal/Compostela997/Compostela997.uproject', 'utf8'));
+  assert.equal(uproject.Modules[0].Name, 'Compostela997');
+
+  const items = JSON.parse(readFileSync('unreal/Compostela997/Content/Data/DT_Items.json', 'utf8'));
+  const quests = JSON.parse(readFileSync('unreal/Compostela997/Content/Data/DT_Quests.json', 'utf8'));
+  const npcs = JSON.parse(readFileSync('unreal/Compostela997/Content/Data/DT_NPCs.json', 'utf8'));
+  const locs = JSON.parse(readFileSync('unreal/Compostela997/Content/Data/DT_Locations.json', 'utf8'));
+  const layout = JSON.parse(readFileSync('unreal/Compostela997/Content/Data/WorldLayout.json', 'utf8'));
+
+  assert.ok(items.length >= 50 && items.every((r) => r.Name && r.DisplayName));
+  assert.ok(quests.length >= 10 && quests.every((q) => q.Name && Array.isArray(q.Stages) && q.Stages.length > 0));
+  assert.equal(npcs.length, NPCS.length + FOES.length + CROWD.length);
+  assert.ok(locs.length >= 18 && layout.wallVerticesCm.length >= 16 && layout.houses.length >= 25);
+});
+

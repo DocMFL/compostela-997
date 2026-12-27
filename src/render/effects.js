@@ -15,19 +15,20 @@ export class Fires {
         void main(){ vec2 u=vU; float t=uTime*2.1+vS*50.; float y=u.y; u.x+=(n(vec2(u.x*3.+vS*9.,y*3.-t))-.5)*.5*y; float w=mix(.34,.03,pow(y,.75)); float b=1.-smoothstep(w*.25,w+.05,abs(u.x-.5)); float f=n(vec2(u.x*6.,y*4.-t*1.5))*.6+n(vec2(u.x*13.,y*9.-t*2.3))*.4; float a=b*smoothstep(y*1.05-.25,y*1.05+.25,f+.12)*smoothstep(0.,.1,y)*(1.-smoothstep(.75,1.,y)); vec3 c=mix(vec3(1.9,.4,.05),vec3(3.6,2.1,.75),a*a*(1.-y*.6)); gl_FragColor=vec4(c*a,a); }`,
     });
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; scene.add(this.mesh);
-    for (let i = 0; i < 12; i++) { const l = new THREE.PointLight(0xffb27a, 0, 22, 1.55); l.userData = { f: null, k: 0 }; scene.add(l); this.pool.push(l); } this.t = 0;
+    // 6 luces puntuales dinámicas (reduce a la mitad el bucle de luces en forward rendering)
+    for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xff9848, 0, 26, 1.5); l.userData = { f: null, k: 0 }; scene.add(l); this.pool.push(l); } this.t = 0;
   }
   add(f) { this.list.push({ on: true, light: 1, ...f }); return this.list[this.list.length - 1]; }
   update(cam, dt, night, parts) {
-    this.t -= dt; const lit = (f) => f.on && (!f.night || night > 0.35);
+    this.t -= dt; const lit = (f) => f.on && (!f.night || night > 0.32);
     if (this.t <= 0) {
-      this.t = 0.25; const near = []; for (const f of this.list) { f.d = Math.hypot(f.x - cam.x, (f.y - cam.y) * 2, f.z - cam.z); if (f.d < 185 && lit(f)) near.push(f); } near.sort((a, b) => a.d - b.d); this.vis = near.slice(0, this.max);
-      const want = near.filter((f) => f.light > 0 && f.d < 52).slice(0, this.pool.length); for (const l of this.pool) if (!want.includes(l.userData.f)) l.userData.out = true; else l.userData.out = false;
+      this.t = 0.28; const near = []; for (const f of this.list) { f.d = Math.hypot(f.x - cam.x, (f.y - cam.y) * 2, f.z - cam.z); if (f.d < 165 && lit(f)) near.push(f); } near.sort((a, b) => a.d - b.d); this.vis = near.slice(0, this.max);
+      const want = near.filter((f) => f.light > 0 && f.d < 46).slice(0, this.pool.length); for (const l of this.pool) if (!want.includes(l.userData.f)) l.userData.out = true; else l.userData.out = false;
       this.wait = want.filter((f) => !this.pool.some((l) => l.userData.f === f));
     }
-    const a = this.attr.array; let n = 0; for (const f of this.vis || []) if (lit(f)) { a[n * 4] = f.x; a[n * 4 + 1] = f.y; a[n * 4 + 2] = f.z; a[n * 4 + 3] = f.size; n++; if (f.smoke && f.d < 160 && Math.random() < dt * (f.smokeRate ?? 5)) parts.smoke(f.x, f.y + f.size, f.z, f.size); if (f.size > 0.45 && f.d < 28 && Math.random() < dt * 3) parts.spark(f.x, f.y + 0.4, f.z); }
+    const a = this.attr.array; let n = 0; for (const f of this.vis || []) if (lit(f)) { a[n * 4] = f.x; a[n * 4 + 1] = f.y; a[n * 4 + 2] = f.z; a[n * 4 + 3] = f.size; n++; if (f.smoke && f.d < 130 && Math.random() < dt * (f.smokeRate ?? 4)) parts.smoke(f.x, f.y + f.size, f.z, f.size); if (f.size > 0.45 && f.d < 24 && Math.random() < dt * 2.5) parts.spark(f.x, f.y + 0.4, f.z); }
     this.geo.instanceCount = n; this.attr.needsUpdate = true;
-    for (const l of this.pool) { const u = l.userData; u.k = damp(u.k, u.f && !u.out && lit(u.f) ? 1 : 0, 7, dt); if ((!u.f || u.k < 0.03) && this.wait?.length) { u.f = this.wait.shift(); u.out = false; u.k = 0; } if (u.f) { const t = U.uTime.value * 9 + u.f.x; l.position.set(u.f.x + (u.f.ox || 0), u.f.y + 0.35 + u.f.size * 0.3, u.f.z + (u.f.oz || 0)); l.intensity = u.k * u.f.light * (this.indoor ? 1 : lerp(0.32, 1.05, Math.min(1, night))) * (10 + u.f.size * 18) * (0.88 + 0.1 * Math.sin(t) + 0.07 * Math.sin(t * 2.7 + 1)); } }
+    for (const l of this.pool) { const u = l.userData; u.k = damp(u.k, u.f && !u.out && lit(u.f) ? 1 : 0, 7, dt); if ((!u.f || u.k < 0.03) && this.wait?.length) { u.f = this.wait.shift(); u.out = false; u.k = 0; } if (u.f) { const t = U.uTime.value * 9 + u.f.x; l.position.set(u.f.x + (u.f.ox || 0), u.f.y + 0.35 + u.f.size * 0.3, u.f.z + (u.f.oz || 0)); l.intensity = u.k * u.f.light * (this.indoor ? 1.15 : lerp(0.45, 1.35, Math.min(1, night))) * (12 + u.f.size * 20) * (0.86 + 0.11 * Math.sin(t) + 0.08 * Math.sin(t * 2.7 + 1)); } }
   }
 }
 
@@ -198,6 +199,62 @@ export class Motes {
       this.mat.uniforms.uRise.value = 0.14;
     }
     this.mesh.visible = this.mat.uniforms.uAlpha.value > 0.03;
+  }
+}
+
+/** Bancos de bruma rasante gótica (brétema galega baja sobre calles, río y bosques). */
+export class GroundMist {
+  constructor(scene, terrain) {
+    const N = 28;
+    const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1);
+    q.rotateX(-Math.PI / 2);
+    g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
+    const aSeed = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) aSeed.set([Math.random() * 68, Math.random() * 1.4, Math.random() * 68, Math.random()], i * 4);
+    g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(aSeed, 4));
+    g.instanceCount = N;
+    this.terrain = terrain;
+    this.mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { uTime: U.uTime, uCam: U.uCam, uCol: { value: new THREE.Color(0.55, 0.62, 0.68) }, uAlpha: { value: 0.16 }, uBaseY: { value: 12 } },
+      vertexShader: `
+        attribute vec4 aSeed; uniform float uTime, uBaseY; uniform vec3 uCam; varying vec2 vU; varying float vF;
+        void main() {
+          vU = uv;
+          vec2 B = vec2(68., 68.);
+          vec2 xz = aSeed.xz + vec2(uTime * (0.35 + aSeed.w * 0.3), sin(uTime * 0.12 + aSeed.w * 12.) * 1.8);
+          xz = uCam.xz + mod(xz - uCam.xz + B * 0.5, B) - B * 0.5;
+          float d = length(xz - uCam.xz);
+          vF = smoothstep(4., 13., d) * smoothstep(34., 22., d);
+          float sz = 14. + aSeed.w * 16.;
+          vec3 p = vec3(xz.x + position.x * sz, uBaseY + 0.35 + aSeed.y, xz.y + position.z * sz);
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+        }`,
+      fragmentShader: `
+        uniform vec3 uCol; uniform float uAlpha, uTime; varying vec2 vU; varying float vF;
+        ${HASH.replace('h2(', 'h(')}
+        float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+        void main() {
+          float r = length(vU - 0.5) * 2.;
+          float edge = smoothstep(1., 0.12, r);
+          float wisp = n(vU * 3.4 + vec2(uTime * 0.04, -uTime * 0.02)) * 0.65 + n(vU * 7.2 - uTime * 0.03) * 0.35;
+          float a = edge * edge * smoothstep(0.28, 0.85, wisp) * vF * uAlpha;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(uCol, a);
+        }`,
+    });
+    this.mesh = new THREE.Mesh(g, this.mat);
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 4;
+    scene.add(this.mesh);
+  }
+  update(cam, sky, indoor) {
+    const dense = (0.12 + sky.rain * 0.24 + sky.night * 0.14 + (1 - sky.day) * 0.16) * (indoor ? 0 : 1);
+    this.mesh.visible = dense > 0.04;
+    if (!this.mesh.visible) return;
+    this.mat.uniforms.uAlpha.value = Math.min(0.32, dense);
+    this.mat.uniforms.uBaseY.value = this.terrain ? this.terrain.heightAt(cam.x, cam.z) : 12;
+    this.mat.uniforms.uCol.value.copy(sky.scene.fog.color).multiplyScalar(1.08);
   }
 }
 

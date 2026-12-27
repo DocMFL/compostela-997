@@ -95,21 +95,23 @@ export function buildCity(b, api) {
     P.crate(b, -4.4, 7.6, 0.7, 0.4); P.crate(b, -4.3, 7.5, 0.5, 0.1, 0.5); P.sack(b, -3.6, 8.0);
     P.barrel(b, 6.2, 2.2); P.barrel(b, 6.8, 2.6); P.sack(b, 6.1, 3.1); P.bench(b, 2.6, -2.4, 1.7, -0.4);
   });
-  // Plaza ante la Basílica con cruceiro gallego labrado, bancos de peregrinos y faroles
+  // Plaza ante la Basílica con cruceiro gallego labrado, picota medieval, bancos de peregrinos y faroles
   flat(-32, -8, 0, () => {
     P.marketCross(b, 0, 0);
+    P.pillory(b, -9.5, 5.5, 0.35);
     P.bench(b, -6, 8, 2.2, 0.5); P.bench(b, -6.5, -7.5, 2.2, -0.45);
-    P.brazier(b, 11, 6, { night: true }); P.brazier(b, 11, -9, { night: true });
+    P.brazier(b, 11, 6, { always: true }); P.brazier(b, 11, -9, { always: true });
     P.lanternPost(b, -8, 2, 0); P.lanternPost(b, -8, -4, 0);
-    P.pennantLine(b, -10, 4.5, -8, 10, 4.5, -8, [0x7c1f1a, 0xd8b24c, 0xeee4cc]);
-    P.pennantLine(b, -10, 4.5, 8, 10, 4.5, 8, [0x7c1f1a, 0xd8b24c, 0xeee4cc]);
+    P.pennantLine(b, -10, 4.5, -8, 10, 4.5, -8, [0x5c1412, 0x9c7b34, 0x2c2a2a]);
+    P.pennantLine(b, -10, 4.5, 8, 10, 4.5, 8, [0x5c1412, 0x9c7b34, 0x2c2a2a]);
   });
   for (let i = 0; i < 14; i++) flat(24 + (i % 5) * 1.6, -27 + Math.floor(i / 5) * 2.8, 0.05 * ((i % 3) - 1), () => P.grave(b, 0, 0, 0));
   flat(-19, 46, 0, () => P.hay(b, 0, 0, 1.4)); flat(52, 44, 0, () => P.hay(b, 0, 0, 1.2)); flat(74, -8, 0, () => P.wagon(b, 0, 0, 0.3)); flat(16, 62, 0, () => { P.barrel(b, 0, 0); P.barrel(b, 0.8, 0.2); P.crate(b, 0.3, 1.0, 0.7, 0.3); });
-  flat(-9, 76, 0, () => { P.brazier(b, 0, 0, { night: true }); P.lanternPost(b, 5, -2, -1.5); }); flat(-14, -29, 0, () => P.cart(b, 0, 0, 1.6));
-  // Faroles y braseros en las principales rúas intramuros
+  flat(-9, 76, 0, () => { P.brazier(b, 0, 0, { always: true }); P.lanternPost(b, 5, -2, -1.5); P.hangingCage(b, -4.5, 1.2, 0.4); }); flat(-14, -29, 0, () => P.cart(b, 0, 0, 1.6));
+  // Faroles, braseros y postes de justicia en rúas y caminos
   for (const [x, z] of [[-44, -26], [18, -44], [-36, 14], [30, 10], [60, -2]]) flat(x, z, x, () => P.brazier(b, 0, 0, { night: true }));
   for (const [x, z, r] of [[-4, 52, 0], [4, 68, PI], [22, 22, -PI / 2], [-18, 22, PI / 2], [44, 0, PI], [-52, 2, 0]]) flat(x, z, r, () => P.lanternPost(b, 0, 0, 0));
+  b.at(12, T.heightAt(12, 108), 108, -0.5, () => P.hangingCage(b, 0, 0, 0));
 
   buildOutside(b, api, at);
 }

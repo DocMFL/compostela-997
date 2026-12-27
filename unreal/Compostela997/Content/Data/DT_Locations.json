@@ -1,0 +1,262 @@
+[
+  {
+    "Name": "basilica",
+    "DisplayName": "Basílica del Apóstol",
+    "Icon": "✠",
+    "bKnownAtStart": true,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 0,
+      "Y": -1000,
+      "Z": 1400
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "palacio",
+    "DisplayName": "Palacio episcopal",
+    "Icon": "♜",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": -3200,
+      "Y": -4400,
+      "Z": 1400
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "antealtares",
+    "DisplayName": "Monasterio de Antealtares",
+    "Icon": "✝",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 3800,
+      "Y": -1200,
+      "Z": 1400
+    },
+    "RotationYawDeg": -90
+  },
+  {
+    "Name": "pinario",
+    "DisplayName": "San Martín Pinario",
+    "Icon": "✝",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 400,
+      "Y": -5400,
+      "Z": 1400
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "taberna",
+    "DisplayName": "Taberna de Aldonza",
+    "Icon": "♨",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": -3000,
+      "Y": 3200,
+      "Z": 1400
+    },
+    "RotationYawDeg": 180
+  },
+  {
+    "Name": "herreria",
+    "DisplayName": "Herrería de Tegra",
+    "Icon": "⚒",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 2400,
+      "Y": 4000,
+      "Z": 1400
+    },
+    "RotationYawDeg": -90
+  },
+  {
+    "Name": "cuartel",
+    "DisplayName": "Patio de armas",
+    "Icon": "⚔",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 3800,
+      "Y": 5600,
+      "Z": 1400
+    },
+    "RotationYawDeg": 180
+  },
+  {
+    "Name": "vimara",
+    "DisplayName": "vimara",
+    "Icon": "",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": -5400,
+      "Y": 600,
+      "Z": 1400
+    },
+    "RotationYawDeg": 90
+  },
+  {
+    "Name": "gonzalo",
+    "DisplayName": "gonzalo",
+    "Icon": "",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 4800,
+      "Y": 2800,
+      "Z": 1400
+    },
+    "RotationYawDeg": 180
+  },
+  {
+    "Name": "plaza",
+    "DisplayName": "plaza",
+    "Icon": "",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": -2900,
+      "Y": -800,
+      "Z": 1400
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "mercado",
+    "DisplayName": "Mercado",
+    "Icon": "⚖",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": true,
+    "LocationCm": {
+      "X": 100,
+      "Y": 2500,
+      "Z": 1400
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "aldea",
+    "DisplayName": "Aldea de Sar",
+    "Icon": "⌂",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": 12800,
+      "Y": 10800,
+      "Z": 700
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "molino",
+    "DisplayName": "molino",
+    "Icon": "",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": 15800,
+      "Y": 12800,
+      "Z": 700
+    },
+    "RotationYawDeg": 90
+  },
+  {
+    "Name": "mamoa",
+    "DisplayName": "A Mámoa",
+    "Icon": "◠",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": -7800,
+      "Y": 16800,
+      "Z": 700
+    },
+    "RotationYawDeg": 29
+  },
+  {
+    "Name": "meiga",
+    "DisplayName": "Choza de Xoana",
+    "Icon": "❦",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": -21600,
+      "Y": -9600,
+      "Z": 700
+    },
+    "RotationYawDeg": 34
+  },
+  {
+    "Name": "bandidos",
+    "DisplayName": "Guarida de bandidos",
+    "Icon": "☠",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": 12200,
+      "Y": -19600,
+      "Z": 700
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "moros",
+    "DisplayName": "Campamento cordobés",
+    "Icon": "☾",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": -11800,
+      "Y": 24600,
+      "Z": 700
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "granja",
+    "DisplayName": "Granja quemada",
+    "Icon": "♨",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": 1400,
+      "Y": 20500,
+      "Z": 700
+    },
+    "RotationYawDeg": 23
+  },
+  {
+    "Name": "inicio",
+    "DisplayName": "inicio",
+    "Icon": "",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": -4600,
+      "Y": 28800,
+      "Z": 700
+    },
+    "RotationYawDeg": 0
+  },
+  {
+    "Name": "puente",
+    "DisplayName": "puente",
+    "Icon": "",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": 18800,
+      "Y": -1000,
+      "Z": 700
+    },
+    "RotationYawDeg": 0
+  }
+]

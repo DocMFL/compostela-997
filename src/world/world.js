@@ -5,7 +5,7 @@ import { Builder } from './builder.js';
 import { buildCity } from './city.js';
 import { buildVegetation, SMALL } from './vegetation.js';
 import { Sky } from '../render/sky.js';
-import { Fires, Particles, Rain, Shafts, Birds, Motes } from '../render/effects.js';
+import { Fires, Particles, Rain, Shafts, Birds, Motes, GroundMist } from '../render/effects.js';
 import { buildMaterials } from '../render/textures.js';
 import { damp } from '../core/util.js';
 
@@ -21,7 +21,7 @@ export class World {
     await step(0.76, 'Techando casas y pallozas…'); b.flush(this.scene); for (const d of b.dynamic) this.scene.add(d); for (const d of b.doors) this.scene.add(d.group);
     await step(0.82, 'Plantando carballos…'); this.veg = buildVegetation(this.scene, this.terrain, this.phys);
     await step(0.9, 'Trazando caminos…'); this.nav = new Nav(this.phys, this.terrain); for (const q of this.api.nav) this.openNav(q);
-    this.sky = new Sky(this.scene, this.renderer); this.parts = new Particles(this.scene); this.fires = new Fires(this.scene, b.fires); this.rain = new Rain(this.scene); this.shafts = new Shafts(this.scene, b.shafts); this.birds = new Birds(this.scene, 12); this.motes = new Motes(this.scene); this.doors = b.doors; this.interact = b.interact; this.interiors = b.interiors;
+    this.sky = new Sky(this.scene, this.renderer); this.parts = new Particles(this.scene); this.fires = new Fires(this.scene, b.fires); this.rain = new Rain(this.scene); this.shafts = new Shafts(this.scene, b.shafts); this.birds = new Birds(this.scene, 12); this.motes = new Motes(this.scene); this.mist = new GroundMist(this.scene, this.terrain); this.doors = b.doors; this.interact = b.interact; this.interiors = b.interiors;
   }
   /** Los puentes cruzan celdas de agua que la rejilla había marcado como intransitables. */
   openNav({ x0, z0, x1, z1, w }) { const n = this.nav, L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L; for (let a = 0; a <= L; a += 0.3) for (let b = -w / 2; b <= w / 2; b += 0.3) n.block[n.i(z0 + uz * a + ux * b) * n.n + n.i(x0 + ux * a - uz * b)] = 0; }
@@ -35,6 +35,7 @@ export class World {
     this.shafts.update(this.sky.sunDir, this.sky.day, this.sky.cloud, Math.hypot(cam.x, cam.z + 10) < 40);
     this.birds?.update(this.sky.day, this.sky.siege, this.sky.night);
     this.motes?.update(this.sky.day, this.sky.night, this.sky.siege, this.sky.rain);
+    this.mist?.update(cam, this.sky, !!this.inside);
     for (const d of this.doors) { if (Math.abs(d.open - d.target) < 0.001) continue; const o = d.open; d.open = damp(d.open, d.target, d.big ? 1.6 : 6, dt); if (Math.abs(d.open - d.target) < 0.002) d.open = d.target; d.group.rotation.y = d.base + d.open * 1.75; d.col.on = Math.abs(d.open) < 0.35 && !d.broken; }
     U.uWetV.value = U.uWet.value * (this.inside ? 0 : 1); if ((this.smallT = (this.smallT || 0) - dt) < 0) { this.smallT = 0.5; for (const m of SMALL) m.visible = m.boundingSphere.distanceToPoint(cam) < 55; }
     this.api.wheel.rotation.z += dt * 0.55; if (this.bellSwing > 0.001) { this.bellT = (this.bellT || 0) + dt; this.bellSwing *= Math.exp(-dt * 0.12); this.api.bells.forEach((g, i) => (g.rotation.z = Math.sin(this.bellT * 2.9 + i * 1.1) * 0.75 * Math.min(1, this.bellSwing))); }

@@ -101,8 +101,9 @@ export function basilica(b, api) {
     b.box('sillar', 0, hA - 0.14, s * (Wd / 2 + 0.14), L + 0.8, 0.24, 0.45, { color: 0xf2e4cc });
     for (let i = 0; i < 7; i++) {
       const bx = -L / 2 + 1.3 + i * 5.2;
-      b.box('sillar', bx, -0.5, s * (Wd / 2 + 0.35), 0.9, hA - 0.2, 0.75, { solid: true, grime: 0.3 });
-      b.box('sillar', bx, hA - 0.75, s * (Wd / 2 + 0.4), 1.05, 0.22, 0.88, { color: 0xf0e0c6 });
+      b.box('sillar', bx, -0.5, s * (Wd / 2 + 0.35), 0.9, hA - 0.2, 0.75, { solid: true, grime: 0.35 });
+      b.box('sillar', bx, hA - 0.75, s * (Wd / 2 + 0.4), 1.05, 0.22, 0.88, { color: 0xd8cdb8 });
+      P.gothicSpire(b, bx, hA - 0.52, s * (Wd / 2 + 0.4), 1.55);
     }
     const aw = (Wd - na) / 2, an = 0.4;
     b.box('losa', 0, hA + aw * 0.21, s * (na / 2 + aw / 2 + 0.05), L + 0.6, 0.2, (aw + 0.9) / Math.cos(an), { rx: s * an }); b.solid(0, hA, s * (na / 2 + aw / 2), L, 2.2, aw, 0, { noNav: true });
@@ -122,17 +123,18 @@ export function basilica(b, api) {
     for (const e of [-1, 1]) b.solid(e * (L / 2 - 1), 0, s * (na / 2 + 0.35), 2, 6, 0.7);
     for (let i = 0; i < n; i++) { const c = b.world(st + bay * (i + 0.5), 8.3, (s * na) / 2); b.shafts.push({ x: c.x, y: c.y, z: c.z, s }); }
   }
-  // fachada oeste con portada, imposta, pilastras y estandartes jacobeos
+  // fachada oeste con portada, imposta, pilastras, pináculos góticos y estandartes jacobeos
   const outline = () => { const F = new THREE.Shape(); [[-Wd / 2, 0], [Wd / 2, 0], [Wd / 2, hA], [na / 2 + 0.7, hA + 2.1], [na / 2 + 0.7, hN + 0.08], [0, hN + 3.04], [-na / 2 - 0.7, hN + 0.08], [-na / 2 - 0.7, hA + 2.1], [-Wd / 2, hA]].forEach(([x, y], i) => (i ? F.lineTo(x, y) : F.moveTo(x, y))); F.closePath(); return F; };
   const F = outline(); F.holes.push(horseshoe(0, 3.3, 1.55, 0.001), horseshoe(0, 8.4, 0.75, 6.6), horseshoe(2.1, 8.0, 0.45, 6.6), horseshoe(-2.1, 8.0, 0.45, 6.6));
-  b.shape('sillar', F, t, x0 + t / 2, 0, 0, -PI / 2, { color: warm, grime: 0.3 });
-  b.box('sillar', x0 - 0.14, 5.55, 0, 0.34, 0.24, na + 2.4, { color: 0xf2e3c8 });
+  b.shape('sillar', F, t, x0 + t / 2, 0, 0, -PI / 2, { color: warm, grime: 0.35 });
+  b.box('sillar', x0 - 0.14, 5.55, 0, 0.34, 0.24, na + 2.4, { color: 0xdccbb2 });
   for (const s of [1, -1]) {
     b.solid(x0 + t / 2, 0, s * (Wd / 4 + 0.68), t, hA, Wd / 2 - 1.36);
-    b.box('sillar', x0 - 0.22, 0, s * 2.45, 0.52, 5.65, 0.55, { color: 0xf0e0c6 });
-    b.box('sillar', x0 - 0.22, 0, s * (na / 2 + 0.5), 0.58, hN + 0.1, 0.62, { color: 0xeee0c8 });
-    P.banner(b, x0 - 0.25, 8.4, s * 4.2, -PI / 2, 0x7c1f1a, 1.15, 3.4);
-    P.brazier(b, x0 - 1.4, s * 2.9, { night: true });
+    b.box('sillar', x0 - 0.22, 0, s * 2.45, 0.52, 5.65, 0.55, { color: 0xdacbb0 });
+    b.box('sillar', x0 - 0.22, 0, s * (na / 2 + 0.5), 0.58, hN + 0.1, 0.62, { color: 0xd8cab0 });
+    P.gothicSpire(b, x0 - 0.22, hN + 0.1, s * (na / 2 + 0.5), 2.35);
+    P.banner(b, x0 - 0.25, 8.4, s * 4.2, -PI / 2, 0x5c1412, 1.15, 3.4);
+    P.brazier(b, x0 - 1.4, s * 2.9, { always: true });
   }
   b.box('enlosado', x0 - 0.85, -0.04, 0, 1.8, 0.16, 5.2, { solid: true, color: 0xe6dbc8 });
   b.solid(x0 + t / 2, 4.9, 0, t, 8, Wd);

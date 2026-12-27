@@ -7,6 +7,7 @@ import '@fontsource/alegreya/700.css';
 import './ui/style.css';
 import * as THREE from 'three';
 import { CFG } from './render/assets.js';
+import { U } from './render/textures.js';
 import { Post } from './render/post.js';
 import { World } from './world/world.js';
 import { Audio } from './core/audio.js';
@@ -22,7 +23,7 @@ async function boot() {
   const world = new World(renderer), post = new Post(renderer), cam = new THREE.PerspectiveCamera(opt.fov, innerWidth / innerHeight, 0.06, 2400), audio = new Audio();
   await Promise.all([world.build((p, m) => { bar.style.transform = `scaleX(${p})`; if (m) msg.textContent = m; }), document.fonts.load('20px "Uncial Antiqua"')]);
   let game;
-  const quality = () => { post.setSize(innerWidth, innerHeight, opt.calidad); world.sky.setShadow({ baja: 1024, media: 2048, alta: 3072, ultra: 4096 }[opt.calidad]); const t = world.terrain; if (t.grass) t.grass.geometry.instanceCount = Math.floor(t.grassMax * { baja: 0.35, media: 0.65, alta: 1, ultra: 1 }[opt.calidad]); game?.applyCrowd?.(); };
+  const quality = () => { post.setSize(innerWidth, innerHeight, opt.calidad); world.sky.setShadow({ baja: 1024, media: 1536, alta: 2048, ultra: 3072 }[opt.calidad]); U.uRelief.value = { baja: 0, media: 0.65, alta: 1, ultra: 1 }[opt.calidad]; const t = world.terrain; if (t.grass) t.grass.geometry.instanceCount = Math.floor(t.grassMax * { baja: 0.3, media: 0.55, alta: 0.82, ultra: 1 }[opt.calidad]); game?.applyCrowd?.(); };
   const apply = (k) => { store.set('opciones', opt); if (!k || k === 'calidad') quality(); audio.setVol({ master: opt.master, music: opt.music, fx: opt.fx }); audio.voices = opt.voices; if (k === 'fov') { cam.fov = opt.fov; cam.updateProjectionMatrix(); } };
   const ui = new UI(document.querySelector('#ui'), opt, apply); game = new Game({ world, post, renderer, cam, audio, ui, opt }); apply(); window.game = game;
   addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); post.setSize(innerWidth, innerHeight); });

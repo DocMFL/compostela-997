@@ -244,4 +244,35 @@ export const P = {
     b.box('losa', x, y + 1.55, z, 0.92, 0.12, 0.92);
     if (smoke) b.fire(x, y + 1.72, z, 0.32, { light: 0, smoke: true, smokeRate: 1.35 });
   },
+  /** Picota / cepo medieval de madera y hierro en la plaza. */
+  pillory(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.box('sillar', 0, 0, 0, 2.4, 0.24, 2.0, { solid: true, grime: 0.4 });
+      for (const s of [-0.62, 0.62]) b.box('viga', s, 0.24, 0, 0.16, 1.65, 0.16);
+      b.box('tablon', 0, 1.32, 0, 1.48, 0.44, 0.09);
+      for (const s of [-0.42, 0, 0.42]) b.cyl('hierro', s, 1.52, 0, 0.09, 0.09, 0.11, 10, { rx: Math.PI / 2, color: 0x262422 });
+      b.box('hierro', 0, 1.76, 0, 1.52, 0.05, 0.11, { color: 0x353230 });
+      b.solid(0, 0, 0, 1.7, 1.8, 0.9);
+    });
+  },
+  /** Poste de justicia con jaula de hierro colgante (estética oscura estilo The Witcher 3). */
+  hangingCage(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.box('sillar', 0, 0, 0, 0.8, 0.38, 0.8, { solid: true, grime: 0.4 });
+      b.cyl('viga', 0, 0.3, 0, 0.14, 0.11, 4.4, 8);
+      b.box('viga', 0.72, 4.35, 0, 1.75, 0.14, 0.14);
+      b.box('viga', 0.38, 3.85, 0, 0.1, 0.95, 0.1, { rz: -0.78 });
+      // cadena y jaula de barrotes de hierro
+      b.cyl('hierro', 1.38, 3.45, 0, 0.02, 0.02, 0.9, 5, { color: 0x2c2a2a });
+      for (const y of [2.15, 2.78, 3.4]) b.geo('hierro', new THREE.TorusGeometry(0.36, 0.022, 5, 12), new THREE.Matrix4().makeTranslation(1.38, y, 0).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)), 0x2c2a2a);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; b.cyl('hierro', 1.38 + Math.cos(a) * 0.36, 2.15, Math.sin(a) * 0.36, 0.015, 0.015, 1.25, 5, { color: 0x2c2a2a }); }
+      b.solid(0, 0, 0, 0.8, 4.2, 0.8);
+    });
+  },
+  /** Pináculo gótico de granito labrado para contrafuertes y fachada. */
+  gothicSpire(b, x, y, z, h = 1.9) {
+    b.box('sillar', x, y, z, 0.56, 0.36, 0.56, { grime: 0.35 });
+    b.cyl('sillar', x, y + 0.36, z, 0.24, 0.03, h, 4, { ry: Math.PI / 4, color: 0xc8c0b4 });
+    b.ball('sillar', x, y + 0.36 + h, z, 0.08, 0.11, 0.08, { color: 0xd0c6b8 });
+  },
 };

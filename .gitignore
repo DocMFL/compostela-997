@@ -1,3 +1,17 @@
 node_modules/
 dist/
 *.log
+
+# Unreal Engine 5 generated files
+unreal/**/Binaries/
+unreal/**/DerivedDataCache/
+unreal/**/Intermediate/
+unreal/**/Saved/
+unreal/**/.vs/
+unreal/**/*.sln
+unreal/**/*.suo
+unreal/**/*.opensdf
+unreal/**/*.sdf
+unreal/**/*.VC.db
+unreal/**/*.VC.opendb
+

@@ -123,19 +123,28 @@ export class Terrain {
         vec4 two(sampler2D t, vec2 u, float k){ return mix(texture2D(t,u),texture2D(t,R2*u*.83+.37),k); }
         vec3 twoN(sampler2D t, vec2 u, float k){ vec3 a=texture2D(t,u).xyz*2.-1., b=texture2D(t,R2*u*.83+.37).xyz*2.-1.; b.xy=b.xy*R2; return mix(a,b,k); }`)
         .replace('#include <map_fragment>', `
-        vec2 p=vW.xz; vec3 toC=uCam-vW; float dist=length(toC); vec3 V=toC/dist; float mac=vn(p*.05)*.6+vn(p*.21)*.4, sw=smoothstep(.35,.65,vn(p*.37)*.7+vn(p*1.3)*.3);
-        vec2 pc=p/1.6; float cobH=1.; vec2 cx=dFdx(pc),cy=dFdy(pc);
-        if(vKind.z>.12&&uRelief>.01&&dist<20.){ float Rr=.05*uRelief*(1.-smoothstep(11.,20.,dist)); vec2 dv=-V.xz/max(V.y,.22)*Rr/1.6; float n=mix(16.,7.,V.y), st=1./n, d=0.,h=0.,ph=0.; vec2 q=pc; for(int i=0;i<16;i++){ h=1.-(textureGrad(tC,q,cx,cy).a*1.7-.7); if(d>=h||float(i)>=n) break; ph=h-d; d+=st; q+=dv*st; } float ov=d-h; pc=q-dv*st*clamp(ov/max(ov+ph,1e-4),0.,1.); }
-        vec4 sg=two(tG,p*.5,sw), sd=two(tD,p*.45,sw), sc=textureGrad(tC,pc,cx,cy), sl=texture2D(tL,p*.34), sm=texture2D(tM,p*.62);
-        vec3 cg=sg.rgb*vec3(.55,.82,.5)*mix(.75,1.25,mac); cg=mix(cg,cg*vec3(1.35,1.1,.8),smoothstep(.5,.8,vn(p*.09+7.)));
-        float mud=smoothstep(.35,.7,vn(p*.17+3.)*.7+vn(p*.9)*.3); vec3 cd=mix(sd.rgb*vec3(.72,.68,.62),sm.rgb*vec3(1.05,.86,.72),mud)*mix(.75,1.2,mac);
-        vec3 cc=sc.rgb*vec3(.68,.66,.62)*mix(.75,1.2,mac), cl=sl.rgb*vec3(.62,.6,.55)*mix(.7,1.15,mac);
+        vec2 p=vW.xz; vec3 toC=uCam-vW; float dist=length(toC); vec3 V=toC/max(dist,.001); float mac=vn(p*.05)*.6+vn(p*.21)*.4, sw=smoothstep(.35,.65,vn(p*.37)*.7+vn(p*1.3)*.3);
+        vec2 pc=p/1.6; vec2 cx=dFdx(pc),cy=dFdy(pc);
+        if(vKind.z>.12&&uRelief>.01&&dist<11.5){ float Rr=.042*uRelief*(1.-smoothstep(6.,11.5,dist)); vec2 dv=-V.xz/max(V.y,.26)*Rr/1.6; float st=.2, d=0.,h=0.,ph=0.; vec2 q=pc; for(int i=0;i<5;i++){ h=1.-(textureGrad(tC,q,cx,cy).a*1.7-.7); if(d>=h) break; ph=h-d; d+=st; q+=dv*st; } float ov=d-h; pc=q-dv*st*clamp(ov/max(ov+ph,1e-4),0.,1.); }
+        vec4 sg=vKind.x>.01?two(tG,p*.5,sw):vec4(.3,.4,.2,.5);
+        vec4 sd=vKind.y>.01?two(tD,p*.45,sw):vec4(.35,.3,.25,.5);
+        vec4 sc=vKind.z>.01?textureGrad(tC,pc,cx,cy):vec4(.4,.38,.36,.5);
+        vec4 sl=vKind.w>.01?texture2D(tL,p*.34):vec4(.28,.24,.18,.5);
+        vec4 sm=vKind.y>.01?texture2D(tM,p*.62):vec4(.25,.2,.16,.5);
+        vec3 cg=sg.rgb*vec3(.46,.70,.42)*mix(.72,1.22,mac); cg=mix(cg,cg*vec3(1.22,1.02,.76),smoothstep(.5,.8,vn(p*.09+7.)));
+        float mud=smoothstep(.32,.68,vn(p*.17+3.)*.7+vn(p*.9)*.3); vec3 cd=mix(sd.rgb*vec3(.62,.58,.52),sm.rgb*vec3(.88,.72,.58),mud)*mix(.72,1.18,mac);
+        vec3 cc=sc.rgb*vec3(.56,.56,.54)*mix(.72,1.22,mac), cl=sl.rgb*vec3(.52,.48,.42)*mix(.68,1.15,mac);
         vec4 hh=vec4(sg.a,mix(sd.a,sm.a,mud),sc.a,sl.a)*1.7-.7; vec4 k=vKind; k=k*(.35+hh)+k*k*1.2; float mx=max(max(k.x,k.y),max(k.z,k.w)); k=max(k-(mx-.32),0.); k*=step(.004,vKind); k/=dot(k,vec4(1.))+1e-4;
         diffuseColor.rgb=cg*k.x+cd*k.y+cc*k.z+cl*k.w; float H=dot(hh,k);
-        gP=uWet*smoothstep(.5,.66,vn(p*.45)*.65+vn(p*1.7)*.25+(1.-H)*.22)*(1.-k.x*.85)*(1.-k.w*.6);
-        diffuseColor.rgb*=(1.-uWet*.38-gP*.25)*mix(.72,1.06,H);
-        gN=twoN(nG,p*.5,sw)*k.x+mix(twoN(nD,p*.45,sw),vec3(0.,0.,1.),mud*.55)*k.y+(textureGrad(nC,pc,cx,cy).xyz*2.-1.)*k.z+(texture2D(nL,p*.34).xyz*2.-1.)*k.w; gRo=mix(.95,.78,k.z);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(gRo,.5,uWet),.05,gP);')
+        // Charcos reflectantes estilo The Witcher 3 en empedrado y caminos embarrados
+        gP=clamp(uWet*1.15,0.,1.)*smoothstep(.44,.62,vn(p*.42)*.65+vn(p*1.6)*.25+(1.-H)*.28)*(1.-k.x*.85)*(1.-k.w*.55);
+        diffuseColor.rgb*=(1.-uWet*.42-gP*.28)*mix(.7,1.06,H);
+        vec3 ng=k.x>.01?twoN(nG,p*.5,sw):vec3(0.,0.,1.);
+        vec3 nd=k.y>.01?mix(twoN(nD,p*.45,sw),vec3(0.,0.,1.),mud*.55):vec3(0.,0.,1.);
+        vec3 nc=k.z>.01?(textureGrad(nC,pc,cx,cy).xyz*2.-1.):vec3(0.,0.,1.);
+        vec3 nl=k.w>.01?(texture2D(nL,p*.34).xyz*2.-1.):vec3(0.,0.,1.);
+        gN=ng*k.x+nd*k.y+nc*k.z+nl*k.w; gRo=mix(.94,.72,k.z);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(gRo,.42,uWet),.04,gP);')
         .replace('#include <normal_fragment_maps>', `
         vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz); wn=normalize(wn*max(gN.z,.25)+vec3(gN.x,0.,gN.y)*(1.-gP)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`);
     };

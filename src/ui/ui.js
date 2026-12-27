@@ -16,7 +16,7 @@ const stat = (id) => { const i = ITEMS[id], o = []; if (i.dmg) o.push(`Daño ${i
 export class UI {
   constructor(root, opt, saveOpt) {
     this.root = root; this.opt = opt; this.saveOpt = saveOpt; this.blur = false; this.open = null; root.innerHTML = `
-      <div id="hud" hidden><div id="brujula"><canvas width="560" height="46"></canvas></div><div id="ojo"><i></i></div><div id="rival"><b></b><span><i></i></span></div>
+      <div id="hud" hidden><div id="brujula"><canvas width="560" height="46"></canvas></div><div id="wanted" hidden><small></small><div><i></i><i></i><i></i><i></i></div></div><div id="ojo"><i></i></div><div id="rival"><b></b><span><i></i></span></div>
         <div id="mira"></div><div id="rosa"><i data-d="0"></i><i data-d="1"></i><i data-d="2"></i><i data-d="3"></i><em></em></div>
         <div id="estado"><div class="bar vida"><i></i></div><div class="bar energia"><i></i></div><div class="mini"><span class="ham" title="Hambre"><i></i></span><span class="sue" title="Descanso"><i></i></span><span class="san">sangrando</span><span class="ven">veneno</span></div></div>
         <div id="arma"></div><div id="accion"></div><div id="hora"></div></div>
@@ -45,6 +45,12 @@ export class UI {
     w('#estado .vida i', P.hp / P.maxHp); w('#estado .energia i', P.sta / P.maxSta); $('#estado').classList.toggle('lleno', P.hp > P.maxHp - 1 && P.sta > P.maxSta - 1 && g.combat <= 0 && P.food > 25 && P.rest > 25); w('#estado .ham i', P.food / 100); w('#estado .sue i', P.rest / 100); $('#estado .ham').classList.toggle('mal', P.food < 25); $('#estado .sue').classList.toggle('mal', P.rest < 25); $('#estado .san').hidden = P.bleed <= 0; $('#estado .ven').hidden = P.poison <= 0;
     const it = P.bowOut ? `Arco · ${P.inv.flecha || 0} flechas` : P.drawn ? (P.equip.arma ? ITEMS[P.equip.arma].n + (P.equip.arma !== 'baston' ? ` · filo ${Math.round(P.filo[P.equip.arma] ?? 100)} %` : '') : 'Puños') : ''; if (it !== this.it) $('#arma').textContent = this.it = it;
     const hz = `Jornada ${g.day} · ${hhmm(g.hour)}`; if (hz !== this.hz) $('#hora').textContent = this.hz = hz; const rosa = $('#rosa'), L = P.lock, cm = P.drawn && (g.combat > 0 || P.block); rosa.hidden = !cm; $('#mira').className = P.bowOut ? (P.draw > 0.05 ? 'arco' : 'punto') : cm ? 'no' : 'punto'; if (P.bowOut) $('#mira').style.setProperty('--k', 46 - P.draw * 34 + 'px');
+    const wl = g.wantedLevel || (g.bounty > 0 ? 1 : 0), wn = $('#wanted'); wn.hidden = wl <= 0;
+    if (wl > 0) {
+      wn.classList.toggle('huye', !!g.wantEvading);
+      $('small', wn).textContent = ['', 'Requerido', 'Perseguido', 'Reo de sangre', 'Enemigo de Compostela'][wl] || 'Buscado';
+      wn.querySelectorAll('i').forEach((q, i) => q.classList.toggle('on', i < wl));
+    }
     if (cm) { const th = L?.atk && L.atk.ph !== 'recover' ? MIRROR[L.atk.dir] : -1; rosa.querySelectorAll('i').forEach((q, i) => (q.className = `${i === P.dir ? 'yo' : ''} ${i === th ? (L.atk.ph === 'strike' || L.atk.t < 0.2 ? 'ya' : 'riesgo') : ''}`)); rosa.classList.toggle('rip', P.ripT > 0); rosa.classList.toggle('par', P.block); }
     const R = $('#rival'); R.hidden = !L; if (L) { $('b', R).textContent = L.name; $('i', R).style.transform = `scaleX(${clamp(L.hp / L.maxHp)})`; }
     let s = 0, al = false; for (const a of g.near) if (a.alive && a.sus > 0 && g.hostile(a, P)) { s = Math.max(s, a.sus); if (a.state === 'alerta') al = true; } const oj = $('#ojo'); oj.className = P.crouch || s > 0.05 ? 'on' : ''; if (al) oj.classList.add('alerta'); $('i', oj).style.setProperty('--s', s); this.compass();
