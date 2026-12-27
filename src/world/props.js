@@ -275,4 +275,74 @@ export const P = {
     b.cyl('sillar', x, y + 0.36, z, 0.24, 0.03, h, 4, { ry: Math.PI / 4, color: 0xc8c0b4 });
     b.ball('sillar', x, y + 0.36 + h, z, 0.08, 0.11, 0.08, { color: 0xd0c6b8 });
   },
+  /** Cabaña circular castrexa en ruinas de granito en seco con lareira central. */
+  castroHut(b, x, z, r = 2.6, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      const segs = 14;
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        if (Math.abs(a - Math.PI) < 0.36) continue; // entrada orientada a +z/-z local
+        const h = 1.05 + ((i * 37) % 5) * 0.24;
+        b.box('mamposteria', Math.sin(a) * r, -0.15, Math.cos(a) * r, (2 * Math.PI * r) / segs + 0.18, h, 0.55, { ry: a, solid: true, grime: 0.55, color: 0x6f7368 });
+      }
+      // Jambas monolíticas en el acceso y lareira central
+      for (const s of [-0.55, 0.55]) b.box('roca', s, -0.1, -r, 0.32, 1.55, 0.45, { solid: true, color: 0x767a6d });
+      b.cyl('roca', 0, 0, 0, 0.62, 0.68, 0.16, 10, { color: 0x50524c });
+    });
+  },
+  /** Menhir / pedra fita de granito cubierto de musgo. */
+  menhir(b, x, z, h = 2.6, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.cyl('roca', 0, -0.25, 0, 0.42, 0.22, h, 7, { rx: 0.04, rz: -0.03, color: 0x6c7266 });
+      b.ball('roca', 0, h - 0.3, 0, 0.22, 0.18, 0.22, { seg: 6, color: 0x656c5e });
+      b.solid(0, 0, 0, 0.85, h, 0.85);
+    });
+  },
+  /** Estela castrexa con trisquel labrado en bajorrelieve (estilo Castro de Santa Trega / Lupario). */
+  trisquelStele(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.box('roca', 0, -0.1, 0, 1.35, 0.32, 0.85, { solid: true, color: 0x6a6e63 });
+      b.box('sillar', 0, 0.2, 0, 0.92, 2.05, 0.34, { solid: true, grime: 0.5, color: 0x7a7e72 });
+      b.cyl('sillar', 0, 2.22, 0, 0.46, 0.46, 0.34, 14, { rx: Math.PI / 2, color: 0x7a7e72 });
+      // Aro y tres espirales del trisquel en relieve
+      b.geo('sillar', new THREE.TorusGeometry(0.32, 0.032, 6, 18), new THREE.Matrix4().makeTranslation(0, 1.52, 0.18), 0x9c9884);
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + 0.3;
+        b.geo('oro', new THREE.TorusGeometry(0.11, 0.022, 5, 12), new THREE.Matrix4().makeTranslation(Math.cos(a) * 0.14, 1.52 + Math.sin(a) * 0.14, 0.19), 0x8a7d5a);
+      }
+      b.ball('oro', 0, 1.52, 0.19, 0.045, 0.045, 0.03, { color: 0x9b8c62 });
+    });
+  },
+  /** Laja granítica inclinada con petroglifos concéntricos de laberinto y serpiente. */
+  petroglyphSlab(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.box('roca', 0, -0.35, 0, 4.6, 0.95, 3.6, { rx: 0.12, solid: true, color: 0x6b6f65 });
+      // Anillos concéntricos del petroglifo grabados en relieve suave
+      for (const r of [0.24, 0.48, 0.74, 1.0]) {
+        b.geo('sillar', new THREE.TorusGeometry(r, 0.028, 5, 22), new THREE.Matrix4().makeTranslation(-0.35, 0.64, -0.15).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 + 0.12)), 0x8f8a76);
+      }
+      // Motivo serpentiforme junto al laberinto
+      for (let i = 0; i < 6; i++) {
+        const sx = 0.95 + Math.sin(i * 1.15) * 0.24, sz = -0.85 + i * 0.34;
+        b.ball('sillar', sx, 0.62 - sz * 0.12, sz, 0.09, 0.035, 0.14, { color: 0x8d8874 });
+      }
+      b.cyl('roca', -1.45, 0.56, 0.85, 0.24, 0.28, 0.14, 10, { color: 0x565a52 });
+      b.fire(-1.45, 0.7, 0.85, 0.26, { night: true, light: 0.7, smoke: true, smokeRate: 0.8 });
+    });
+  },
+  /** Ara votiva galaico-romana dedicada a Berobreo junto a una fuente sagrada circular. */
+  celticAltar(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      // Poza circular de la fuente sagrada
+      b.cyl('sillar', 0, -0.1, -1.5, 1.45, 1.55, 0.45, 16, { open: true, color: 0x6b7268 });
+      b.cyl('hierro', 0, 0.18, -1.5, 1.38, 1.38, 0.04, 16, { color: 0x163834 });
+      b.solid(0, 0, -1.5, 2.9, 0.5, 2.9);
+      // Ara votiva escalonada
+      b.box('sillar', 0, 0, 0.95, 1.05, 0.24, 0.95, { solid: true, grime: 0.45, color: 0x767a6e });
+      b.box('sillar', 0, 0.24, 0.95, 0.62, 1.05, 0.56, { solid: true, grime: 0.45, color: 0x808478 });
+      b.box('sillar', 0, 1.29, 0.95, 0.82, 0.2, 0.74, { color: 0x85897d });
+      b.cyl('roca', 0, 1.49, 0.95, 0.18, 0.22, 0.08, 10, { color: 0x545850 });
+      b.fire(0, 1.58, 0.95, 0.24, { always: true, light: 0.85, smoke: true, smokeRate: 0.6 });
+    });
+  },
 };

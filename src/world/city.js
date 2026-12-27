@@ -160,9 +160,57 @@ function buildOutside(b, api, at) {
     for (let i = 0; i < 7; i++) b.box('viga', -3 + i, 0.35 + b.rng() * 0.5, b.rng() * 3 - 1.5, 0.18, 0.18, 4.5, { rx: b.rng() * 0.9 - 0.4, ry: b.rng() * 2, color: 0x2a2320 });
     b.fire(-1.5, 0.2, 0.6, 1.1, { smoke: true }); b.fire(2, 0.2, -1.4, 0.7, { smoke: true }); b.ball('ascua', -1.5, 0.05, 0.6, 0.7, 0.08, 0.6, { color: 0x885544 }); P.cart(b, 7, 4, 0.9); P.hay(b, -8, 5, 1.2);
   });
+  // Castro de Lupario: poblado fortificado castrexo en la cima noroeste
+  at('castro', 0.25, () => {
+    const gy = (x, z) => { const p = b.world(x, 0, z); return T.heightAt(p.x, p.z) - b.world(0, 0, 0).y; };
+    const put = (x, z, fn) => b.at(x, gy(x, z), z, 0, fn);
+    // Muralla defensiva circular de mampostería en seco (abierta al sur)
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * 6.283;
+      if (a > 2.85 && a < 3.45) continue;
+      const x = Math.sin(a) * 16.5, z = Math.cos(a) * 16.5;
+      put(x, z, () => b.box('mamposteria', 0, -0.35, 0, 4.4, 2.25 + (i % 3) * 0.25, 1.15, { ry: a, solid: true, grime: 0.55, color: 0x6b7064 }));
+    }
+    // Dos menhires flanqueando la puerta castrexa
+    put(-2.8, 16.2, () => P.menhir(b, 0, 0, 2.7, 0.2));
+    put(2.8, 16.2, () => P.menhir(b, 0, 0, 2.5, -0.3));
+    // Cabañas circulares castrexas en ruinas + lareira central + estela con trisquel
+    put(-6.8, -3.4, () => P.castroHut(b, 0, 0, 2.8, 0.7));
+    put(6.4, -4.6, () => P.castroHut(b, 0, 0, 2.6, -1.1));
+    put(-5.4, 6.2, () => P.castroHut(b, 0, 0, 2.4, 2.2));
+    put(0, -1.2, () => {
+      P.trisquelStele(b, 0, 0, 0);
+      b.mark('castro', 'pedra_castro', 0, 1.25, 0.35, { name: 'Estela del Castro Lupario' });
+    });
+    put(0.2, 2.4, () => P.hearth(b, 0, 0));
+    put(6.4, -4.6, () => { P.chest(b, 0.6, 0.4, -0.8); b.mark('chest', 'arca_castro', 0.6, 0.5, 0.4, { lock: 1, name: 'Arca de bronce del castro' }); });
+  });
+  // Pena da Serpe: afloramiento granítico con petroglifos de laberinto y serpiente
+  at('petroglifos', -0.45, () => {
+    const gy = (x, z) => { const p = b.world(x, 0, z); return T.heightAt(p.x, p.z) - b.world(0, 0, 0).y; };
+    P.petroglyphSlab(b, 0, 0, 0);
+    b.mark('petroglifo', 'pedra_serpe', 0, 0.9, 0.2, { name: 'Petroglifo da Serpe' });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 6.283 + 0.4, r = 6.2 + (i % 2) * 1.4;
+      const x = Math.sin(a) * r, z = Math.cos(a) * r;
+      b.at(x, gy(x, z), z, a, () => P.menhir(b, 0, 0, 1.7 + (i % 3) * 0.45, i));
+    }
+  });
+  // Ara de Berobreo: crómlech celta y fuente sagrada en el bosque del suroeste
+  at('santuario', 0.35, () => {
+    const gy = (x, z) => { const p = b.world(x, 0, z); return T.heightAt(p.x, p.z) - b.world(0, 0, 0).y; };
+    P.celticAltar(b, 0, 0, 0);
+    b.mark('berobreo', 'ara_berobreo', 0, 1.2, 0.95, { name: 'Ara de Berobreo' });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.283, r = 7.4;
+      if (i === 4) continue; // entrada desde el sendero
+      const x = Math.sin(a) * r, z = Math.cos(a) * r;
+      b.at(x, gy(x, z), z, a, () => P.menhir(b, 0, 0, 2.35 + (i % 3) * 0.45, a * 0.5));
+    }
+  });
   // carro volcado junto al inicio, cruces de camino
   g(-37, 262, 2.2, () => { P.cart(b, 0, 0, 0); P.sack(b, 1.6, 0.3); P.crate(b, 1.7, -1.2, 0.6, 0.5); P.barrel(b, -1.6, 1.2); }); g(-4, 122, 0.3, () => P.cross(b, 0, 0, 3)); g(118, -18, 1.2, () => P.cross(b, 0, 0, 3)); g(-31, 196, -0.4, () => P.cross(b, 0, 0, 2.4));
-  bridge(b, api, ROADS.camino, RIVERS[0], true); bridge(b, api, ROADS.meiga, RIVERS[1], false);
+  bridge(b, api, ROADS.camino, RIVERS[0], true); bridge(b, api, ROADS.meiga, RIVERS[1], false); bridge(b, api, ROADS.santuario, RIVERS[1], false);
 }
 
 /** Puente en el cruce de un camino con un río. */

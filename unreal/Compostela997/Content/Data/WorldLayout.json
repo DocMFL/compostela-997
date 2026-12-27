@@ -711,6 +711,45 @@
       "RotationYawDeg": 23
     },
     {
+      "Name": "castro",
+      "DisplayName": "Castro de Lupario",
+      "Icon": "◎",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": -11800,
+        "Y": -19800,
+        "Z": 700
+      },
+      "RotationYawDeg": 14
+    },
+    {
+      "Name": "petroglifos",
+      "DisplayName": "Pena da Serpe",
+      "Icon": "∿",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": 23600,
+        "Y": -15500,
+        "Z": 700
+      },
+      "RotationYawDeg": -26
+    },
+    {
+      "Name": "santuario",
+      "DisplayName": "Ara de Berobreo",
+      "Icon": "⌘",
+      "bKnownAtStart": false,
+      "bInsideCityWalls": false,
+      "LocationCm": {
+        "X": -23800,
+        "Y": 13800,
+        "Z": 700
+      },
+      "RotationYawDeg": 20
+    },
+    {
       "Name": "inicio",
       "DisplayName": "inicio",
       "Icon": "",
@@ -737,7 +776,7 @@
       "RotationYawDeg": 0
     }
   ],
-  "roadsCount": 5,
+  "roadsCount": 7,
   "streetsCount": 4,
   "riversCount": 2,
   "codex": [
@@ -776,6 +815,22 @@
     {
       "title": "Mámoas y mouras",
       "body": "Las <i>mámoas</i> son túmulos funerarios de hace más de cinco mil años. El folclore gallego los pobló de <i>mouras</i>: mujeres encantadas que guardan oro y peinan sus cabellos con peines de oro. No tienen nada que ver con los musulmanes de al-Ándalus."
+    },
+    {
+      "title": "Castros galaicos y la Reina Lupa",
+      "body": "Entre los ríos Sar y Sarela abundan los <b>castros</b> de la Edad del Hierro —como el cercano Castro Lupario, vinculado por la leyenda a la pagana <i>Raíña Lupa</i>—. Sus viviendas circulares de granito en seco, sus fíbulas anulares y sus puñales de antenas sobrevivieron en la memoria popular siglos después de Roma."
+    },
+    {
+      "title": "Petroglifos y la Serpe",
+      "body": "En los afloramientos graníticos de Galicia sobreviven grabados de la Edad del Bronce: combinaciones circulares, laberintos y serpientes como la célebre <i>Pedra da Serpe</i>. En el siglo X los campesinos aún los miraban con mezcla de temor y respeto, buscando junto a ellos las llamadas <i>pedras de raio</i>."
+    },
+    {
+      "title": "Berobreo y los dioses viejos",
+      "body": "Antes del cristianismo, los galaicos alzaron centenares de aras votivas a divinidades locales como <b>Berobreo</b> —señor de los umbrales y del Más Allá, venerado en santuarios de monte y agua—. Muchas ermitas y fuentes santas de Galicia nacieron sobre aquellos antiguos recintos celtas."
+    },
+    {
+      "title": "Códices mozárabes y Calixtino",
+      "body": "En los escritorios monásticos del siglo X —como San Martín Pinario— se copiaban manuscritos en <b>letra visigótica</b> iluminados al estilo mozárabe de los <i>Beatos</i>: arcos de herradura, tintas de bermellón, lapislázuli y pan de oro, precursoras de la gran tradición que culminaría en el <i>Codex Calixtinus</i> de Compostela."
     }
   ],
   "prologue": [

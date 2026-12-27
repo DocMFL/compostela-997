@@ -22,6 +22,8 @@ export const ROADS = {
   aldea: smoothLine([[-2, 105], [30, 122], [70, 128], [110, 122], [138, 118]]),
   bosque: smoothLine([[110, -14], [118, -60], [112, -110], [122, -160], [122, -180]]),
   meiga: smoothLine([[-10, 140], [-60, 128], [-110, 90], [-150, 40], [-190, -20], [-212, -72], [-213, -84]]),
+  castro: smoothLine([[-190, -20], [-172, -88], [-150, -148], [-126, -186]]),
+  santuario: smoothLine([[-110, 90], [-156, 118], [-204, 134], [-228, 138]]),
 };
 export const STREETS = [
   smoothLine([[0, 82], [0, 60], [3, 40], [0, 24]]),
@@ -42,10 +44,11 @@ export const PLACES = {
   taberna: [-30, 32], herreria: [24, 40], cuartel: [38, 56], vimara: [-54, 6], gonzalo: [48, 28],
   plaza: [-29, -8], mercado: [1, 25], aldea: [128, 108], molino: [158, 128],
   mamoa: [-78, 168], meiga: [-216, -96], bandidos: [122, -196], moros: [-118, 246], granja: [14, 205],
+  castro: [-118, -198], petroglifos: [236, -155], santuario: [-238, 138],
   inicio: [-46, 288], puente: [188, -10],
 };
 
-/** Lugares que aparecen en el mapa del jugador. `known`: visibles desde el principio. */
+/** Lugares que aparecen en el mapa del jugador. `known`: visibles desde el principio. `celta`: yacimiento castrexo/celta. */
 export const MARKERS = [
   { id: 'basilica', name: 'Basílica del Apóstol', icon: '✠', known: true },
   { id: 'palacio', name: 'Palacio episcopal', icon: '♜' },
@@ -56,7 +59,10 @@ export const MARKERS = [
   { id: 'cuartel', name: 'Patio de armas', icon: '⚔' },
   { id: 'mercado', name: 'Mercado', icon: '⚖' },
   { id: 'aldea', name: 'Aldea de Sar', icon: '⌂' },
-  { id: 'mamoa', name: 'A Mámoa', icon: '◠' },
+  { id: 'mamoa', name: 'A Mámoa', icon: '◠', celta: true },
+  { id: 'castro', name: 'Castro de Lupario', icon: '◎', celta: true },
+  { id: 'petroglifos', name: 'Pena da Serpe', icon: '∿', celta: true },
+  { id: 'santuario', name: 'Ara de Berobreo', icon: '⌘', celta: true },
   { id: 'meiga', name: 'Choza de Xoana', icon: '❦' },
   { id: 'bandidos', name: 'Guarida de bandidos', icon: '☠' },
   { id: 'moros', name: 'Campamento cordobés', icon: '☾' },

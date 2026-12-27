@@ -442,5 +442,125 @@
         }
       }
     ]
+  },
+  {
+    "Name": "castro",
+    "Title": "El bronce del Castro Lupario",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Explora el Castro de Lupario al noroeste y busca el molde castrexo",
+        "JournalEntry": "Tegra dice que en el viejo Castro de Lupario, entre los muros redondos de la Reina Lupa, los antiguos fundían puñales de antenas con una aleación que ya nadie recuerda. Si le llevo un molde entero, me forjará una hoja digna de un jefe galaico.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": -11800,
+          "Y": -19800,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Lleva el molde castrexo a Tegra en la herrería",
+        "JournalEntry": "Entre las cabañas redondas del Castro de Lupario encontré una bivalva de piedra para fundir puñales de antenas. Tegra se va a quedar sin habla.",
+        "TargetNpcId": "tegra",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Tegra ha fundido la empuñadura de antenas con bronce viejo y hierro de Sar. Dice que pesa como un juramento.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "serpe",
+    "Title": "La piedra del rayo",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Examina la Pena da Serpe al noreste, pasado el río Sar",
+        "JournalEntry": "Xoana cuenta que sobre el peñasco de la Pena da Serpe, donde los antiguos labraron laberintos y serpientes en el granito, duerme una «pedra de raio». Quiere que la recoja y la purifique antes de que llegue la caballería de Córdoba.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 23600,
+          "Y": -15500,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Lava la pedra de raio en la fuente del Ara de Berobreo, al suroeste",
+        "JournalEntry": "Tengo la pedra de raio: fría, oscura y pulida por manos de hace mil años. Xoana dijo que debo sumergirla en la fuente del Ara de Berobreo, cruzando el río Sarela hacia el suroeste.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": -23800,
+          "Y": 13800,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "El agua del crómlech de Berobreo parecía de hielo y aceite. Al sacar la piedra, hallé un trisquel de bronce en el lecho del manantial.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
+  },
+  {
+    "Name": "berobreo",
+    "Title": "Las tres piedras de Gallaecia",
+    "bIsMainQuest": false,
+    "Stages": [
+      {
+        "StageId": 10,
+        "Objective": "Toma calcos de A Mámoa, el Castro de Lupario y el Ara de Berobreo",
+        "JournalEntry": "El maestro canteiro Breogán quiere preservar en pergamino las marcas más antiguas del valle antes de que Almanzor arrase Compostela: la losa de A Mámoa, la estela del Castro de Lupario y el Ara de Berobreo.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": -11800,
+          "Y": -19800,
+          "Z": 1400
+        }
+      },
+      {
+        "StageId": 20,
+        "Objective": "Entrega los tres calcos a Breogán en la plaza de la basílica",
+        "JournalEntry": "Llevo en el zurrón los tres calcos de la Gallaecia vieja: túmulo, castro y ara. Breogán me espera cincel en mano junto a la basílica.",
+        "TargetNpcId": "breogan",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "StageId": 100,
+        "Objective": "",
+        "JournalEntry": "Breogán ha cosido los tres calcos al final de su cuaderno de marcas de cantero. Dice que si cae Compostela, las piedras volverán a contar quiénes fuimos.",
+        "TargetNpcId": "",
+        "MarkerLocationCm": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ]
   }
 ]

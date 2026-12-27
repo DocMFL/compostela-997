@@ -25,6 +25,7 @@ export const VOICE_PROFILES = {
   xoana:    { fem: true,  pitch: 0.80, rate: 0.84, timbre: 185 },
   elvira:   { fem: true,  pitch: 1.15, rate: 1.04, timbre: 255 },
   sabela:   { fem: true,  pitch: 1.10, rate: 1.06, timbre: 245 },
+  breogan:  { fem: false, pitch: 0.80, rate: 0.90, timbre: 118 },
 };
 
 /** Pregones y murmullos de ciudad que se escuchan al pasear por Compostela. */

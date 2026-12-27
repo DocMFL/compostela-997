@@ -97,3 +97,27 @@ test('Proyecto Unreal Engine 5 y DataTables exportadas son válidos y coherentes
   assert.ok(locs.length >= 18 && layout.wallVerticesCm.length >= 16 && layout.houses.length >= 25);
 });
 
+test('Localizaciones celtas/castrexas, misiones secundarias y códice mozárabe están integrados', async () => {
+  const { PLACES, MARKERS } = await import('../src/world/layout.js');
+  const { ITEMS, CHESTS } = await import('../src/game/data.js');
+  const { QUESTS, CODEX } = await import('../src/game/story.js');
+
+  for (const id of ['mamoa', 'castro', 'petroglifos', 'santuario']) {
+    assert.ok(PLACES[id], `Falta localización celta ${id}`);
+    const mk = MARKERS.find((m) => m.id === id);
+    assert.ok(mk && mk.celta, `Falta marcador celta en mapa para ${id}`);
+  }
+  for (const q of ['castro', 'serpe', 'berobreo']) {
+    assert.ok(QUESTS[q] && !QUESTS[q].main && QUESTS[q].st[10] && QUESTS[q].st[100], `Misión secundaria inválida: ${q}`);
+  }
+  for (const it of ['punal_antenas', 'manto_castrexo', 'molde_castro', 'pedra_raio', 'fibula', 'trisquel']) {
+    assert.ok(ITEMS[it], `Falta objeto castrexo ${it}`);
+  }
+  assert.ok(CHESTS.arca_castro?.molde_castro === 1, 'Arca del Castro Lupario debe contener el molde');
+  assert.ok(NPCS.some((n) => n.id === 'breogan'), 'Falta maestro canteiro Breogán');
+  assert.ok(VOICE_PROFILES.breogan, 'Falta perfil de voz para Breogán');
+  assert.ok(CODEX.some((c) => /Calixtino|mozárabe/i.test(c[0])), 'Falta entrada de Códice Calixtino/mozárabe');
+  assert.ok(CODEX.some((c) => /Berobreo/i.test(c[0])), 'Falta entrada de Berobreo en el Códice');
+});
+
+

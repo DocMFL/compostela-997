@@ -587,6 +587,26 @@
     "PatrolPointsCm": []
   },
   {
+    "Name": "breogan",
+    "DisplayName": "Breogán",
+    "Title": "maestro canteiro",
+    "Faction": "Citizen",
+    "bIsKeyCharacter": true,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "",
+    "bHasShield": false,
+    "CombatSkill": 3,
+    "MaxHealth": 90,
+    "GoldSilver": 0,
+    "SpawnLocationCm": {
+      "X": -2400,
+      "Y": -1400,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 46,
+    "PatrolPointsCm": []
+  },
+  {
     "Name": "v0",
     "DisplayName": "Vecino",
     "Title": "",
@@ -864,6 +884,46 @@
       "Z": 1400
     },
     "SpawnYawDeg": -67,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "caz0",
+    "DisplayName": "Buscador de tesoros",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "daga",
+    "bHasShield": false,
+    "CombatSkill": 4,
+    "MaxHealth": 74,
+    "GoldSilver": 14,
+    "SpawnLocationCm": {
+      "X": -11904,
+      "Y": -18793,
+      "Z": 1400
+    },
+    "SpawnYawDeg": 37,
+    "PatrolPointsCm": []
+  },
+  {
+    "Name": "caz1",
+    "DisplayName": "Buscador de tesoros",
+    "Title": "",
+    "Faction": "Bandit",
+    "bIsKeyCharacter": false,
+    "bIsCrowdAmbient": false,
+    "WeaponId": "hacha",
+    "bHasShield": false,
+    "CombatSkill": 5,
+    "MaxHealth": 88,
+    "GoldSilver": 18,
+    "SpawnLocationCm": {
+      "X": -11228,
+      "Y": -19378,
+      "Z": 1400
+    },
+    "SpawnYawDeg": -49,
     "PatrolPointsCm": []
   },
   {

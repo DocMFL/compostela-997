@@ -243,7 +243,7 @@ export class Game {
   pickpocket(a) { const P = this.player, ch = clamp(0.35 + P.lvl('sigilo') * 0.05 - (Math.abs(wrapAngle(Math.atan2(P.pos.x - a.pos.x, P.pos.z - a.pos.z) - a.yaw)) < 1.2 ? 0.4 : 0), 0.03, 0.95); P.reach = 0.45; if (a.robbed) return this.ui.note('No le queda nada que merezca la pena.'); if (R() < ch) { const n = Math.min(a.oro, 3 + Math.floor(R() * 10)); a.oro -= n; a.robbed = true; P.oro += n; P.xp('sigilo', 14); this.audio.play('moneda'); this.ui.note(`Le quitas ${n} monedas.`); } else { this.crime(25, 'hurto', a); this.audio.play('murmullo', a.pos, 2); this.ui.note(`${a.name}: «¡Eh! ¡Esas manos!»`); } }
   pickLock(level, name, ok) { const P = this.player; if (!P.has('ganzua')) return this.ui.note('Cerrado con llave. Necesitas una ganzúa.'); if (this.crime(20, 'allanamiento')) return; lockpick(this, level, name, (r) => { if (r) ok(); this.world.near = null; }); }
   chest(m) { let c = this.chests[m.id]; if (!c) { const r = makeRng(hashStr(m.id)), base = CHESTS[m.id]; c = this.chests[m.id] = { open: !m.lock, it: {} }; if (base) c.it = { ...base }; else { c.it._oro = r.int(2, 14); for (const [id, p, n] of [['pan', 0.5, 2], ['queso', 0.35, 1], ['manzana', 0.5, 3], ['venda', 0.35, 2], ['ganzua', 0.3, 2], ['vino', 0.3, 1], ['flecha', 0.25, 8], ['antorcha', 0.3, 2], ['guantes', 0.1, 1], ['capucha', 0.12, 1], ['anillo', 0.09, 1], ['balsamo', 0.12, 1], ['salvia', 0.25, 2], ['piedra', 0.2, 1], ['hidromiel', 0.14, 1]]) if (r() < p) c.it[id] = r.int(1, n); } } return c; }
-  openChest(m) { const c = this.chest(m), show = () => { c.open = true; this.audio.play('arca'); this.ui.loot(m.name, c.it, (id) => { const owned = m.owner && !(m.id === 'arca_cuartel' && this.stage('pastor') >= 100 && id === 'venda'); if (owned && !this.flags.exodo) { this.player.stolen = 1; if (R() < 0.6 && this.crime(Math.max(10, Math.round((ITEMS[id]?.v || 10) * 0.6)), 'robo')) this.ui.closePanel(); this.player.xp('sigilo', 1.5); } if (id === 'sello') { this.clue('pistaSello', 'En el arca de Gonzalo hay un sello y un cabo de lacre verde idénticos a los de la carta.'); } }); }; if (c.open) show(); else this.pickLock(m.lock, m.name, show); }
+  openChest(m) { const c = this.chest(m), show = () => { c.open = true; this.audio.play('arca'); this.ui.loot(m.name, c.it, (id) => { const owned = m.owner && !(m.id === 'arca_cuartel' && this.stage('pastor') >= 100 && id === 'venda'); if (owned && !this.flags.exodo) { this.player.stolen = 1; if (R() < 0.6 && this.crime(Math.max(10, Math.round((ITEMS[id]?.v || 10) * 0.6)), 'robo')) this.ui.closePanel(); this.player.xp('sigilo', 1.5); } if (id === 'sello') { this.clue('pistaSello', 'En el arca de Gonzalo hay un sello y un cabo de lacre verde idénticos a los de la carta.'); } if (id === 'molde_castro') { if (!this.stage('castro')) this.quests.castro = 9; this.stage('castro', 20); } }); }; if (c.open) show(); else this.pickLock(m.lock, m.name, show); }
   lootBody(a) { a.looted = true; if (a.oro) { a.loot._oro = a.oro; a.oro = 0; } const key = a.fac === 'ciudad' || a.fac === 'guardia' || a.fac === 'iglesia'; this.audio.play('coger'); this.ui.loot(a.name, a.loot, () => { if (key) this.crime(20, 'saqueo'); }); }
 
   /* ================= diálogos ================= */
@@ -462,10 +462,91 @@ const MARKS = {
   campana: (g, m, o) => o.push(['KeyE', 'Tocar a rebato', () => { g.player.reach = 0.45; g.startSiege(); }]),
   caldero: (g, m, o) => o.push(['KeyE', 'Echar la adormidera', () => { g.player.take('somnifero'); g.player.xp('sigilo', 30); g.ui.black(['Te escondes entre las jaras y esperas a que cenen. Al cabo de una hora alguien se ríe solo. Luego, ya, nadie.'], () => { g.addHours(1.5); g.sleepCamp(); g.ui.note('El campamento duerme.'); }); }]),
   mamoa: (g, m, o) => {
-    const F = g.flags, s = g.stage('moura'); if (s >= 100) return; o.push(['KeyE', s && g.player.has('hidromiel') ? 'Dejar hidromiel en la losa' : 'Mirar bajo la losa', () => {
+    const F = g.flags, s = g.stage('moura');
+    if (g.stage('berobreo') === 10 && !F.calcoMamoa) {
+      o.push(['KeyF', 'Tomar calco de la losa (Breogán)', () => recordCalco(g, 'calcoMamoa', 'A Mámoa')]);
+    }
+    if (s >= 100) return;
+    o.push(['KeyE', s && g.player.has('hidromiel') ? 'Dejar hidromiel en la losa' : 'Mirar bajo la losa', () => {
       const h = g.hour; if (!s) return g.ui.note('Piedra fría y musgo. Alguien ha dejado aquí flores, no hace mucho.'); if (!g.player.has('hidromiel')) return g.ui.note('Te falta el hidromiel. Aldonza lo vende.'); if (h > 5 && h < 23.5) return g.ui.note('A esta hora no hay nadie. Xoana dijo «pasada la medianoche».'); if (g.player.drawn) return g.ui.note('Sin hierro en la mano. Lo dijo dos veces.');
       g.player.take('hidromiel'); g.audio.play('campana', g.player.pos, 0.15); g.ui.black(['Dejas el cuenco en la losa y cierras los ojos, por educación.', 'Alguien canta muy bajo, muy cerca, en una lengua que no se parece a ninguna. Huele a miel y a tierra recién abierta.', 'Cuando miras, el cuenco está vacío. Dentro hay un torques de oro.'], () => { g.player.give('oro_moura'); g.stage('moura', 100); g.player.points++; g.ui.note('Has ganado un <b>talento</b> (K).', 'nivel'); });
     }]);
   },
+  castro: (g, m, o) => {
+    const F = g.flags;
+    o.push(['KeyE', !F.calcoCastro ? 'Examinar y calcar la estela castrexa' : 'Mirar el trisquel del Castro Lupario', () => {
+      g.known.add('castro');
+      if (!F.calcoCastro) {
+        recordCalco(g, 'calcoCastro', 'Castro de Lupario');
+        g.ui.note('Tres espirales hondas talladas en granito hace mil años. Entre las cabañas redondas del este asoma un arca de bronce.', 'carta', 8);
+      } else {
+        g.ui.note('El trisquel del Castro de Lupario sigue intacto bajo el musgo atlántico.');
+      }
+    }]);
+  },
+  petroglifo: (g, m, o) => {
+    const F = g.flags;
+    o.push(['KeyE', !F.pedraCogida ? 'Examinar la Pena da Serpe' : 'Contemplar el petroglifo', () => {
+      g.known.add('petroglifos');
+      if (!F.pedraCogida) {
+        F.pedraCogida = 1;
+        g.player.give('pedra_raio');
+        g.audio.play('coger');
+        if (!g.stage('serpe')) g.quests.serpe = 9;
+        g.stage('serpe', 20);
+        g.known.add('santuario');
+        g.player.xp('alquimia', 14);
+        g.ui.note('Bajo los anillos del laberinto hallas una <b>pedra de raio</b> pulida. Lávala en la fuente del <b>Ara de Berobreo</b> (suroeste).', 'carta', 9);
+      } else {
+        g.ui.note('Los círculos concéntricos y la serpiente parecen moverse cuando cambia la luz sobre la piedra mojada.');
+      }
+    }]);
+  },
+  berobreo: (g, m, o) => {
+    const F = g.flags;
+    if (g.player.has('pedra_raio') && g.stage('serpe') < 100) {
+      o.push(['KeyE', 'Sumergir la pedra de raio en la fuente de Berobreo', () => {
+        g.known.add('santuario');
+        g.player.take('pedra_raio');
+        g.audio.play('campana', g.player.pos, 0.14);
+        g.ui.black([
+          'Sumerjes el hacha de piedra en la poza del crómlech. El agua está helada incluso en agosto.',
+          'Al apartar el musgo del fondo, tus dedos rozan bronce antiguo: un trisquel sin herrumbre, como si alguien acabara de dejarlo.',
+          'Al incorporarte, el viento entre los carballos huele a romero y a lluvia limpia.',
+        ], () => {
+          g.player.give('trisquel');
+          g.stage('serpe', 100);
+          g.player.buffs.vigor = 420;
+          g.player.points++;
+          g.player.xp('vitalidad', 24);
+          g.ui.note('Recibes el <b>Trisquel de Berobreo</b> y <b>+1 talento</b> (K).', 'nivel', 7);
+        });
+      }]);
+    } else {
+      o.push(['KeyE', !F.calcoAra ? 'Examinar y calcar el Ara de Berobreo' : 'Beber de la fuente de Berobreo', () => {
+        g.known.add('santuario');
+        if (!F.calcoAra) {
+          recordCalco(g, 'calcoAra', 'Ara de Berobreo');
+          g.ui.note('«DEO LARI BEROBREO…». Las letras romanas se borran bajo el liquen del crómlech.', 'carta', 8);
+        } else {
+          g.player.sta = g.player.maxSta;
+          g.player.hp = Math.min(g.player.maxHp, g.player.hp + 15);
+          g.ui.note('El agua helada del santuario te despeja la cabeza y templa las fuerzas.');
+        }
+      }]);
+    }
+    if (g.player.has('pedra_raio') && !F.calcoAra) {
+      o.push(['KeyF', 'Tomar calco del Ara (Breogán)', () => recordCalco(g, 'calcoAra', 'Ara de Berobreo')]);
+    }
+  },
 };
+
+function recordCalco(g, flag, nombre) {
+  if (g.flags[flag]) return;
+  g.flags[flag] = 1;
+  g.audio.play('papel');
+  const n = ['calcoMamoa', 'calcoCastro', 'calcoAra'].filter((k) => g.flags[k]).length;
+  g.ui.note(`Calco tomado: <b>${nombre}</b> (${n}/3 piedras de Gallaecia).`, 'objetivo', 6);
+  if (n >= 3 && g.stage('berobreo') === 10) g.stage('berobreo', 20);
+}
 export { rumor };

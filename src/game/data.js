@@ -3,7 +3,7 @@ import { PLACES } from '../world/layout.js';
 
 const PI = Math.PI;
 /** Giro de cada edificio singular (igual que en city.js) para pasar de coordenadas locales a mundo. */
-export const ROT = { basilica: 0, palacio: 0, antealtares: -PI / 2, pinario: 0, taberna: PI, herreria: -PI / 2, cuartel: PI, vimara: PI / 2, gonzalo: PI, meiga: 0.6, moros: 0, granja: 0.4, mamoa: 0.5, mercado: 0, aldea: 0, bandidos: 0, molino: PI / 2, plaza: 0 };
+export const ROT = { basilica: 0, palacio: 0, antealtares: -PI / 2, pinario: 0, taberna: PI, herreria: -PI / 2, cuartel: PI, vimara: PI / 2, gonzalo: PI, meiga: 0.6, moros: 0, granja: 0.4, mamoa: 0.5, castro: 0.25, petroglifos: -0.45, santuario: 0.35, mercado: 0, aldea: 0, bandidos: 0, molino: PI / 2, plaza: 0 };
 /** Punto local de un lugar → [x, z, orientación] en el mundo. */
 export function at(place, lx = 0, lz = 0, yaw = 0) { const [px, pz] = place === 'mercado' ? [1, 26] : PLACES[place], t = ROT[place] ?? 0; return [px + lx * Math.cos(t) + lz * Math.sin(t), pz - lx * Math.sin(t) + lz * Math.cos(t), yaw + t]; }
 
@@ -12,6 +12,7 @@ export const ITEMS = {
   // armas: dmg daño, vel rapidez, alc alcance, def protección al parar
   baston: { n: 'Bastón de caminante', t: 'arma', m: 'baston', dmg: 9, vel: 1.05, alc: 1.95, def: 7, w: 2, v: 2, d: 'Roble de Iria. Ha visto más caminos que batallas.' },
   daga: { n: 'Daga', t: 'arma', m: 'daga', dmg: 13, vel: 1.35, alc: 1.55, def: 4, w: 0.7, v: 25, d: 'Corta y discreta. Permite rematar por la espalda en silencio.' },
+  punal_antenas: { n: 'Puñal de antenas galaico', t: 'arma', m: 'daga', dmg: 24, vel: 1.38, alc: 1.68, def: 8, w: 0.9, v: 210, pen: 0.35, d: 'Forjado por Tegra con el molde del Castro de Lupario: empuñadura bífida de bronce al modo de los antiguos guerreros castrexos.' },
   hacha: { n: 'Hacha de leñador', t: 'arma', m: 'hacha', dmg: 19, vel: 0.86, alc: 1.8, def: 6, w: 2.4, v: 30, d: 'Hecha para el carballo, no para el hombre. Sirve para ambos.' },
   maza: { n: 'Maza de hierro', t: 'arma', m: 'maza', dmg: 22, vel: 0.84, alc: 1.75, def: 6, w: 2.8, v: 70, pen: 0.55, d: 'Abolla lo que no puede cortar. Ignora buena parte de la armadura.' },
   espada_vieja: { n: 'Espada mellada', t: 'arma', m: 'espada', dmg: 17, vel: 1, alc: 2.0, def: 10, w: 1.4, v: 55, d: 'El filo parece una sierra, pero el equilibrio es bueno.' },
@@ -35,6 +36,7 @@ export const ITEMS = {
   botas_blandas: { n: 'Botas de suela blanda', t: 'pies', def: 1, sig: 6, w: 0.8, v: 45, d: 'De furtivo. Las piedras no se enteran.' },
   guantes: { n: 'Guantes de cuero', t: 'manos', def: 3, w: 0.4, v: 24, d: 'Rígidos, pero mejores que los nudillos.' },
   capa: { n: 'Capa de peregrino', t: 'capa', def: 1, car: 3, w: 1.2, v: 40, d: 'Lana encerada con una concha cosida.' },
+  manto_castrexo: { n: 'Sagum castrexo de lana', t: 'capa', def: 4, car: 6, sig: 4, w: 1.1, v: 185, d: 'Manto oscuro prendido con una fíbula anular de bronce, al uso de los antiguos galaicos. Abriga en la niebla.' },
   // comida
   pan: { n: 'Pan de centeno', t: 'comida', food: 28, w: 0.4, v: 2, d: 'Negro, denso y honrado.' },
   queso: { n: 'Queso de tetilla', t: 'comida', food: 34, w: 0.4, v: 5, d: 'Su forma ha provocado más de un sermón.' },
@@ -60,14 +62,18 @@ export const ITEMS = {
   antorcha: { n: 'Antorcha', t: 'util', m: 'antorcha', w: 0.6, v: 2, d: 'Pulsa T para encenderla. La luz delata.' },
   venda: { n: 'Vendas', t: 'util', w: 0.1, v: 3, stop: true, hp: 8, d: 'Lino limpio. Detiene la hemorragia.' },
   piedra: { n: 'Piedra de afilar', t: 'util', w: 0.3, v: 8, d: 'Devuelve parte del filo cuando no hay muela.' },
-  // misión
+  // misión y reliquias castrexas
   carta_elvira: { n: 'Aviso de Elvira', t: 'mision', w: 0, v: 0, d: '«Vinieron de noche con capas de la ciudad, no con turbantes.»' },
   carta: { n: 'Carta con lacre verde', t: 'mision', w: 0, v: 0, d: '«La poterna de la Mámoa quedará sin tranca la noche que ardan tres hogueras. A cambio, mi hacienda y mi nombre. — Un amigo de la paz.» La letra es de escribano: la erre remata en gancho.' },
   sello: { n: 'Sello y cabo de lacre verde', t: 'mision', w: 0.1, v: 0, d: 'Lo escondía Gonzalo bajo un doble fondo. El lacre es idéntico al de la carta.' },
   hierro_sar: { n: 'Lingotes de hierro de Sar', t: 'mision', w: 6, v: 0, d: 'Robados por los bandidos del bosque. Tegra los necesita.' },
   balsamos_caja: { n: 'Caja de bálsamos', t: 'mision', w: 2, v: 0, d: 'Para los heridos del éxodo.' },
   badajo: { n: 'Badajo de la campana mayor', t: 'mision', w: 5, v: 0, d: 'Sin él, la campana de tu padre no volverá a hablar para nadie.' },
+  molde_castro: { n: 'Molde castrexo de bronce', t: 'mision', w: 1.5, v: 0, d: 'Bivalva de piedra tallada en el Castro de Lupario para fundir puñales de antenas. Tegra sabrá aprovecharla.' },
+  pedra_raio: { n: 'Pedra de raio', t: 'mision', w: 0.4, v: 0, d: 'Hacha votiva pulida hallada junto a la Pena da Serpe. En Galicia dicen que protege la casa del rayo y del mal de ojo.' },
   oro_moura: { n: 'Torques de la moura', t: 'joya', w: 0.5, v: 260, d: 'Oro viejo, anterior a los santos.' },
+  fibula: { n: 'Fíbula anular castrexa', t: 'joya', w: 0.15, v: 85, d: 'Broche de bronce hallado entre los muros circulares del Castro de Lupario.' },
+  trisquel: { n: 'Trisquel de Berobreo', t: 'joya', w: 0.25, v: 280, d: 'Amuleto de bronce purificado en la fuente sagrada de Berobreo. Sus tres espirales guardan al caminante.' },
   concha: { n: 'Relicario de Guilhem', t: 'mision', w: 0.1, v: 0, d: 'Una concha de plata con un hueso diminuto dentro.' },
   anillo: { n: 'Anillo con sello', t: 'joya', w: 0.05, v: 65, d: 'Alguien lo echará de menos.' },
   copa: { n: 'Cáliz de plata', t: 'joya', w: 0.7, v: 130, d: 'Robar esto tiene nombre propio en el infierno.' },
@@ -130,6 +136,7 @@ export const NPCS = [
   { id: 'paio', name: 'Paio', title: 'juez de Sar', fac: 'ciudad', key: 1, look: { pre: 'viejo', tunic: 0x6a5638, cloak: 0x4a4434, cloakLen: 0.5, beard: 0.7, hairC: 0xa8a094, wraps: 0x8a7c60 }, item: 'baston', rut: [[7, at('aldea', -4, 8, 0.6), 'mirar'], [20.5, [118, 98, 0.2], 'mirar']] },
   { id: 'guilhem', name: 'Guilhem de Tolosa', title: 'peregrino franco', fac: 'ciudad', look: { pre: 'maduro', tunic: 0x6a5a44, cloak: 0x5a4c38, hat: 'gorro', hatC: 0x4a3a28, beard: 0.6, hairC: 0x7a6248 }, item: 'baston', rut: [[0, [121.5, -15.4, -2.4], 'herido']] },
   { id: 'xan', name: 'Xan', title: 'ratero', fac: 'ciudad', look: { pre: 'flaco', tunic: 0x4a4a38, hood: 0x3a382c, pants: 0x3a342a, beard: 0.1, dirt: 0.8 }, rut: [[0, at('molino', 1.2, 0.5, 0), 'mirar']] },
+  { id: 'breogan', name: 'Breogán', title: 'maestro canteiro', fac: 'ciudad', key: 1, look: { pre: 'maduro', tunic: 0x4f5648, sleeves: 0x8e8672, apron: 0x564636, beard: 0.55, hairC: 0x4e443c, dirt: 0.7 }, item: 'martillo', rut: [[7, [-24, -14, 0.8], 'trabajar'], [19.5, T(-2.6, 2.1, -0.5), 'beber'], [22.5, [-24, -14, 0.8], 'mirar']] },
   ...[['joven', 0], ['maduro', 0], ['flaco', 0], ['rudo', 0], ['viejo', 0], ['moza', 1], ['aldonza', 1], ['vieja', 1], ['tegra', 1]].map(([pre, f], i) => {
     const day = [M(-9.4, 4.0, -0.8), M(5.2, -3.8, 2.4), [-6.2, 58, PI / 2], [30.6, 28, 0.6], M(-5.6, -3.4, -2.2), M(2, 2.4, PI), M(-2.4, 1.2, 1.7), [-6, 45, 1.5], [-20.4, 57.5, 0.4]][i], eve = [T(-3.6, 2.55, PI), T(3.7, 2.55, PI), [0, 20, 0], T(4.4, 0.95, 0), [-30, -3, 0], [-6, 53, 0], B(-6, -2, PI / 2), B(-6, 2, PI / 2), [6, 20, 1]][i], act = ['llevar', 'mirar', 'trabajar', 'barrer', 'cruzado', 'mirar', 'llevar', 'barrer', 'trabajar'][i];
     return { id: `v${i}`, name: f ? 'Vecina' : 'Vecino', fac: 'ciudad', look: folk(pre, i, f), rut: [[7 + i * 0.13, day, act], [18.6 + i * 0.1, eve, i < 2 || i === 3 ? 'beber' : i === 6 || i === 7 ? 'rezar' : 'mirar'], [22, [-9.5 + ((i * 7) % 5) * 3.2, 30 + i * 2.4, i], 'mirar']] };
@@ -140,6 +147,8 @@ export const NPCS = [
 /** Enemigos fijos. */
 export const FOES = [
   { id: 'raider', name: 'Saqueador', fac: 'bandidos', look: bandit('rudo', 0), arma: 'hacha', skill: 2, hp: 62, rut: [[0, at('granja', 3.0, 5.2, -PI / 2), 'mirar']], botin: { hacha: 1, manzana: 2 }, oro: 9 },
+  { id: 'caz0', name: 'Buscador de tesoros', fac: 'bandidos', look: bandit('flaco', 2), arma: 'daga', skill: 4, hp: 74, rut: [[0, at('castro', -3.5, 9.5, 0.4), 'mirar']], botin: { ganzua: 2, pan: 1 }, oro: 14 },
+  { id: 'caz1', name: 'Buscador de tesoros', fac: 'bandidos', look: bandit('rudo', 1), arma: 'hacha', skill: 5, hp: 88, rut: [[0, at('castro', 4.5, 5.5, -1.1), 'guardia']], botin: { antorcha: 1, venda: 1 }, oro: 18 },
   ...[[-2.4, 1.4, 1.9, 'sentado'], [1.2, 2.6, -2.7, 'beber'], [-3, 6, 0.4, 'guardia'], [7, -1, -1.2, 'mirar']].map(([x, z, y, a], i) => ({ id: `ban${i}`, name: 'Bandido', fac: 'bandidos', look: bandit(['flaco', 'maduro', 'rudo', 'joven'][i], i), arma: ['daga', 'hacha', 'espada_vieja', 'maza'][i], skill: 3 + i, hp: 75, rut: [[0, at('bandidos', x, z, y), a]], botin: { pan: 1, ganzua: i % 2 ? 2 : 0, flecha: i * 4 }, oro: 6 + i * 5 })),
   { id: 'sancho', name: 'Sancho Cortacuellos', title: 'cabecilla', fac: 'bandidos', look: bandit('ordono', 1, { hood: null, mail: 'corta', gamb: 0x4a3a2c, beard: 0.6, cloak: 0x3a2f24 }), arma: 'espada_vieja', escudo: 1, skill: 8, hp: 130, rut: [[0, at('bandidos', 4.2, -4.2, 0.6), 'cruzado']], botin: { almofar: 1, venda: 2 }, oro: 60 },
   ...[[-5.8, 2.6, 2.6, 'sentado'], [5.8, 4.4, -2.6, 'cocinar'], [0.9, 8.4, 3.6, 'beber'], [-9.6, 10, 0.6, 'dormir'], [10, 8.4, 0.2, 'dormir']].map(([x, z, y, a], i) => ({ id: `mor${i}`, name: 'Guerrero cordobés', fac: 'moros', look: moro(['moro1', 'moro2', 'moro3'][i % 3], i), arma: i % 2 ? 'jineta' : 'lanza', adarga: i % 2, skill: 6, hp: 95, rut: [[0, at('moros', x, z, y), a]], botin: { flecha: 5, manzana: 1 }, oro: 14 })),
@@ -314,5 +323,6 @@ export const CROWD = [
 export const CHESTS = {
   arca_obispo: { codice: 2, copa: 1, _oro: 90 }, cepillo: { copa: 1, _oro: 140 }, arca_cuartel: { venda: 4, flecha: 20, espada_vieja: 1, balsamo: 1, _oro: 25 }, arca_vimara: { anillo: 1, sayo_rico: 1, _oro: 110 }, arca_gonzalo: { sello: 1, _oro: 80, hidromiel: 1 },
   arca_bandidos: { hierro_sar: 1, _oro: 55, ganzua: 3, balsamo: 1, guantes: 1 }, arca_caid: { anillo: 1, _oro: 120, balsamo: 2 }, arca_molino: { pan: 2, ganzua: 2, _oro: 6 },
+  arca_castro: { molde_castro: 1, fibula: 1, _oro: 35, balsamo: 1 },
 };
 export const HERBS = [['manzanilla', 'dandelion_01', '_a_', 2.2], ['ortiga', 'nettle_plant', 'tall_a', 3.2], ['salvia', 'shrub_04', '', 1.3], ['belladona', 'nettle_plant', 'tall_b', 3], ['hiperico', 'dandelion_01', '_b_', 2.6]];

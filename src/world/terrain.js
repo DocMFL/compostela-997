@@ -9,7 +9,7 @@ export { U, HASH };
 const SEG = 512, CELL = (WORLD * 2) / SEG, W = SEG + 1;
 
 
-const FLATS = [['meiga', 15, 30], ['bandidos', 17, 34], ['moros', 30, 56], ['granja', 15, 32], ['aldea', 30, 52], ['molino', 6, 16]];
+const FLATS = [['meiga', 15, 30], ['bandidos', 17, 34], ['moros', 30, 56], ['granja', 15, 32], ['aldea', 30, 52], ['molino', 6, 16], ['castro', 20, 40], ['petroglifos', 13, 26], ['santuario', 15, 28]];
 
 const coarse = (x, z) => {
   const r = Math.max(Math.abs(x), Math.abs(z));
@@ -19,6 +19,9 @@ const coarse = (x, z) => {
 };
 const flatH = Object.fromEntries(FLATS.map(([k]) => [k, coarse(...PLACES[k])]));
 flatH.molino = 4.6;
+flatH.castro = Math.max(flatH.castro + 4.5, 16.5);
+flatH.petroglifos = Math.max(flatH.petroglifos + 2.5, 13.5);
+flatH.santuario = Math.max(flatH.santuario, 7.5);
 
 export const wallDist = (x, z) => { const d = distPolyline(WALL, x, z, true).d; return inPolygon(WALL, x, z) ? -d : d; };
 const roadList = Object.values(ROADS);

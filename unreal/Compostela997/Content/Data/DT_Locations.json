@@ -234,6 +234,45 @@
     "RotationYawDeg": 23
   },
   {
+    "Name": "castro",
+    "DisplayName": "Castro de Lupario",
+    "Icon": "◎",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": -11800,
+      "Y": -19800,
+      "Z": 700
+    },
+    "RotationYawDeg": 14
+  },
+  {
+    "Name": "petroglifos",
+    "DisplayName": "Pena da Serpe",
+    "Icon": "∿",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": 23600,
+      "Y": -15500,
+      "Z": 700
+    },
+    "RotationYawDeg": -26
+  },
+  {
+    "Name": "santuario",
+    "DisplayName": "Ara de Berobreo",
+    "Icon": "⌘",
+    "bKnownAtStart": false,
+    "bInsideCityWalls": false,
+    "LocationCm": {
+      "X": -23800,
+      "Y": 13800,
+      "Z": 700
+    },
+    "RotationYawDeg": 20
+  },
+  {
     "Name": "inicio",
     "DisplayName": "inicio",
     "Icon": "",

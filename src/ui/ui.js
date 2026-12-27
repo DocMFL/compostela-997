@@ -7,6 +7,9 @@ import { WORLD, WALL, ROADS, STREETS, RIVERS, HOUSES, PLACES, MARKERS } from '..
 
 const $ = (s, r = document) => r.querySelector(s), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const hhmm = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+const SLOT_IC = { arma: '⚔', escudo: '⛨', arco: '➶', cabeza: '♛', torso: '◈', cota: '❖', manos: '✦', pies: '✣', capa: '❦' };
+const CAT_IC = { Armas: '⚔', 'Ropa y armadura': '⛨', 'Comida y bebida': '♨', Alquimia: '❦', 'Útiles': '⚒', Valores: '❖', Importante: '✠' };
 const TIPO = { arma: 'Armas', arco: 'Armas', flecha: 'Armas', escudo: 'Armas', torso: 'Ropa y armadura', cota: 'Ropa y armadura', cabeza: 'Ropa y armadura', pies: 'Ropa y armadura', manos: 'Ropa y armadura', capa: 'Ropa y armadura', comida: 'Comida y bebida', hierba: 'Alquimia', pocion: 'Alquimia', veneno: 'Alquimia', util: 'Útiles', mision: 'Importante', joya: 'Valores' };
 const ORDEN = ['Armas', 'Ropa y armadura', 'Comida y bebida', 'Alquimia', 'Útiles', 'Valores', 'Importante'];
 const TABS = [['inventario', 'Inventario', 'I'], ['mapa', 'Mapa', 'M'], ['diario', 'Diario', 'J'], ['habilidades', 'Habilidades', 'K'], ['cronica', 'Crónica', 'L']];
@@ -58,7 +61,7 @@ export class UI {
   compass() {
     const c = this.cmp, W = 560, g = this.g, P = g.player, b = -P.yaw + Math.PI, X = (a) => { const d = wrapAngle(a - b); return Math.abs(d) < 1.15 ? W / 2 + (d / 1.15) * (W / 2) : null; }; c.clearRect(0, 0, W, 46); c.textAlign = 'center'; const fade = (x) => clamp(1.25 - Math.abs(x - W / 2) / (W / 2) * 1.2); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 4;
     for (let i = 0; i < 24; i++) { const x = X((i * Math.PI) / 12); if (x === null) continue; c.globalAlpha = fade(x); if (i % 6 === 0) { c.font = '20px "Uncial Antiqua"'; c.fillStyle = i ? '#e8dcc0' : '#e2a24a'; c.fillText(['N', 'E', 'S', 'O'][i / 6], x, 21); } else { c.fillStyle = '#cbbd9a'; c.fillRect(x - 0.75, i % 3 ? 11 : 8, 1.5, i % 3 ? 5 : 10); } }
-    for (const m of MARKERS) { if (!g.known.has(m.id)) continue; const q = PLACES[m.id], d = Math.hypot(q[0] - P.pos.x, q[1] - P.pos.z); if (d > 190 || d < 12) continue; const x = X(Math.atan2(q[0] - P.pos.x, -(q[1] - P.pos.z))); if (x === null) continue; c.globalAlpha = fade(x) * clamp(1.2 - d / 190) * 0.75; c.font = '14px Alegreya, serif'; c.fillStyle = '#d8ccae'; c.fillText(m.icon, x, 40); }
+    for (const m of MARKERS) { if (!g.known.has(m.id)) continue; const q = PLACES[m.id], d = Math.hypot(q[0] - P.pos.x, q[1] - P.pos.z); if (d > 190 || d < 12) continue; const x = X(Math.atan2(q[0] - P.pos.x, -(q[1] - P.pos.z))); if (x === null) continue; c.globalAlpha = fade(x) * clamp(1.2 - d / 190) * 0.75; c.font = '14px Alegreya, serif'; c.fillStyle = m.celta ? '#9ad0a8' : '#d8ccae'; c.fillText(m.icon, x, 40); }
     for (const m of g.marks()) { const d = Math.hypot(m.p[0] - P.pos.x, m.p[1] - P.pos.z), a = Math.atan2(m.p[0] - P.pos.x, -(m.p[1] - P.pos.z)), k = wrapAngle(a - b), x = W / 2 + clamp(k / 1.15, -0.97, 0.97) * (W / 2), t = g.track === m.q; c.globalAlpha = t || m.main ? 1 : 0.7; c.fillStyle = t || m.main ? '#e9b44c' : '#a9c0c8'; c.beginPath(); c.moveTo(x, 25); c.lineTo(x + 6, 32); c.lineTo(x, 39); c.lineTo(x - 6, 32); c.fill(); if (Math.abs(k) < 0.35) { c.font = '13px Alegreya, serif'; c.fillText(`${Math.round(d)} m`, x + 24, 37); } } c.globalAlpha = 1;
   }
 
@@ -68,7 +71,7 @@ export class UI {
   line(n, t, x) { $('#charla .quien').innerHTML = n ? `${n}${t ? `<small>${t}</small>` : ''}` : ''; const l = $('#charla .linea'); l.innerHTML = x; l.className = 'linea' + (n ? '' : ' narra'); l.style.animation = 'none'; void l.offsetWidth; l.style.animation = ''; $('#charla .ops').innerHTML = '<li class="sigue">Espacio o clic para continuar</li>'; }
   options(o) { $('#charla .ops').innerHTML = o.map((q, i) => `<li><button data-i="${i}" class="${q.cls}"><b>${i + 1}</b><span>${q.t}</span>${q.tag ? `<em>${q.tag}</em>` : ''}</button></li>`).join(''); }
 
-  /* ---------- paneles ---------- */
+  /* ---------- paneles (estética Mozárabe / Códice Calixtino) ---------- */
   get P() { return $('#paneles'); }
   panel(id, html, cls = '') { this.closeSilent(); this.tab = null; const g = this.g; g.mode = 'panel'; this.blur = true; this.open = id; document.exitPointerLock?.(); const p = el(`<section class="panel ${id} ${cls}">${html}</section>`); this.P.append(p); this.onClose = null; return p; }
   closeSilent() { this.P.innerHTML = ''; this.open = null; this.blur = false; if (this.mirror) { this.mirror = false; const P = this.g.player; P.show(false); this.g.camHeld = false; } }
@@ -80,7 +83,10 @@ export class UI {
     if (this.open) { if (c === 'Escape' || (this.tab && ({ inventario: 'KeyI', mapa: 'KeyM', diario: 'KeyJ', habilidades: 'KeyK', cronica: 'KeyL' }[this.tab] === c))) { if (this.open === 'pausa' && c !== 'Escape') return true; const f = this.onClose; this.onClose = null; if (f) f(); else this.closePanel(); } else if (this.tab) { const t = { KeyI: 'inventario', KeyM: 'mapa', KeyJ: 'diario', KeyK: 'habilidades', KeyL: 'cronica' }[c]; if (t) this.tabs(t); } else if (this.open === 'botin' && c === 'KeyE') this.takeAll?.(); return true; } return false;
   }
   tabs(t) {
-    const g = this.g; if (!['juego', 'panel'].includes(g.mode)) return; const box = this.panel('tabla', `<nav>${TABS.map(([k, n, q]) => `<button data-t="${k}" class="${k === t ? 'on' : ''}"><kbd>${q}</kbd>${n}</button>`).join('')}<button class="x" data-x aria-label="Cerrar">✕</button></nav><div class="cuerpo ${t}"></div>`, t); this.tab = t; const of = this.closeSilent; box.addEventListener('click', (e) => { const b = e.target.closest('nav button'); if (!b) return; if ('x' in b.dataset) this.closePanel(); else this.tabs(b.dataset.t); }); g.audio.play('papel', null, 0.6); this[t]($('.cuerpo', box)); void of;
+    const g = this.g; if (!['juego', 'panel'].includes(g.mode)) return;
+    const folio = ROM[TABS.findIndex(([k]) => k === t)] || 'I';
+    const box = this.panel('tabla', `<div class="codex-bar"><span>✠ LIBER SANCTI IACOBI · COMPOSTELLA A.D. DCCCCXCVII</span><em>Fol. ${folio} · Jornada ${g.day}, ${hhmm(g.hour)}</em></div><nav>${TABS.map(([k, n, q], idx) => `<button data-t="${k}" class="${k === t ? 'on' : ''}"><i>${ROM[idx]}</i><kbd>${q}</kbd>${n}</button>`).join('')}<button class="x" data-x aria-label="Cerrar">✕</button></nav><div class="cuerpo ${t}"></div>`, t);
+    this.tab = t; const of = this.closeSilent; box.addEventListener('click', (e) => { const b = e.target.closest('nav button'); if (!b) return; if ('x' in b.dataset) this.closePanel(); else this.tabs(b.dataset.t); }); g.audio.play('papel', null, 0.6); this[t]($('.cuerpo', box)); void of;
   }
 
   /* ---------- inventario ---------- */
@@ -88,37 +94,112 @@ export class UI {
     const g = this.g, P = g.player; this.blur = false; if (!this.mirror) { this.mirror = true; g.mirrorCam(); }
     const draw = () => {
       const by = {}; for (const id in P.inv) (by[TIPO[ITEMS[id].t]] ??= []).push(id); const eq = new Set(Object.values(P.equip));
-      b.innerHTML = `<div class="ficha"><h2>Nuño</h2><dl>${Object.entries(SLOTS).map(([s, n]) => `<div><dt>${n}</dt><dd>${P.equip[s] ? `<button data-id="${P.equip[s]}">${ITEMS[P.equip[s]].n}</button>` : '—'}</dd></div>`).join('')}</dl><p>Armadura <b>${P.armor}</b> · Presencia <b>${P.charm}</b> · Sigilo <b>${P.stealth}</b></p><p>Salud ${Math.ceil(P.hp)}/${P.maxHp} · Alimento ${Math.round(P.food)} · Descanso ${Math.round(P.rest)}</p></div>
-        <div class="lista"><header><b>${P.oro}</b> monedas <span class="${P.weight > P.maxW ? 'mal' : ''}">${P.weight.toFixed(1)} / ${P.maxW} de peso</span></header><div class="rollo">${ORDEN.filter((k) => by[k]).map((k) => `<h3>${k}</h3><ul>${by[k].map((id) => `<li><button data-id="${id}" class="${eq.has(id) ? 'eq' : ''}"><span>${ITEMS[id].n}</span>${P.inv[id] > 1 ? `<em>×${P.inv[id]}</em>` : ''}</button></li>`).join('')}</ul>`).join('')}</div><div class="deta"><i>Pasa el ratón por un objeto para verlo. Clic para usarlo o equiparlo; clic derecho para tirarlo.</i></div></div>`;
+      b.innerHTML = `<div class="ficha"><div class="sello-tit"><small>NVNIVS · FILIVS AIRAS</small><h2>Nuño de Iria</h2></div><dl>${Object.entries(SLOTS).map(([s, n]) => `<div><dt><i>${SLOT_IC[s] || '·'}</i>${n}</dt><dd>${P.equip[s] ? `<button data-id="${P.equip[s]}">${ITEMS[P.equip[s]].n}</button>` : '—'}</dd></div>`).join('')}</dl><div class="stats-grid"><span><small>Armadura</small><b>${P.armor}</b></span><span><small>Presencia</small><b>${P.charm}</b></span><span><small>Sigilo</small><b>${P.stealth}</b></span></div><div class="vitals"><p><span>Salud</span><b>${Math.ceil(P.hp)}/${P.maxHp}</b></p><p><span>Alimento</span><b>${Math.round(P.food)} %</b></p><p><span>Descanso</span><b>${Math.round(P.rest)} %</b></p></div></div>
+        <div class="lista"><header><span class="mon">❖ <b>${P.oro}</b> monedas</span> <span class="pes ${P.weight > P.maxW ? 'mal' : ''}">${P.weight.toFixed(1)} / ${P.maxW} de peso</span></header><div class="rollo">${ORDEN.filter((k) => by[k]).map((k) => `<h3><i>${CAT_IC[k] || '✦'}</i> ${k}</h3><ul>${by[k].map((id) => `<li><button data-id="${id}" class="${eq.has(id) ? 'eq' : ''} ${ITEMS[id].t === 'mision' ? 'rel' : ''}"><span>${ITEMS[id].n}</span>${P.inv[id] > 1 ? `<em>×${P.inv[id]}</em>` : ''}</button></li>`).join('')}</ul>`).join('')}</div><div class="deta"><i>Pasa el ratón por un objeto para leer su glosa. Clic para usarlo o equiparlo; clic derecho para soltarlo.</i></div></div>`;
     }; draw(); const det = (e) => { const q = e.target.closest('[data-id]'); if (!q) return; const i = ITEMS[q.dataset.id], f = P.filo[q.dataset.id]; $('.deta', b).innerHTML = `<b>${i.n}</b><small>${stat(q.dataset.id)}${f !== undefined ? ` · Filo ${Math.round(f)} %` : ''}</small><p>${i.d}</p>`; };
     b.onmouseover = det; b.onfocusin = det; b.onclick = (e) => { const q = e.target.closest('[data-id]'); if (!q) return; const y = $('.rollo', b).scrollTop; P.use(q.dataset.id); if (this.tab !== 'inventario' || !this.open) return; draw(); $('.rollo', b).scrollTop = y; }; b.oncontextmenu = (e) => { const q = e.target.closest('.lista [data-id]'); if (!q) return; e.preventDefault(); if (ITEMS[q.dataset.id].t === 'mision') return this.note('Esto no se tira.'); P.take(q.dataset.id); draw(); };
   }
 
-  /* ---------- mapa ---------- */
+  /* ---------- mapa iluminado estilo Beato / Códice Calixtino ---------- */
   drawMap() {
-    if (this.mapC) return this.mapC; const S = 1000, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), T = this.g.world.terrain, k = S / (WORLD * 2), X = (v) => (v + WORLD) * k; const im = x.createImageData(S, S), d = im.data;
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const wx = i / k - WORLD, wz = j / k - WORLD, h = T.heightAt(wx, wz), sh = clamp(0.5 + (T.heightAt(wx - 2, wz - 2) - h) * 0.22, 0, 1), n = (Math.sin(i * 12.98 + j * 78.2) * 43758.5) % 1, K = T.kindAt(wx, wz), w = h < 1.95; const p = (j * S + i) * 4, f = K[3] * 0.5; let r = 214, g = 192, b = 148; const s = (0.5 - sh) * 74 - Math.abs(n) * 9, ct = Math.abs(((h / 4) % 1) - 0.5) > 0.47 && h > 3 ? -16 : 0; r += s + ct - f * 62; g += s + ct - f * 38; b += s * 0.9 + ct - f * 48; if (w) { r = 142 - Math.abs(n) * 8; g = 152 - Math.abs(n) * 8; b = 136; } d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255; } x.putImageData(im, 0, 0);
+    if (this.mapC) return this.mapC;
+    const S = 1000, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d'), T = this.g.world.terrain, k = S / (WORLD * 2), X = (v) => (v + WORLD) * k;
+    const im = x.createImageData(S, S), d = im.data;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const wx = i / k - WORLD, wz = j / k - WORLD, h = T.heightAt(wx, wz);
+      const sh = clamp(0.5 + (T.heightAt(wx - 2, wz - 2) - h) * 0.22, 0, 1);
+      const n = (Math.sin(i * 12.98 + j * 78.2) * 43758.5) % 1, K = T.kindAt(wx, wz), w = h < 1.95;
+      const p = (j * S + i) * 4, f = K[3] * 0.52;
+      let r = 222, g = 198, b = 152;
+      const s = (0.5 - sh) * 70 - Math.abs(n) * 10, ct = Math.abs(((h / 4) % 1) - 0.5) > 0.47 && h > 3 ? -18 : 0;
+      r += s + ct - f * 66; g += s + ct - f * 38; b += s * 0.88 + ct - f * 52;
+      if (w) { // Pigmento lapislázuli diluido estilo Beato mozárabe para ríos
+        r = 72 - Math.abs(n) * 10; g = 104 - Math.abs(n) * 10; b = 132 - Math.abs(n) * 8;
+      }
+      d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
     const line = (l, w, col, dash = []) => { x.beginPath(); l.forEach(([a, b], i) => (i ? x.lineTo(X(a), X(b)) : x.moveTo(X(a), X(b)))); x.setLineDash(dash); x.lineWidth = w; x.strokeStyle = col; x.lineJoin = x.lineCap = 'round'; x.stroke(); x.setLineDash([]); };
-    for (let i = 0; i < 1500; i++) { const a = Math.random() * 640 - 320, b = Math.random() * 640 - 320; if (T.kindAt(a, b)[3] < 0.5) continue; const q = X(a), r = X(b); x.strokeStyle = 'rgba(58,56,30,.6)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(q, r + 4); x.lineTo(q, r); x.moveTo(q - 3, r); x.quadraticCurveTo(q, r - 8, q + 3, r); x.closePath(); x.stroke(); }
-    for (const r of Object.values(ROADS)) { line(r, 4.5, 'rgba(70,44,20,.55)'); line(r, 2.4, '#e4d3a6'); } x.beginPath(); WALL.forEach(([a, b], i) => (i ? x.lineTo(X(a), X(b)) : x.moveTo(X(a), X(b)))); x.closePath(); x.fillStyle = 'rgba(232,214,170,.65)'; x.fill(); for (const r of STREETS) line(r, 3, 'rgba(120,86,48,.45)'); line([...WALL, WALL[0]], 5, '#3c2814'); line([...WALL, WALL[0]], 2, '#a3845a'); for (const [a, b] of WALL) { x.fillStyle = '#3c2814'; x.fillRect(X(a) - 4, X(b) - 4, 8, 8); }
-    const box = (a, b, r, w, h, col) => { x.save(); x.translate(X(a), X(b)); x.rotate(-r); x.fillStyle = col; x.strokeStyle = '#2e1c0c'; x.lineWidth = 1; x.fillRect((-w * k) / 2, (-h * k) / 2, w * k, h * k); x.strokeRect((-w * k) / 2, (-h * k) / 2, w * k, h * k); x.restore(); }; for (const [a, b, r, w, h] of HOUSES) box(a, b, r, w, h, '#8a5a34'); for (const [q, w, h] of [['basilica', 34, 15], ['palacio', 18, 10], ['antealtares', 12, 14], ['pinario', 18, 10], ['taberna', 12, 9], ['herreria', 7, 9], ['vimara', 8, 11], ['gonzalo', 10, 8]]) box(...PLACES[q], 0, w, h, q === 'basilica' ? '#7c2018' : '#5e3a20');
-    x.font = 'italic 17px Alegreya, serif'; x.fillStyle = 'rgba(40,48,44,.75)'; const lab = (t, a, b, r) => { x.save(); x.translate(X(a), X(b)); x.rotate(r); x.textAlign = 'center'; x.fillText(t, 0, 0); x.restore(); }; lab('Río Sar', 174, 40, 1.75); lab('Río Sarela', -166, -70, 1.6); lab('A la mar de Iria', -34, 262, -1.35); lab('Camino de Francia', 262, -6, 0.1); const v = x.createRadialGradient(S / 2, S / 2, S * 0.42, S / 2, S / 2, S * 0.75); v.addColorStop(0, 'rgba(60,34,10,0)'); v.addColorStop(1, 'rgba(60,34,10,.55)'); x.fillStyle = v; x.fillRect(0, 0, S, S); return (this.mapC = c);
+    // Trazos de bosque iluminado en verdigris
+    for (let i = 0; i < 1600; i++) { const a = Math.random() * 640 - 320, b = Math.random() * 640 - 320; if (T.kindAt(a, b)[3] < 0.48) continue; const q = X(a), r = X(b); x.strokeStyle = 'rgba(42,68,42,.58)'; x.lineWidth = 1.15; x.beginPath(); x.moveTo(q, r + 4.5); x.lineTo(q, r); x.moveTo(q - 3.2, r); x.quadraticCurveTo(q, r - 8.5, q + 3.2, r); x.closePath(); x.stroke(); }
+    // Calzadas romanas (doble trazo rojo-ocre) y senderos celtas (punteados en verdigris)
+    for (const [rk, r] of Object.entries(ROADS)) {
+      if (rk === 'castro' || rk === 'santuario') line(r, 2.2, 'rgba(38,88,62,.75)', [6, 5]);
+      else { line(r, 5, 'rgba(122,38,24,.45)'); line(r, 2.4, '#ead7a8'); }
+    }
+    // Recinto amurallado de Compostela
+    x.beginPath(); WALL.forEach(([a, b], i) => (i ? x.lineTo(X(a), X(b)) : x.moveTo(X(a), X(b)))); x.closePath(); x.fillStyle = 'rgba(238,220,174,.74)'; x.fill();
+    for (const r of STREETS) line(r, 3, 'rgba(130,84,42,.48)');
+    line([...WALL, WALL[0]], 6, '#382012'); line([...WALL, WALL[0]], 2.2, '#c89a42');
+    for (const [a, b] of WALL) { x.fillStyle = '#5a1e16'; x.strokeStyle = '#d9a441'; x.lineWidth = 1; x.fillRect(X(a) - 4.5, X(b) - 4.5, 9, 9); x.strokeRect(X(a) - 4.5, X(b) - 4.5, 9, 9); }
+    const box = (a, b, r, w, h, col) => { x.save(); x.translate(X(a), X(b)); x.rotate(-r); x.fillStyle = col; x.strokeStyle = '#2a160a'; x.lineWidth = 1; x.fillRect((-w * k) / 2, (-h * k) / 2, w * k, h * k); x.strokeRect((-w * k) / 2, (-h * k) / 2, w * k, h * k); x.restore(); };
+    for (const [a, b, r, w, h] of HOUSES) box(a, b, r, w, h, '#8a5832');
+    for (const [q, w, h] of [['basilica', 34, 15], ['palacio', 18, 10], ['antealtares', 12, 14], ['pinario', 18, 10], ['taberna', 12, 9], ['herreria', 7, 9], ['vimara', 8, 11], ['gonzalo', 10, 8]]) box(...PLACES[q], 0, w, h, q === 'basilica' ? '#962218' : q === 'palacio' || q === 'antealtares' || q === 'pinario' ? '#244068' : '#6a4022');
+    // Círculos megalíticos y castrexos dibujados a pluma sobre el pergamino
+    const ring = (id, rad) => { const [px, pz] = PLACES[id]; x.save(); x.strokeStyle = 'rgba(32,88,62,.85)'; x.lineWidth = 2; x.setLineDash([4, 3]); x.beginPath(); x.arc(X(px), X(pz), rad, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); x.beginPath(); x.arc(X(px), X(pz), rad * 0.55, 0, Math.PI * 2); x.stroke(); x.restore(); };
+    ring('castro', 26); ring('mamoa', 17); ring('petroglifos', 16); ring('santuario', 18);
+    // Rotulación caligráfica de ríos, caminos y montes
+    x.font = 'italic 18px Alegreya, serif'; x.fillStyle = 'rgba(24,46,74,.88)';
+    const lab = (t, a, b, r, col) => { x.save(); x.translate(X(a), X(b)); x.rotate(r); x.textAlign = 'center'; if (col) x.fillStyle = col; x.fillText(t, 0, 0); x.restore(); };
+    lab('Flvmen Sar', 174, 40, 1.75); lab('Flvmen Sarela', -166, -70, 1.6);
+    lab('Via ad Iriam Flaviam', -34, 262, -1.35, 'rgba(90,32,20,.78)'); lab('Iter Francorum', 262, -6, 0.1, 'rgba(90,32,20,.78)');
+    lab('Montes Gallaeciae', -118, -238, 0, 'rgba(34,74,50,.82)');
+    // Viñeta cálida de pergamino envejecido
+    const v = x.createRadialGradient(S / 2, S / 2, S * 0.4, S / 2, S / 2, S * 0.74); v.addColorStop(0, 'rgba(60,34,10,0)'); v.addColorStop(1, 'rgba(54,28,8,.52)'); x.fillStyle = v; x.fillRect(0, 0, S, S);
+    // Marco doble iluminado mozárabe (bermellón, lapislázuli y oro)
+    x.strokeStyle = '#8f2218'; x.lineWidth = 10; x.strokeRect(12, 12, S - 24, S - 24);
+    x.strokeStyle = '#1c3557'; x.lineWidth = 4; x.strokeRect(22, 22, S - 44, S - 44);
+    x.strokeStyle = '#d9a441'; x.lineWidth = 2; x.strokeRect(27, 27, S - 54, S - 54);
+    // Cartela superior estilo Códice Calixtino
+    x.fillStyle = '#1c3557'; x.fillRect(S / 2 - 235, 16, 470, 34);
+    x.strokeStyle = '#d9a441'; x.lineWidth = 2; x.strokeRect(S / 2 - 235, 16, 470, 34);
+    x.font = '18px "Uncial Antiqua", serif'; x.fillStyle = '#f2d07a'; x.textAlign = 'center';
+    x.fillText('✠ TERRA COMPOSTELLANA · A.D. DCCCCXCVII ✠', S / 2, 39);
+    // Rosa de los vientos mozárabe en la esquina inferior derecha
+    const rx = S - 102, ry = S - 102;
+    x.save(); x.translate(rx, ry);
+    x.beginPath(); x.arc(0, 0, 44, 0, Math.PI * 2); x.fillStyle = 'rgba(234,218,176,.88)'; x.fill(); x.strokeStyle = '#1c3557'; x.lineWidth = 2.5; x.stroke();
+    x.beginPath(); x.arc(0, 0, 36, 0, Math.PI * 2); x.strokeStyle = '#d9a441'; x.lineWidth = 1.5; x.stroke();
+    for (let i = 0; i < 8; i++) {
+      x.save(); x.rotate((i * Math.PI) / 4);
+      const len = i % 2 === 0 ? 40 : 27;
+      x.beginPath(); x.moveTo(0, -len); x.lineTo(7, 0); x.lineTo(0, 4); x.closePath(); x.fillStyle = i === 0 ? '#962218' : i % 2 === 0 ? '#1c3557' : '#c69334'; x.fill();
+      x.beginPath(); x.moveTo(0, -len); x.lineTo(-7, 0); x.lineTo(0, 4); x.closePath(); x.fillStyle = i === 0 ? '#d9a441' : '#e6d4a4'; x.fill();
+      x.restore();
+    }
+    x.font = '13px "Uncial Antiqua", serif'; x.fillStyle = '#962218'; x.textAlign = 'center'; x.fillText('N', 0, -48);
+    x.fillStyle = '#1c3557'; x.fillText('S', 0, 58); x.fillText('E', 54, 4); x.fillText('O', -54, 4);
+    x.restore();
+    return (this.mapC = c);
   }
   mapa(b) {
     const g = this.g, P = g.player, c = this.drawMap(), pc = (v) => ((v + WORLD) / (WORLD * 2)) * 100, w = el('<div class="carta"><div class="hoja"></div></div>'), h = $('.hoja', w); h.append(c);
-    for (const m of MARKERS) if (g.known.has(m.id)) { const [x, z] = PLACES[m.id]; h.append(el(`<button class="sitio" data-m="${m.id}" style="left:${pc(x)}%;top:${pc(z)}%"><i>${m.icon}</i><span>${m.name}</span></button>`)); } for (const m of g.marks()) h.append(el(`<div class="meta ${m.main ? '' : 'sec'}" style="left:${pc(m.p[0])}%;top:${pc(m.p[1])}%" title="${QUESTS[m.q].n}"></div>`)); h.append(el(`<div class="aqui" style="left:${pc(P.pos.x)}%;top:${pc(P.pos.z)}%;transform:translate(-50%,-50%) rotate(${-P.yaw + Math.PI}rad)"></div>`)); b.append(w, el('<p class="tip">Clic en un lugar conocido para viajar hasta él. Rueda para acercar, arrastra para mover.</p>'));
+    for (const m of MARKERS) if (g.known.has(m.id)) { const [x, z] = PLACES[m.id]; h.append(el(`<button class="sitio ${m.celta ? 'celta' : ''}" data-m="${m.id}" style="left:${pc(x)}%;top:${pc(z)}%"><i>${m.icon}</i><span>${m.name}</span></button>`)); }
+    for (const m of g.marks()) h.append(el(`<div class="meta ${m.main ? '' : 'sec'}" style="left:${pc(m.p[0])}%;top:${pc(m.p[1])}%" title="${QUESTS[m.q].n}"></div>`));
+    h.append(el(`<div class="aqui" style="left:${pc(P.pos.x)}%;top:${pc(P.pos.z)}%;transform:translate(-50%,-50%) rotate(${-P.yaw + Math.PI}rad)"></div>`));
+    b.append(w, el('<p class="tip"><span><b>✠</b> Villa y templos · <b class="vc">◎</b> Lugares celtas y castrexos · <b class="vo">◆</b> Misión principal · <b class="va">◆</b> Encargo</span> · Clic en un lugar conocido para viajar. Rueda para acercar, arrastra para mover.</p>'));
     let z = 1.6, ox = 0, oy = 0, drag = null, moved = 0; const S = () => w.clientWidth, H = () => w.clientHeight, sz = () => Math.max(S(), H()), ap = () => { const s = sz() * z; ox = clamp(ox, S() - s, 0); oy = clamp(oy, H() - s, 0); h.style.cssText = `width:${s}px;height:${s}px;left:${ox}px;top:${oy}px`; }; const ctr = () => { const s = sz() * z; ox = S() / 2 - (pc(P.pos.x) / 100) * s; oy = H() / 2 - (pc(P.pos.z) / 100) * s; ap(); }; requestAnimationFrame(ctr);
     w.onwheel = (e) => { e.preventDefault(); const r = w.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, o = z; z = clamp(z * (e.deltaY < 0 ? 1.18 : 0.85), 1, 5); ox = mx - ((mx - ox) * z) / o; oy = my - ((my - oy) * z) / o; ap(); }; w.onpointerdown = (e) => { drag = [e.clientX - ox, e.clientY - oy]; moved = 0; }; w.onpointermove = (e) => { if (!drag) return; moved += Math.abs(e.movementX) + Math.abs(e.movementY); ox = e.clientX - drag[0]; oy = e.clientY - drag[1]; ap(); }; w.onpointerup = w.onpointerleave = () => (drag = null); h.onclick = (e) => { const q = e.target.closest('.sitio'); if (q && moved < 6) g.travel(q.dataset.m); };
   }
 
   /* ---------- diario, habilidades, crónica ---------- */
   diario(b) {
-    const g = this.g, ids = Object.keys(g.quests).sort((a, c) => (g.quests[a] >= 100) - (g.quests[c] >= 100) || (QUESTS[c].main || 0) - (QUESTS[a].main || 0)); let sel = g.track ?? ids[0]; const draw = () => { const v = g.quests[sel], st = QUESTS[sel]?.st[v]; b.innerHTML = `<div class="indice">${ids.map((q) => `<button data-q="${q}" class="${q === sel ? 'on' : ''} ${g.quests[q] >= 100 ? 'hecha' : ''}"><small>${QUESTS[q].main ? 'Principal' : 'Secundaria'}${g.quests[q] >= 100 ? ' · cumplida' : ''}</small>${QUESTS[q].n}</button>`).join('') || '<p>Nada que contar todavía.</p>'}</div><div class="hoja2">${sel ? `<h2>${QUESTS[sel].n}</h2>${st?.obj ? `<p class="obj">${st.obj}</p>` : ''}${g.log.filter((l) => l.q === sel).reverse().map((l) => `<article><small>Jornada ${l.d}, ${hhmm(l.h)}</small><p>${l.t ?? QUESTS[sel].st[l.v].txt}</p></article>`).join('')}` : ''}</div>`; }; draw(); b.onclick = (e) => { const q = e.target.closest('[data-q]'); if (!q) return; sel = q.dataset.q; if (g.quests[sel] < 100) g.track = sel; draw(); };
+    const g = this.g, ids = Object.keys(g.quests).sort((a, c) => (g.quests[a] >= 100) - (g.quests[c] >= 100) || (QUESTS[c].main || 0) - (QUESTS[a].main || 0)); let sel = g.track ?? ids[0];
+    const draw = () => {
+      const v = g.quests[sel], st = QUESTS[sel]?.st[v];
+      b.innerHTML = `<div class="indice"><div class="rubrica">CHRONICA ITINERIS</div>${ids.map((q) => `<button data-q="${q}" class="${q === sel ? 'on' : ''} ${g.quests[q] >= 100 ? 'hecha' : ''} ${QUESTS[q].main ? 'pri' : 'sec'}"><small>${QUESTS[q].main ? '✠ Crónica principal' : '◎ Encargo y leyenda'}${g.quests[q] >= 100 ? ' · cumplida' : ''}</small>${QUESTS[q].n}</button>`).join('') || '<p>Nada que contar todavía.</p>'}</div><div class="hoja2">${sel ? `<div class="rubrica">${QUESTS[sel].main ? '✠ HISTORIA COMPOSTELLANA' : '◎ CANTIGA Y ENCARGO'}</div><h2>${QUESTS[sel].n}</h2><div class="orn">❧ ✠ ❧</div>${st?.obj ? `<p class="obj">${st.obj}</p>` : ''}${g.log.filter((l) => l.q === sel).reverse().map((l, idx) => `<article><small>Jornada ${l.d}, ${hhmm(l.h)}</small><p class="${idx === 0 ? 'cap' : ''}">${l.t ?? QUESTS[sel].st[l.v].txt}</p></article>`).join('')}` : ''}</div>`;
+    };
+    draw(); b.onclick = (e) => { const q = e.target.closest('[data-q]'); if (!q) return; sel = q.dataset.q; if (g.quests[sel] < 100) g.track = sel; draw(); };
   }
   habilidades(b) {
-    const g = this.g, P = g.player, draw = () => { b.innerHTML = `<div class="skills">${Object.entries(SKILLS).map(([k, [n, d]]) => { const s = P.skills[k]; return `<div><h3>${n}<b>${s.l}</b></h3><span class="xp"><i style="transform:scaleX(${clamp(s.xp / xpFor(s.l))})"></i></span><p>${d}</p></div>`; }).join('')}</div><div class="perks"><h2>Talentos <small>${P.points ? `${P.points} por elegir` : 'Ganas uno cada tres subidas'}</small></h2>${Object.entries(PERKS).map(([k, [n, d]]) => `<button data-p="${k}" class="${P.perks.has(k) ? 'on' : ''}" ${P.perks.has(k) || !P.points ? 'disabled' : ''}><b>${n}</b>${d}</button>`).join('')}<p class="rep">Reputación — Vecinos ${g.reput.ciudad | 0} · Guardia ${g.reput.guardia | 0} · Iglesia ${g.reput.iglesia | 0}${g.bounty ? ` · <span class="mal">Multa pendiente: ${g.bounty}</span>` : ''}</p></div>`; }; draw(); b.onclick = (e) => { const q = e.target.closest('[data-p]'); if (!q || q.disabled) return; P.perks.add(q.dataset.p); P.points--; g.audio.play('nivel'); draw(); };
+    const g = this.g, P = g.player, draw = () => { b.innerHTML = `<div class="skills"><div class="rubrica span2">✠ ARTES ET VIRTVTES</div>${Object.entries(SKILLS).map(([k, [n, d]]) => { const s = P.skills[k]; return `<div class="sk-card"><h3>${n}<b>${s.l}</b></h3><span class="xp"><i style="transform:scaleX(${clamp(s.xp / xpFor(s.l))})"></i></span><p>${d}</p></div>`; }).join('')}</div><div class="perks"><div class="rubrica">✦ DONA ET FAMA</div><h2>Talentos <small>${P.points ? `${P.points} por elegir` : 'Ganas uno cada tres subidas'}</small></h2>${Object.entries(PERKS).map(([k, [n, d]]) => `<button data-p="${k}" class="${P.perks.has(k) ? 'on' : ''}" ${P.perks.has(k) || !P.points ? 'disabled' : ''}><b>${P.perks.has(k) ? '✦ ' : ''}${n}</b>${d}</button>`).join('')}<p class="rep"><b>Fama en Compostela</b> — Vecinos ${g.reput.ciudad | 0} · Guardia ${g.reput.guardia | 0} · Iglesia ${g.reput.iglesia | 0}${g.bounty ? ` · <span class="mal">Multa pendiente: ${g.bounty}</span>` : ''}</p></div>`; }; draw(); b.onclick = (e) => { const q = e.target.closest('[data-p]'); if (!q || q.disabled) return; P.perks.add(q.dataset.p); P.points--; g.audio.play('nivel'); draw(); };
   }
-  cronica(b) { let i = 0; const draw = () => (b.innerHTML = `<div class="indice">${CODEX.map(([t], k) => `<button data-c="${k}" class="${k === i ? 'on' : ''}">${t}</button>`).join('')}</div><div class="hoja2"><h2>${CODEX[i][0]}</h2><p class="cap">${CODEX[i][1]}</p></div>`); draw(); b.onclick = (e) => { const q = e.target.closest('[data-c]'); if (q) { i = +q.dataset.c; draw(); } }; }
+  cronica(b) {
+    let i = 0;
+    const draw = () => (b.innerHTML = `<div class="indice"><div class="rubrica">CODEX CALIXTINVS</div>${CODEX.map(([t], k) => `<button data-c="${k}" class="${k === i ? 'on' : ''}"><small>Cap. ${ROM[k] || k + 1}</small>${t}</button>`).join('')}</div><div class="hoja2"><div class="rubrica">✠ LIBER SANCTI IACOBI · CAP. ${ROM[i] || i + 1}</div><h2>${CODEX[i][0]}</h2><div class="orn">❧ ✠ ❧</div><p class="cap">${CODEX[i][1]}</p></div>`);
+    draw(); b.onclick = (e) => { const q = e.target.closest('[data-c]'); if (q) { i = +q.dataset.c; draw(); } };
+  }
 
   /* ---------- botín y comercio ---------- */
   loot(name, it, onTake) {
