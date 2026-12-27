@@ -79,14 +79,21 @@ export const P = {
   },
   stall(b, x, z, ry, color) {
     b.at(x, 0, z, ry, () => {
-      for (const i of [-1.3, 1.3]) { b.box('viga', i, 0, 0.75, 0.09, 2.0, 0.09); b.box('viga', i, 0, -0.75, 0.09, 2.45, 0.09); }
-      b.box('tela', 0, 2.2, 0.05, 3.0, 0.03, 2.0, { rx: 0.27, color });
-      b.box('tablon', 0, 0.8, 0.35, 2.7, 0.06, 0.95); b.box('tablon', 0, 0, 0.8, 2.7, 0.8, 0.05); b.solid(0, 0, 0.35, 2.7, 0.87, 0.95);
-      for (let i = 0; i < 16; i++) {
-        const px = -1.15 + b.rng() * 2.3, pz = 0.1 + b.rng() * 0.6, k = b.rng.pick([0x9c3b22, 0xc79a3a, 0x6f7f35, 0xb5854c, 0xd9c08c]);
-        if (i < 4) P.basket(b, -1.05 + i * 0.62, 0.86, 0.15 + (i % 2) * 0.35, i !== 2); else if (i < 8) P.jug(b, px, 0.86, 0.68, 0.9); else if (i < 11) b.soft('lana', 0.95, 0.86 + (i - 8) * 0.09, 0.2, 0.4, 0.1, 0.3, { color: k, ry: 0.1 * i }); else if (i < 13) b.model('wooden_bowl_01', px, 0.86, 0.02, {});
+      for (const i of [-1.35, 1.35]) { b.box('viga', i, 0, 0.78, 0.095, 2.05, 0.095); b.box('viga', i, 0, -0.78, 0.095, 2.52, 0.095); b.box('viga', i, 2.0, 0, 0.07, 0.07, 1.75, { rx: 0.27 }); }
+      b.box('viga', 0, 2.02, 0.78, 2.86, 0.08, 0.08);
+      b.box('tela', 0, 2.24, 0.05, 3.05, 0.035, 2.08, { rx: 0.27, color });
+      // cenefa frontal de tela y ribete contrastado
+      b.box('tela', 0, 1.84, 1.02, 3.04, 0.24, 0.025, { color });
+      b.box('tela', 0, 1.78, 1.03, 3.04, 0.07, 0.025, { color: 0xe6d6b0 });
+      b.box('tablon', 0, 0.8, 0.35, 2.75, 0.06, 0.98); b.box('tablon', 0, 0, 0.8, 2.75, 0.8, 0.05); b.box('lana', 0, 0.86, 0.38, 2.55, 0.02, 0.9, { color: 0xd8cab0 }); b.solid(0, 0, 0.35, 2.75, 0.87, 0.98);
+      for (let i = 0; i < 18; i++) {
+        const px = -1.18 + b.rng() * 2.36, k = b.rng.pick([0x9c3b22, 0xc79a3a, 0x6f7f35, 0xb5854c, 0xd9c08c, 0x5c3a62]);
+        if (i < 4) P.basket(b, -1.08 + i * 0.65, 0.88, 0.16 + (i % 2) * 0.34, i !== 2); else if (i < 9) P.jug(b, px, 0.88, 0.68, 0.85 + b.rng() * 0.2); else if (i < 13) b.soft('lana', 0.95, 0.88 + (i - 9) * 0.085, 0.2, 0.42, 0.095, 0.32, { color: k, ry: 0.12 * i }); else if (i < 16) b.model('wooden_bowl_01', px, 0.88, 0.06, {});
       }
-      P.crate(b, 0.9, -0.5, 0.5); P.sack(b, -1.0, -0.45); P.sack(b, -0.45, -0.55);
+      P.crate(b, 0.92, -0.5, 0.55); P.sack(b, -1.0, -0.45); P.sack(b, -0.45, -0.55);
+      // farolillo colgante del puesto
+      b.cyl('hierro', 1.24, 1.8, 0.85, 0.06, 0.05, 0.18, 6, { color: 0x3b3530 });
+      b.fire(1.24, 1.88, 0.85, 0.16, { night: true, light: 0.45 });
     });
   },
   cart(b, x, z, ry) {
@@ -97,6 +104,16 @@ export const P = {
         b.cyl('hierro', s * 0.83, 0.6, 0, 0.62, 0.62, 0.05, 18, { rz: Math.PI / 2, open: true, color: 0x4a4540 }); b.box('viga', s * 0.35, 0.68, 2.0, 0.09, 0.09, 2.0);
       }
       b.cyl('viga', 0, 0.6, 0, 0.06, 0.06, 1.7, 6, { rz: Math.PI / 2 }); b.solid(0, 0, 0, 1.7, 1.2, 2.5);
+    });
+  },
+  wagon(b, x, z, ry, color = 0xd8ccb2) {
+    b.at(x, 0, z, ry, () => {
+      P.cart(b, 0, 0, 0);
+      for (const dz of [-1.05, -0.35, 0.35, 1.05]) b.geo('viga', new THREE.TorusGeometry(0.76, 0.032, 6, 16, Math.PI), new THREE.Matrix4().makeTranslation(0, 1.2, dz));
+      const g = new THREE.CylinderGeometry(0.79, 0.79, 2.35, 18, 1, true, 0, Math.PI);
+      g.rotateZ(Math.PI / 2); g.rotateY(Math.PI / 2);
+      b.geo('tela', g, new THREE.Matrix4().makeTranslation(0, 1.2, 0), color);
+      P.barrel(b, 0.18, -0.55, 0.8); P.sack(b, -0.25, 0.45, 0.8);
     });
   },
   tent(b, x, z, ry, r = 2.4, color = 0xc9bb98, band = 0x7c1f1a) {
@@ -149,10 +166,82 @@ export const P = {
     for (let i = 0; i < 6; i++) b.model('rock_moss_set_01', x + Math.cos(i) * 0.3, 0.02, z + Math.sin(i) * 0.3, { only: 'rock02', offset: [-0.06, 0, 2.14], s: 0.28, ry: i * 2 });
     b.solid(x, 0, z, 0.3, h, 0.3);
   },
+  /** Cruceiro gallego de piedra labrada sobre gradas. */
+  marketCross(b, x, z) {
+    b.at(x, 0, z, 0, () => {
+      b.cyl('sillar', 0, 0, 0, 1.65, 1.55, 0.28, 8);
+      b.cyl('sillar', 0, 0.28, 0, 1.25, 1.15, 0.28, 8);
+      b.cyl('sillar', 0, 0.56, 0, 0.72, 0.62, 0.45, 8);
+      b.cyl('sillar', 0, 1.0, 0, 0.22, 0.17, 3.1, 8);
+      b.cyl('sillar', 0, 4.05, 0, 0.22, 0.38, 0.36, 8, { color: 0xefe2cc });
+      b.box('sillar', 0, 4.4, 0, 0.2, 1.35, 0.18, { color: 0xf5ebd8 });
+      b.box('sillar', 0, 5.15, 0, 0.95, 0.2, 0.18, { color: 0xf5ebd8 });
+      b.solid(0, 0, 0, 2.6, 4.8, 2.6);
+    });
+  },
   grave(b, x, z, ry) {
     b.at(x, 0, z, ry, () => { b.box('sillar', 0, -0.1, 0, 0.75, 0.28, 1.9, { color: 0xcfc8ba }); b.box('sillar', 0, 0.05, -0.95, 0.6, 0.75, 0.14, { color: 0xbfb8aa }); });
   },
   banner(b, x, y, z, ry, color, w = 0.9, h = 2.4) {
     b.at(x, y, z, ry, () => { b.cyl('viga', 0, 0, 0, 0.025, 0.025, w + 0.2, 5, { rz: Math.PI / 2 }); b.box('lana', 0, -h, 0.02, w, h, 0.02, { color }); });
+  },
+  /** Guirnalda aérea de banderines medievales entre dos postes/fachadas. */
+  pennantLine(b, x0, y0, z0, x1, y1, z1, colors = [0x9c2e22, 0xc89e3c, 0x385872, 0xe4d4b0, 0x4b6a3c]) {
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), ry = Math.atan2(-dz, dx), seg = Math.max(6, Math.round(L / 1.05));
+    const sag = Math.min(1.4, L * 0.075);
+    for (let i = 0; i < seg; i++) {
+      const t0 = i / seg, t1 = (i + 1) / seg, tm = (t0 + t1) * 0.5;
+      const ym = y0 + (y1 - y0) * tm - Math.sin(tm * Math.PI) * sag;
+      const xm = x0 + dx * tm, zm = z0 + dz * tm;
+      const dl = L / seg;
+      b.box('saco', xm, ym, zm, dl + 0.04, 0.024, 0.024, { ry, color: 0x7b674b });
+      if (i > 0 && i < seg - 1) {
+        const c = colors[i % colors.length];
+        b.box('tela', xm, ym - 0.42, zm, 0.34, 0.42, 0.02, { ry, color: c });
+        b.box('tela', xm, ym - 0.58, zm, 0.18, 0.16, 0.02, { ry, color: c });
+      }
+    }
+  },
+  /** Farol medieval callejero sobre poste de roble. */
+  lanternPost(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.box('sillar', 0, 0, 0, 0.46, 0.32, 0.46);
+      b.cyl('viga', 0, 0.25, 0, 0.095, 0.075, 3.25, 7);
+      b.box('viga', 0.32, 3.25, 0, 0.72, 0.08, 0.08);
+      b.box('viga', 0.18, 2.95, 0, 0.06, 0.45, 0.06, { rz: -0.78 });
+      b.cyl('hierro', 0.58, 2.86, 0, 0.11, 0.09, 0.26, 6, { color: 0x3b3632 });
+      b.box('hierro', 0.58, 3.12, 0, 0.22, 0.06, 0.22, { color: 0x3b3632 });
+      b.fire(0.58, 2.94, 0, 0.22, { night: true, light: 0.75 });
+      b.solid(0, 0, 0, 0.42, 3.2, 0.42);
+    });
+  },
+  /** Enseña colgante de taberna o gremio en fachada. */
+  sign(b, x, y, z, ry = 0, color = 0x8a5c28) {
+    b.at(x, y, z, ry, () => {
+      b.box('hierro', 0, 0.3, 0.48, 0.04, 0.04, 0.96, { color: 0x3a3632 });
+      b.box('hierro', 0, 0.14, 0.22, 0.03, 0.36, 0.03, { rx: 0.75, color: 0x3a3632 });
+      b.box('tablon', 0, -0.26, 0.54, 0.06, 0.52, 0.68, { color });
+      b.box('oro', 0, -0.08, 0.54, 0.08, 0.16, 0.24);
+    });
+  },
+  /** Abrevadero de piedra con agua. */
+  trough(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      b.box('sillar', 0, 0, 0, 1.9, 0.68, 0.85, { solid: true });
+      b.box('hierro', 0, 0.66, 0, 1.62, 0.04, 0.58, { color: 0x1a3038 });
+    });
+  },
+  /** Leñera apilada junto a las casas. */
+  woodpile(b, x, z, ry = 0) {
+    b.at(x, 0, z, ry, () => {
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) b.cyl('corteza', (i - (3 - r) * 0.5) * 0.24, 0.11 + r * 0.2, 0, 0.1, 0.095, 0.85, 7, { rx: Math.PI / 2 });
+      b.solid(0, 0, 0, 1.1, 0.7, 0.9);
+    });
+  },
+  /** Chimenea de granito en tejado con humo suave. */
+  chimney(b, x, y, z, smoke = false) {
+    b.box('mamposteria', x, y, z, 0.72, 1.55, 0.72, { grime: 0.35 });
+    b.box('losa', x, y + 1.55, z, 0.92, 0.12, 0.92);
+    if (smoke) b.fire(x, y + 1.72, z, 0.32, { light: 0, smoke: true, smokeRate: 1.35 });
   },
 };

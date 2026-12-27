@@ -9,11 +9,11 @@ const _c = new THREE.Color(), rgb = (h) => { _c.set(h); return [_c.r, _c.g, _c.b
 
 /* ---------- materiales ---------- */
 const WRAP = THREE.ShaderChunk.lights_physical_pars_fragment
-  .replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dn=dot(geometryNormal,directLight.direction); float dotNL=saturate(dn); vec3 sss=clamp((dn+vec3(.42,.16,.09))/(1.+vec3(.42,.16,.09)),0.,1.); sss*=sss;')
-  .replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF', 'reflectedLight.directDiffuse += mix(irradiance,sss*directLight.color,.75) * diffuseBRDF');
+  .replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dn=dot(geometryNormal,directLight.direction); float dotNL=saturate(dn); vec3 sss=clamp((dn+vec3(.48,.19,.11))/(1.+vec3(.48,.19,.11)),0.,1.); sss*=sss;')
+  .replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF', 'reflectedLight.directDiffuse += mix(irradiance,sss*directLight.color,.82) * diffuseBRDF');
 
 function skinMaterial(set, o) {
-  const m = new THREE.MeshStandardMaterial({ map: set.map, roughness: 0.55, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ map: set.map, roughness: 0.52, metalness: 0 });
   const u = { tN: { value: set.normalMap }, uHairC: { value: new THREE.Color(o.hairC) }, uH: { value: new THREE.Vector4(...o.lines) }, uS: { value: new THREE.Vector3(o.scalp, o.stub, o.dirt ?? 0.3) }, uWet: U.uWetV };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -24,23 +24,23 @@ function skinMaterial(set, o) {
         // uH: ojos y, mentón y, z delantera, z trasera de la cabeza
         float yh=uH.x+mix(-.055,.082,smoothstep(uH.w+.03,uH.z-.035,vB.z)); float sc=smoothstep(yh-.012,yh+.014,vB.y+(sp2-.5)*.014)*step(uH.y,vB.y); c=mix(c,uHairC*.8,sc*uS.x*(.5+.5*spk));
         float lip=uH.x-.0675; float jl=mix(uH.x-.02,uH.x-.05,smoothstep(uH.z-.09,uH.z-.03,vB.z)); float bd=smoothstep(jl+.012,jl-.034,vB.y+(sp2-.5)*.01)*smoothstep(uH.y-.055,uH.y-.02,vB.y); float mo=smoothstep(.03,.022,abs(vB.x))*smoothstep(.0125,.0085,abs(vB.y-lip))*step(uH.z-.06,vB.z); bd*=1.-mo; c=mix(c,mix(c*.55,uHairC*.55,.6),bd*uS.y*(.35+.65*step(.42,spk)));
-        float dr=vn(vB.xy*14.+vB.z*9.)*.6+vn(vB.yz*46.)*.4; c*=mix(1.,.62+.5*dr,uS.z); c=mix(c,c*vec3(1.05,.95,.9),.4); diffuseColor.rgb*=c;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.62,.46,smoothstep(.02,.0,abs(vB.x)-.02)),.3,uWet)+(sp2-.5)*.18+uS.z*.1;')
-      .replace('#include <normal_fragment_maps>', '{ vec3 N0=normalize(vNormal); frame(-vViewPosition,vMapUv,N0); vec3 nn=texture2D(tN,vMapUv).xyz*2.-1.; nn.xy+=vec2(vn(vMapUv*900.)-.5,vn(vMapUv*900.+31.)-.5)*.16; normal=normalize(N0+gT*nn.x*.9+gB*nn.y*.9); }');
+        float dr=vn(vB.xy*14.+vB.z*9.)*.6+vn(vB.yz*46.)*.4; c*=mix(1.,.62+.5*dr,uS.z); c=mix(c,c*vec3(1.06,.95,.89),.44); diffuseColor.rgb*=c;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.58,.42,smoothstep(.02,.0,abs(vB.x)-.02)),.28,uWet)+(sp2-.5)*.16+uS.z*.09;')
+      .replace('#include <normal_fragment_maps>', '{ vec3 N0=normalize(vNormal); frame(-vViewPosition,vMapUv,N0); vec3 nn=texture2D(tN,vMapUv).xyz*2.-1.; nn.xy+=vec2(vn(vMapUv*900.)-.5,vn(vMapUv*900.+31.)-.5)*.18; normal=normalize(N0+gT*nn.x*.95+gB*nn.y*.95); }');
   };
   m.customProgramCacheKey = () => 'piel'; m.userData.u = u; return m;
 }
 function detailMaterial(hairC, browC) {
-  const m = new THREE.MeshStandardMaterial({ map: SKIN.detalles, roughness: 0.5, metalness: 0, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ map: SKIN.detalles, roughness: 0.45, metalness: 0, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide });
   const u = { uHairC: { value: new THREE.Color(hairC) }, uBrowC: { value: new THREE.Color(browC) }, uWet: U.uWetV };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aK; varying float vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=aK;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vK; uniform vec3 uHairC,uBrowC; uniform float uWet; ${VN}`)
       .replace('#include <map_fragment>', `vec4 S=texture2D(map,vMapUv); vec2 dx=dFdx(vMapUv)*4096.,dy=dFdy(vMapUv)*4096.; float mip=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))); float eye=step(vK,.5), hair=step(2.5,vK);
-        float l=S.r; vec3 hc=uHairC*(.3+l*l*4.2); if(eye>.5){ float lum=dot(S.rgb,vec3(.33)); diffuseColor=vec4(S.rgb*mix(vec3(.8),vec3(.72,.66,.62),step(.45,lum)),1.); } else if(vK<1.5) diffuseColor=vec4(vec3(.012),S.a); else diffuseColor=vec4(hair>.5?hc:uBrowC*(.3+l*1.4),S.a); if(eye<.5) diffuseColor.a=clamp(S.a*(1.+mip*.3)*(hair>.5?1.15:1.),0.,1.);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=eye>.5?.07:mix(.86-.12*l,.4,uWet);')
-      .replace('#include <normal_fragment_maps>', 'if(eye<.5){ vec3 N0=normalize(vNormal); vec2 lg=vec2(dFdx(l),dFdy(l)); normal=normalize(N0-vec3(lg,0.)*(hair>.5?2.2:.6)); }');
+        float l=S.r; vec3 hc=uHairC*(.3+l*l*4.2); if(eye>.5){ float lum=dot(S.rgb,vec3(.33)); diffuseColor=vec4(S.rgb*mix(vec3(.88),vec3(.78,.72,.68),step(.45,lum)),1.); } else if(vK<1.5) diffuseColor=vec4(vec3(.012),S.a); else diffuseColor=vec4(hair>.5?hc:uBrowC*(.3+l*1.4),S.a); if(eye<.5) diffuseColor.a=clamp(S.a*(1.+mip*.3)*(hair>.5?1.15:1.),0.,1.);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=eye>.5?.04:mix(.84-.12*l,.38,uWet);')
+      .replace('#include <normal_fragment_maps>', 'if(eye<.5){ vec3 N0=normalize(vNormal); vec2 lg=vec2(dFdx(l),dFdy(l)); normal=normalize(N0-vec3(lg,0.)*(hair>.5?2.3:.65)); }');
   };
   m.customProgramCacheKey = () => 'detalle'; m.userData.u = u; return m;
 }
@@ -53,19 +53,19 @@ function clothMaterial() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying float vF; varying float vX; varying vec3 vB; varying vec3 vBn; uniform float uWet; uniform sampler2D tLC,tLN,tIN,tCC,tCN,tMC,tMN,tHC,tHA; ${VN}
       vec3 gGU,gGV,gT,gB; void frame2(vec3 P, vec2 s0, vec2 s1, vec3 N){ vec3 q0=dFdx(P),q1=dFdy(P); vec3 a=cross(q1,N),b=cross(N,q0); gT=normalize((a*s0.x+b*s1.x)*sign(dot(q0,a))+1e-9); gB=normalize((a*s0.y+b*s1.y)*sign(dot(q0,a))+1e-9); }
-      float fold(vec2 q){ return vn(vec2(q.x*13.+vn(q*4.)*2.,q.y*3.6))*.65+vn(vec2(q.x*27.+q.y*9.,q.y*8.))*.35; }`)
+      float fold(vec2 q){ return vn(vec2(q.x*14.+vn(q*4.5)*2.2,q.y*3.8))*.62+vn(vec2(q.x*29.+q.y*10.,q.y*9.))*.38; }`)
       .replace('#include <color_fragment>', `
         if(vX<0.) discard;
         vec3 bw=abs(vBn), dX=dFdx(vB), dY=dFdy(vB); vec2 q,g0,g1; if(bw.x>bw.y&&bw.x>bw.z){ q=vB.zy; g0=dX.zy; g1=dY.zy; } else if(bw.y>bw.z){ q=vB.xz; g0=dX.xz; g1=dY.xz; } else { q=vB.xy; g0=dX.xy; g1=dY.xy; }
-        float F=floor(vF+.5); vec3 col=vColor.rgb, tn=vec3(0.,0.,1.); float rg=.9, mt=0., fo=0.; frame2(-vViewPosition,g0,g1,normalize(vNormal)); float n1=vn(vB.xy*6.+vB.z*5.), n2=vn(vB.zy*23.+vB.x*17.); float nv=abs(dot(normalize(vNormal),normalize(vViewPosition)));
-        if(F<1.5){ float k=F<.5?3.7:4.4; float e=.006; float h0=fold(q),hx=fold(q+vec2(e,0.)),hy=fold(q+vec2(0.,e)); fo=h0; float am=.045; tn=textureGrad(tLN,q*k,g0*k,g1*k).xyz*2.-1.; if(F>.5) tn=textureGrad(tIN,q*k,g0*k,g1*k).xyz*2.-1.; tn.xy*=F<.5?1.5:.9; tn.xy-=vec2(hx-h0,hy-h0)/e*am; float w=textureGrad(tLC,q*k,g0*k,g1*k).a; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.6); col=min(col,vec3(.62,.6,.56))*.92; col*=(.5+.85*h0)*mix(.7,1.15,w)*(.8+.4*n1); col=mix(col,col*vec3(.72,.66,.56),smoothstep(.45,.8,vn(vB.xy*3.3+vB.z*4.1)*.7+n2*.3)*.6); col*=1.+pow(1.-nv,3.)*.35*(F<.5?1.:.4); rg=.93;
+        float F=floor(vF+.5); vec3 col=vColor.rgb, tn=vec3(0.,0.,1.); float rg=.9, mt=0., fo=0.; frame2(-vViewPosition,g0,g1,normalize(vNormal)); float n1=vn(vB.xy*6.+vB.z*5.), n2=vn(vB.zy*23.+vB.x*17.), micro=vn(q*180.); float nv=abs(dot(normalize(vNormal),normalize(vViewPosition)));
+        if(F<1.5){ float k=F<.5?4.6:5.6; float e=.005; float h0=fold(q),hx=fold(q+vec2(e,0.)),hy=fold(q+vec2(0.,e)); fo=h0; float am=.065; tn=textureGrad(tLN,q*k,g0*k,g1*k).xyz*2.-1.; if(F>.5) tn=textureGrad(tIN,q*k,g0*k,g1*k).xyz*2.-1.; tn.xy*=F<.5?2.1:1.35; tn.xy-=vec2(hx-h0,hy-h0)/e*am; float w=textureGrad(tLC,q*k,g0*k,g1*k).a; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.72); col=min(col,vec3(.68,.65,.6))*.94; col*=(.46+.92*h0)*mix(.64,1.22,w)*(.78+.42*n1)*(.92+.16*micro); col=mix(col,col*vec3(.72,.66,.56),smoothstep(.45,.8,vn(vB.xy*3.3+vB.z*4.1)*.7+n2*.3)*.55); float fuzz=pow(1.-nv,2.6); col+=col*fuzz*(F<.5?.52:.24)+vec3(.025,.022,.018)*fuzz; rg=mix(.95,.82,fuzz);
           float mud=smoothstep(.62,.05,vB.y)*(.35+.65*n1)*smoothstep(.25,.7,n2+.35*(1.-vB.y)); col=mix(col,vec3(.105,.078,.05),mud*.65); }
-        else if(F<2.5){ float k=2.5; tn=textureGrad(tCN,q*k,g0*k,g1*k).xyz*2.-1.; tn.xy*=1.4; vec3 lc=textureGrad(tCC,q*k,g0*k,g1*k).rgb; col*=(.55+dot(lc,vec3(5.5,3.,0.)))*(.7+.6*n1); rg=.52+.3*n2; float mud=smoothstep(.2,.0,vB.y)*(.4+.6*n2); col=mix(col,vec3(.11,.082,.055),mud*.7); rg=mix(rg,.95,mud); }
-        else if(F<3.5){ float k=5.2; vec4 mc=textureGrad(tMC,q*k,g0*k,g1*k); tn=textureGrad(tMN,q*k,g0*k,g1*k).xyz*2.-1.; float far=smoothstep(.0012,.004,length(g0)+length(g1)); col*=mix(mc.rgb,vec3(.26,.255,.25),far); tn.xy*=1.-far*.7; float hh=mc.a*1.7-.7; col*=mix(.35+.8*hh,1.,far); mt=mix(smoothstep(.15,.5,hh),.7,far); rg=.42+.12*n1; }
-        else { float k=3.; vec3 hc=textureGrad(tHC,q*k,g0*k,g1*k).rgb, ha=textureGrad(tHA,q*k,g0*k,g1*k).rgb; col*=F<4.5?hc*1.15:vec3(1.); mt=F<4.5?ha.b:.95; rg=F<4.5?ha.g*.95:.32+.2*n1; tn.xy+=vec2(n2-.5,n1-.5)*.12; }
+        else if(F<2.5){ float k=2.8; tn=textureGrad(tCN,q*k,g0*k,g1*k).xyz*2.-1.; tn.xy*=1.65; vec3 lc=textureGrad(tCC,q*k,g0*k,g1*k).rgb; col*=(.55+dot(lc,vec3(5.5,3.,0.)))*(.7+.6*n1); rg=.46+.32*n2; float mud=smoothstep(.2,.0,vB.y)*(.4+.6*n2); col=mix(col,vec3(.11,.082,.055),mud*.7); rg=mix(rg,.95,mud); }
+        else if(F<3.5){ float k=5.5; vec4 mc=textureGrad(tMC,q*k,g0*k,g1*k); tn=textureGrad(tMN,q*k,g0*k,g1*k).xyz*2.-1.; float far=smoothstep(.0012,.004,length(g0)+length(g1)); col*=mix(mc.rgb,vec3(.28,.275,.27),far); tn.xy*=1.-far*.65; float hh=mc.a*1.7-.7; col*=mix(.35+.85*hh,1.,far); mt=mix(smoothstep(.12,.48,hh),.76,far); rg=.36+.14*n1; }
+        else { float k=3.2; vec3 hc=textureGrad(tHC,q*k,g0*k,g1*k).rgb, ha=textureGrad(tHA,q*k,g0*k,g1*k).rgb; col*=F<4.5?hc*1.2:vec3(1.08,1.02,.88); mt=F<4.5?ha.b:.96; rg=F<4.5?ha.g*.88:.26+.18*n1; tn.xy+=vec2(n2-.5,n1-.5)*.14; }
         diffuseColor.rgb*=col*(1.-uWet*.35); rg=mix(rg,rg*.55,uWet);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;')
-      .replace('#include <normal_fragment_maps>', 'normal=normalize(gT*tn.x*faceDirection+gB*tn.y*faceDirection+normal*max(tn.z,.25)); if(F<1.5) {}');
+      .replace('#include <normal_fragment_maps>', 'normal=normalize(gT*tn.x*faceDirection+gB*tn.y*faceDirection+normal*max(tn.z,.25));');
   };
   m.customProgramCacheKey = () => 'tela'; return m;
 }
@@ -232,7 +232,7 @@ export function makeBody(o) {
     setFist(v) { if (fist === v) return; fist = v; if (lod !== 1) skin.geometry = v ? P.fist : P.skin; },
     /** 0 = cerca (barba en capas), 1 = media distancia, 2 = lejos. */
     setLod(l) {
-      if (l === lod) return; lod = l; const far = l >= 2 ? 1 : 0; skin.geometry = far ? P.lod : fist ? P.fist : P.skin; clothOf(far).visible = true; if (cloths[1 - far]) cloths[1 - far].visible = false; det.visible = l < 3; det.castShadow = skin.castShadow = l < 2 && hairOn; skin.castShadow = l < 2;
+      if (l === lod) return; lod = l; const far = l >= 2 ? 1 : 0; skin.geometry = far ? P.lod : fist ? P.fist : P.skin; clothOf(far).visible = true; if (cloths[1 - far]) cloths[1 - far].visible = false; det.visible = l < 3; det.castShadow = l < 2 && hairOn; skin.castShadow = l < 2;
       if (o.beard && l === 0 && !fur) { fur = add(beard(P, o.beard, o.beardC ?? hairC), furMaterial()); fur.castShadow = false; } if (fur) fur.visible = l === 0;
     },
     attach(obj, side = 'R') { obj.position.set(side === 'R' ? 0.022 : -0.022, -0.082, 0.004); bones['hand' + side].add(obj); return obj; },

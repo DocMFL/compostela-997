@@ -25,7 +25,7 @@ const HIT = [
 
 export class Anim {
   constructor(body, seed = 0) {
-    this.b = body.bones; this.body = body; this.cur = Object.fromEntries(KEYS.map((k) => [k, [0, 0, 0]])); this.y = 0; this.ph = seed * 7; this.t = seed * 13; this.speed = 0; this.act = 'idle'; this.talk = 0; this.dead = 0; this.hit = 0; this.hitDir = 1; this.combat = false; this.dir = 0; this.phase = null; this.block = 0; this.blink = 2 + seed; this.lookY = 0; this.lookX = 0; this.jaw = 0; this.carry = null; this.lie = 0; this.bow = 0; this.step = null; this.fall = seed % 1 > 0.5 ? 1 : -1; this.first = true;
+    this.b = body.bones; this.body = body; this.cur = Object.fromEntries(KEYS.map((k) => [k, [0, 0, 0]])); this.y = 0; this.ph = seed * 7; this.t = seed * 13; this.speed = 0; this.act = 'idle'; this.talk = 0; this.mouth = 0; this.dead = 0; this.hit = 0; this.hitDir = 1; this.combat = false; this.dir = 0; this.phase = null; this.block = 0; this.blink = 2 + seed; this.lookY = 0; this.lookX = 0; this.jaw = 0; this.carry = null; this.lie = 0; this.bow = 0; this.step = null; this.fall = seed % 1 > 0.5 ? 1 : -1; this.first = true;
   }
   update(dt) {
     const P = {}, set = (k, x, y = 0, z = 0) => { P[k] = [x, y, z]; }, addv = (k, x, y = 0, z = 0) => { const q = (P[k] ??= [0, 0, 0]); q[0] += x; q[1] += y; q[2] += z; }; const put = (o) => { for (const k in o) P[k] = [...o[k]]; };
@@ -45,7 +45,14 @@ export class Anim {
       if (this.bow) { put({ armL: [-1.5, 0, 0.35], foreL: [-0.06, 0, 0], handL: [0, 0, 0], armR: [-1.45, 0, -0.55 - this.bow * 0.5], foreR: [-0.9 - this.bow * 1.35, 0, 0], chest: [0, -0.75, 0], head: [0, 0.65, 0] }); rate = 9; }
     } else this.activity(this.act, t, set, addv, put, m, (q) => { y = q; });
     if (this.hit > 0) { this.hit -= dt; const k = clamp(this.hit * 4); addv('chest', -0.3 * k, this.hitDir * 0.5 * k); addv('head', -0.25 * k, 0, this.hitDir * 0.2 * k); rate = 20; }
-    if (this.talk > 0 && !this.dead) { const e = Math.max(0, Math.sin(t * 1.9)) * Math.sin(t * 0.83); addv('armR', -0.5 * Math.max(0, e), 0, -0.12 * e); addv('foreR', -0.95 * Math.max(0, e), 0, 0.2 * e); addv('armL', -0.3 * Math.max(0, -e)); addv('foreL', -0.8 * Math.max(0, -e)); addv('head', Math.sin(t * 2.7) * 0.035, Math.sin(t * 1.3) * 0.06); this.jaw = damp(this.jaw, 0.02 + 0.13 * Math.abs(Math.sin(t * 9.3) * Math.sin(t * 5.1 + 1)), 22, dt); } else this.jaw = damp(this.jaw, 0, 10, dt);
+    if ((this.talk > 0 || this.mouth > 0.01) && !this.dead) {
+      const e = Math.max(0, Math.sin(t * 1.9)) * Math.sin(t * 0.83);
+      addv('armR', -0.52 * Math.max(0, e), 0, -0.14 * e); addv('foreR', -0.95 * Math.max(0, e), 0, 0.22 * e);
+      addv('armL', -0.32 * Math.max(0, -e)); addv('foreL', -0.8 * Math.max(0, -e));
+      addv('head', Math.sin(t * 2.5) * 0.04, Math.sin(t * 1.25) * 0.065);
+      const jawTarget = this.mouth > 0.01 ? clamp(this.mouth * 0.22, 0.01, 0.2) : (0.02 + 0.13 * Math.abs(Math.sin(t * 9.3) * Math.sin(t * 5.1 + 1)));
+      this.jaw = damp(this.jaw, jawTarget, 26, dt);
+    } else this.jaw = damp(this.jaw, 0, 12, dt);
     if (!this.dead) { addv('head', this.lookX * 0.65, this.lookY * 0.6); addv('neck', this.lookX * 0.3, this.lookY * 0.3); }
     this.blink -= dt; if (this.blink < -0.13) this.blink = 1.5 + Math.random() * 4; const lid = this.dead || this.act === 'dormir' ? 1 : this.blink < 0 ? 1 : this.act === 'rezar' ? 0.8 : 0.06;
     const f = this.first ? 1 : 1 - Math.exp(-rate * dt); for (const k of KEYS) { const q = this.cur[k], T = P[k] || [0, 0, 0]; for (let i = 0; i < 3; i++) q[i] += (T[i] - q[i]) * f; this.b[k].rotation.set(q[0], q[1], q[2]); }
@@ -71,6 +78,8 @@ export class Anim {
       case 'cocinar': { const k = t * 2; set('armR', -0.95 + Math.sin(k) * 0.12, 0, Math.cos(k) * 0.12); set('foreR', -0.55); set('spine', 0.18); set('head', 0.22); break; }
       case 'mirar': set('head', -0.02, Math.sin(t * 0.4) * 0.5); set('armR', 0.05, 0, -0.12); break;
       case 'predicar': { const k = Math.sin(t * 0.8); set('armR', -0.9 - k * 0.2, 0, -0.55); set('armL', -0.9 - k * 0.2, 0, 0.55); set('foreR', -0.75); set('foreL', -0.75); set('head', -0.08); break; }
+      case 'pregonar': { const k = Math.sin(t * 2.4); set('armR', -1.15 - Math.max(0, k) * 0.45, 0, -0.35); set('foreR', -0.85, 0, 0.25); set('armL', -0.55 + Math.min(0, k) * 0.35, 0, 0.22); set('foreL', -0.95); set('chest', 0.05, k * 0.22); set('head', -0.06, Math.sin(t * 1.3) * 0.35); break; }
+      case 'tocar': { const sway = Math.sin(t * 2.8), pulse = Math.sin(t * 5.6); set('armR', -0.92, 0, 0.18); set('foreR', -1.48, 0, 0.45 + pulse * 0.06); set('armL', -0.88, 0, -0.24); set('foreL', -1.32, 0, -0.35 - pulse * 0.05); set('chest', 0.04, sway * 0.14, sway * 0.05); set('head', 0.08, sway * 0.16, sway * 0.06); set('hips', 0, sway * 0.06, sway * 0.03); break; }
       case 'llevar': set('armR', -0.6); set('armL', -0.6); set('foreR', -0.95); set('foreL', -0.95); break;
       default: { const k = Math.sin(t * 0.21 + this.fall); set('hips', 0, 0, k * 0.03); set('legR', 0, 0, -0.03 - k * 0.03); set('legL', 0, 0, 0.03 - k * 0.03); set('head', 0, Math.sin(t * 0.43) * 0.14); }
     }

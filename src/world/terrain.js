@@ -174,17 +174,24 @@ export class Terrain {
   }
 
   makeWater() {
-    const m = new THREE.MeshStandardMaterial({ color: 0x1c2a22, roughness: 0.07, metalness: 0.1, transparent: true, opacity: 0.86 });
+    const m = new THREE.MeshStandardMaterial({ color: 0x162822, roughness: 0.05, metalness: 0.18, transparent: true, opacity: 0.88 });
     m.onBeforeCompile = (s) => {
       s.uniforms.uTime = U.uTime;
+      s.uniforms.uCam = U.uCam;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; uniform float uTime;
+        varying vec3 vW; uniform float uTime; uniform vec3 uCam;
         ${HASH}
         float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-        float wv(vec2 p){return vn(p*1.3+vec2(uTime*.2,-uTime*.7))*.6+vn(p*3.1+vec2(-uTime*.5,-uTime*1.1))*.3+vn(p*7.+uTime)*.1;}`)
-        .replace('#include <normal_fragment_maps>', `vec2 q=vW.xz; float e=.08,a=wv(q); vec2 d=vec2(wv(q+vec2(e,0.))-a,wv(q+vec2(0.,e))-a)/e;
-        normal=normalize(normal-(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz*.07);`);
+        float wv(vec2 p){return vn(p*1.3+vec2(uTime*.22,-uTime*.78))*.55+vn(p*3.2+vec2(-uTime*.52,-uTime*1.15))*.3+vn(p*7.4+uTime*1.1)*.15;}`)
+        .replace('#include <color_fragment>', `
+          vec3 Vw = normalize(uCam - vW);
+          float fres = pow(1. - clamp(Vw.y, 0., 1.), 4.);
+          float foam = smoothstep(0.68, 0.88, wv(vW.xz * 1.4));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.42, 0.46), fres * 0.58) + vec3(0.14, 0.16, 0.14) * foam * 0.35;
+          diffuseColor.a = mix(0.76, 0.96, fres);`)
+        .replace('#include <normal_fragment_maps>', `vec2 q=vW.xz; float e=.07,a=wv(q); vec2 d=vec2(wv(q+vec2(e,0.))-a,wv(q+vec2(0.,e))-a)/e;
+        normal=normalize(normal-(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz*.095);`);
     };
     this.water = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2 + 100, WORLD * 2 + 100).rotateX(-Math.PI / 2), m);
     this.water.position.y = WATER_Y; this.water.receiveShadow = true; this.group.add(this.water);

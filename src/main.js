@@ -13,7 +13,7 @@ import { Audio } from './core/audio.js';
 import { UI } from './ui/ui.js';
 import { Game, store } from './game/game.js';
 
-const opt = { dif: 'normal', calidad: 'alta', tex: 1, fov: 68, bright: 1, sens: 1, master: 0.8, music: 0.55, fx: 0.9, lock: true, bob: true, invY: false, voices: false, ...store.get('opciones', {}) };
+const opt = { dif: 'normal', calidad: 'alta', tex: 1, fov: 68, bright: 1, sens: 1, master: 0.8, music: 0.55, fx: 0.9, lock: true, bob: true, invY: false, voices: true, ...store.get('opciones', {}) };
 const bar = document.querySelector('#carga i'), msg = document.querySelector('#carga p');
 
 async function boot() {
@@ -21,9 +21,10 @@ async function boot() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = true;
   const world = new World(renderer), post = new Post(renderer), cam = new THREE.PerspectiveCamera(opt.fov, innerWidth / innerHeight, 0.06, 2400), audio = new Audio();
   await Promise.all([world.build((p, m) => { bar.style.transform = `scaleX(${p})`; if (m) msg.textContent = m; }), document.fonts.load('20px "Uncial Antiqua"')]);
-  const quality = () => { post.setSize(innerWidth, innerHeight, opt.calidad); world.sky.setShadow({ baja: 1024, media: 2048, alta: 3072, ultra: 4096 }[opt.calidad]); const t = world.terrain; if (t.grass) t.grass.geometry.instanceCount = Math.floor(t.grassMax * { baja: 0.35, media: 0.65, alta: 1, ultra: 1 }[opt.calidad]); };
+  let game;
+  const quality = () => { post.setSize(innerWidth, innerHeight, opt.calidad); world.sky.setShadow({ baja: 1024, media: 2048, alta: 3072, ultra: 4096 }[opt.calidad]); const t = world.terrain; if (t.grass) t.grass.geometry.instanceCount = Math.floor(t.grassMax * { baja: 0.35, media: 0.65, alta: 1, ultra: 1 }[opt.calidad]); game?.applyCrowd?.(); };
   const apply = (k) => { store.set('opciones', opt); if (!k || k === 'calidad') quality(); audio.setVol({ master: opt.master, music: opt.music, fx: opt.fx }); audio.voices = opt.voices; if (k === 'fov') { cam.fov = opt.fov; cam.updateProjectionMatrix(); } };
-  const ui = new UI(document.querySelector('#ui'), opt, apply), game = new Game({ world, post, renderer, cam, audio, ui, opt }); apply(); window.game = game;
+  const ui = new UI(document.querySelector('#ui'), opt, apply); game = new Game({ world, post, renderer, cam, audio, ui, opt }); apply(); window.game = game;
   addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); post.setSize(innerWidth, innerHeight); });
   ui.title(); let last = performance.now(); const frame = (t) => { if (!window.manual) requestAnimationFrame(frame); const dt = (t - last) / 1000; last = t; if (dt > 0) game.tick(dt); }; window.resume = () => { window.manual = false; last = performance.now(); requestAnimationFrame(frame); };
   requestAnimationFrame((t) => { last = t; frame(t + 16); document.querySelector('#carga').classList.add('fuera'); setTimeout(() => document.querySelector('#carga').remove(), 1100); window.ready = true; });

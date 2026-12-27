@@ -33,15 +33,16 @@ export function buildCity(b, api) {
     P.hearth(b, -3.8, -1.6); P.pot(b, -3.8, -1.6); P.table(b, 3.6, -2.4, 3.2, 0.7); for (let i = 0; i < 4; i++) P.barrel(b, 2.3 + i * 0.8, -3.6); P.shelf(b, 0.3, -3.8);
     for (const [x, z] of [[-3.6, 1.8], [0.4, 0.6], [3.7, 1.8]]) { P.table(b, x, z, 1.8, 0.85); P.bench(b, x, z + 0.75, 1.6); P.bench(b, x, z - 0.75, 1.6); P.candle(b, x + 0.3, 0.78, z, { light: x > 0 && x < 1 ? 0.7 : 0 }); }
     P.bed(b, -5.0, -3.0, 0, 0x6b3b32); b.mark('bed', 'cama_taberna', -5.0, 0.5, -3.0, { name: 'Cama alquilada' }); b.mark('dados', 'dados', 0.4, 0.9, 0.6, { name: 'Mesa de dados' });
-    P.banner(b, -2.6, 2.75, 4.65, 0, 0x7a5a20, 0.7, 0.9); P.torch(b, 2.6, 2.0, 4.5, 0, { night: true }); P.barrel(b, 5.2, 5.1); P.bench(b, -4.4, 5.1, 1.8);
+    P.banner(b, -2.6, 2.75, 4.65, 0, 0x7a5a20, 0.7, 0.9); P.sign(b, 3.6, 3.1, 4.55, 0, 0x6f4320); P.torch(b, 2.6, 2.0, 4.5, 0, { night: true }); P.barrel(b, 5.2, 5.1); P.bench(b, -4.4, 5.1, 1.8); P.woodpile(b, -5.6, 4.8, 0.2);
   });
 
   at('herreria', -PI / 2, () => { // abierta al oeste
     for (const x of [-4.4, 0, 4.4]) for (const z of [-3.2, 3.2]) { if (!x && z > 0) continue; b.box('viga', x, 0, z, 0.24, 3.0, 0.24, { solid: true }); }
     b.wall('mamposteria', 0, 0, -3.4, 9.2, 3.0, 0.5); b.wall('mamposteria', 4.5, 0, -1.2, 4, 2.6, 0.4, PI / 2); b.roof('losa', 3.0, 9.2, 7.0, 1.7, { th: 0.2, wall: 'madera' }); b.box('viga', 0, 2.85, 3.2, 9.2, 0.22, 0.22);
-    b.box('mamposteria', -2.6, 0, -2.4, 2.2, 0.85, 1.5, { solid: true, grime: 0.3 }); b.box('ascua', -2.6, 0.84, -2.3, 1.2, 0.05, 0.8, { color: 0x886655 }); b.fire(-2.6, 0.9, -2.3, 0.8, { always: true, light: 1.3 }); b.box('mamposteria', -2.6, 1.9, -2.7, 1.8, 3.4, 0.9);
+    b.box('mamposteria', -2.6, 0, -2.4, 2.2, 0.85, 1.5, { solid: true, grime: 0.3 }); b.box('ascua', -2.6, 0.84, -2.3, 1.2, 0.05, 0.8, { color: 0x886655 }); b.fire(-2.6, 0.9, -2.3, 0.8, { always: true, light: 1.3, smoke: true, smokeRate: 2.2 }); b.box('mamposteria', -2.6, 1.9, -2.7, 1.8, 3.4, 0.9);
     b.cyl('viga', -0.6, 0, -0.9, 0.32, 0.3, 0.55, 12); b.box('hierro', -0.6, 0.55, -0.9, 0.62, 0.2, 0.24, { color: 0x77716a }); b.cyl('hierro', -0.15, 0.66, -0.9, 0.09, 0.02, 0.36, 8, { rz: -PI / 2, color: 0x77716a }); b.solid(-0.6, 0, -0.9, 0.7, 0.8, 0.6); b.mark('yunque', 'yunque', -0.6, 0.8, -0.9, { name: 'Yunque' });
     P.barrel(b, 0.9, -2.7); P.rack(b, 3.0, -2.8, 0); P.table(b, 3.4, 0.6, 1.8, 0.8, PI / 2); b.cyl('sillar', 1.4, 0.72, 1.9, 0.36, 0.36, 0.13, 20, { rz: PI / 2 }); for (const s of [-1, 1]) b.box('viga', 1.4 + s * 0.16, 0, 1.9, 0.07, 0.8, 0.5); b.solid(1.4, 0, 1.9, 0.5, 1, 0.7); b.mark('afilar', 'muela', 1.4, 0.9, 1.9, { name: 'Muela de afilar' });
+    P.trough(b, -4.2, 4.3, 0); P.woodpile(b, 4.2, 4.2, 0.1); P.sign(b, -4.4, 2.7, 3.25, 0, 0x4a4542);
   });
 
   at('cuartel', PI, () => {
@@ -53,26 +54,62 @@ export function buildCity(b, api) {
 
   at('vimara', PI / 2, () => {
     house(b, 11, 8, 'piedra', 'vimara', { tall: true, locked: 2, name: 'Casa de Vímara', owner: 'vimara', roof: 'losa', chestLock: 2 });
-    P.banner(b, 3.4, 4.9, 4.3, 0, 0x24506a, 0.8, 1.7); P.crate(b, 4.6, 4.7, 0.8, 0.2); P.crate(b, 3.7, 4.8, 0.6, -0.3); P.barrel(b, -4.8, 4.6);
+    P.banner(b, 3.4, 4.9, 4.3, 0, 0x24506a, 0.8, 1.7); P.sign(b, -3.5, 2.8, 4.1, 0, 0x24506a); P.crate(b, 4.6, 4.7, 0.8, 0.2); P.crate(b, 3.7, 4.8, 0.6, -0.3); P.barrel(b, -4.8, 4.6); P.sack(b, -4.1, 4.7);
   });
   at('gonzalo', PI, () => { house(b, 10, 8, 'piedra', 'gonzalo', { tall: true, locked: 1, name: 'Casa del mayordomo Gonzalo', owner: 'gonzalo', roof: 'losa', chestLock: 2 }); P.banner(b, -3.2, 4.9, 4.3, 0, 0x4c5a22, 0.8, 1.7); });
 
   HOUSES.forEach(([x, z, r, w, d, st], i) => b.at(x, T.heightAt(x, z) - (st === 'palloza' ? 0.05 : 0), z, r, () => {
     house(b, w, d, st, `casa${i}`, { locked: i % 3 === 0 ? 1 + (i % 2) : 0 });
-    if (st !== 'palloza') { if (i % 3 === 0) P.barrel(b, w / 2 - 0.5, d / 2 + 0.55); if (i % 3 === 1) { P.crate(b, -w / 2 + 0.6, d / 2 + 0.6, 0.6, 0.2); P.sack(b, -w / 2 + 1.3, d / 2 + 0.5); } if (i % 4 === 2) P.bench(b, w / 2 - 1.0, d / 2 + 0.4, 1.3); }
+    if (st !== 'palloza') {
+      if (i % 3 === 0) { P.barrel(b, w / 2 - 0.5, d / 2 + 0.55); P.woodpile(b, -w / 2 + 0.8, d / 2 + 0.55, 0.1); }
+      if (i % 3 === 1) { P.crate(b, -w / 2 + 0.6, d / 2 + 0.6, 0.6, 0.2); P.sack(b, -w / 2 + 1.3, d / 2 + 0.5); }
+      if (i % 4 === 2) P.bench(b, w / 2 - 1.0, d / 2 + 0.4, 1.3);
+      if (i % 5 === 0) P.banner(b, 0, 3.1, d / 2 + 0.22, 0, [0x7c1f1a, 0x3b5870, 0x9b7a30, 0x48643a][i % 4], 0.62, 1.15);
+    }
   }));
 
-  // mercado y plazas
+  // Gran Mercado medieval de Compostela: 10 puestos, banderines, carros, abrevadero y faroles
   const flat = (x, z, rot, fn) => b.at(x, CITY_H, z, rot, fn);
   flat(1, 26, 0, () => {
-    P.well(b, 0, 0); P.stall(b, -7.5, 5.5, PI * 0.75, 0xa8432f); P.stall(b, 7.2, -5.6, -PI * 0.2, 0xb99440); P.stall(b, -7.6, -4.6, PI * 0.3, 0x5a6f4a); P.stall(b, 8.2, 5.2, -PI * 0.72, 0x3f5f78);
-    P.cart(b, 3.6, 8.6, 1.3); P.crate(b, -4.4, 7.8, 0.7, 0.4); P.crate(b, -4.3, 7.7, 0.5, 0.1, 0.5); P.sack(b, -3.6, 8.2);
+    P.well(b, 0, 0);
+    // Anillo principal de puestos en torno al pozo
+    P.stall(b, -7.8, 5.6, PI * 0.74, 0xa8432f);   // telas y especias
+    P.stall(b, 7.6, -5.6, -PI * 0.22, 0xb99440);  // pan y quesos
+    P.stall(b, -7.8, -5.0, PI * 0.28, 0x5a6f4a);  // hierbas y frutas
+    P.stall(b, 8.2, 5.2, -PI * 0.74, 0x3f5f78);   // conchas y recuerdos del Camino
+    P.stall(b, -1.6, -9.8, 0.08, 0x8b3a4a);       // vinos del Ribeiro
+    P.stall(b, 3.4, -9.6, -0.12, 0xc07c38);       // alfarería de barro
+    P.stall(b, -10.8, 0.2, PI * 0.5, 0x4c6854);   // pescado seco y salazón
+    P.stall(b, 10.6, -0.2, -PI * 0.5, 0x7c5a38);  // curtidos y correas
+    P.stall(b, -3.2, 10.6, PI * 0.96, 0x9c5a2c);  // miel y cera
+    P.stall(b, 3.8, 10.8, -PI * 0.94, 0x525a7a);  // lienzos de lino
+    // Guirnaldas aéreas de banderines cruzando la plaza
+    P.pennantLine(b, -8.5, 4.6, -6.5, 8.5, 4.6, 6.2);
+    P.pennantLine(b, -8.5, 4.6, 6.5, 8.5, 4.6, -6.2);
+    P.pennantLine(b, -10.8, 4.3, 0, 10.6, 4.3, 0);
+    // Carros, faroles, abrevadero y pilas de mercancía
+    P.wagon(b, 4.2, 6.8, 1.25, 0xded2b8);
+    P.cart(b, -5.6, 9.6, 2.35);
+    P.trough(b, -2.8, 2.6, 0.4);
+    for (const [lx, lz, lr] of [[-5.2, -3.4, 0.6], [5.4, -3.2, -2.4], [-5.0, 4.0, 0.9], [5.5, 3.6, -2.1]]) P.lanternPost(b, lx, lz, lr);
+    P.crate(b, -4.4, 7.6, 0.7, 0.4); P.crate(b, -4.3, 7.5, 0.5, 0.1, 0.5); P.sack(b, -3.6, 8.0);
+    P.barrel(b, 6.2, 2.2); P.barrel(b, 6.8, 2.6); P.sack(b, 6.1, 3.1); P.bench(b, 2.6, -2.4, 1.7, -0.4);
   });
-  flat(-32, -8, 0, () => { P.cross(b, 0, 0, 4.2); P.bench(b, -6, 8, 2, 0.5); P.brazier(b, 11, 6, { night: true }); P.brazier(b, 11, -9, { night: true }); });
+  // Plaza ante la Basílica con cruceiro gallego labrado, bancos de peregrinos y faroles
+  flat(-32, -8, 0, () => {
+    P.marketCross(b, 0, 0);
+    P.bench(b, -6, 8, 2.2, 0.5); P.bench(b, -6.5, -7.5, 2.2, -0.45);
+    P.brazier(b, 11, 6, { night: true }); P.brazier(b, 11, -9, { night: true });
+    P.lanternPost(b, -8, 2, 0); P.lanternPost(b, -8, -4, 0);
+    P.pennantLine(b, -10, 4.5, -8, 10, 4.5, -8, [0x7c1f1a, 0xd8b24c, 0xeee4cc]);
+    P.pennantLine(b, -10, 4.5, 8, 10, 4.5, 8, [0x7c1f1a, 0xd8b24c, 0xeee4cc]);
+  });
   for (let i = 0; i < 14; i++) flat(24 + (i % 5) * 1.6, -27 + Math.floor(i / 5) * 2.8, 0.05 * ((i % 3) - 1), () => P.grave(b, 0, 0, 0));
-  flat(-19, 46, 0, () => P.hay(b, 0, 0, 1.4)); flat(52, 44, 0, () => P.hay(b, 0, 0, 1.2)); flat(74, -8, 0, () => P.cart(b, 0, 0, 0.3)); flat(16, 62, 0, () => { P.barrel(b, 0, 0); P.barrel(b, 0.8, 0.2); P.crate(b, 0.3, 1.0, 0.7, 0.3); });
-  flat(-9, 76, 0, () => { P.brazier(b, 0, 0, { night: true }); }); flat(-14, -29, 0, () => P.cart(b, 0, 0, 1.6));
+  flat(-19, 46, 0, () => P.hay(b, 0, 0, 1.4)); flat(52, 44, 0, () => P.hay(b, 0, 0, 1.2)); flat(74, -8, 0, () => P.wagon(b, 0, 0, 0.3)); flat(16, 62, 0, () => { P.barrel(b, 0, 0); P.barrel(b, 0.8, 0.2); P.crate(b, 0.3, 1.0, 0.7, 0.3); });
+  flat(-9, 76, 0, () => { P.brazier(b, 0, 0, { night: true }); P.lanternPost(b, 5, -2, -1.5); }); flat(-14, -29, 0, () => P.cart(b, 0, 0, 1.6));
+  // Faroles y braseros en las principales rúas intramuros
   for (const [x, z] of [[-44, -26], [18, -44], [-36, 14], [30, 10], [60, -2]]) flat(x, z, x, () => P.brazier(b, 0, 0, { night: true }));
+  for (const [x, z, r] of [[-4, 52, 0], [4, 68, PI], [22, 22, -PI / 2], [-18, 22, PI / 2], [44, 0, PI], [-52, 2, 0]]) flat(x, z, r, () => P.lanternPost(b, 0, 0, 0));
 
   buildOutside(b, api, at);
 }

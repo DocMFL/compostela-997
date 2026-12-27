@@ -8,9 +8,10 @@ import { PLACES, MARKERS, WALL, CITY_H } from '../world/layout.js';
 import { inPolygon } from '../core/util.js';
 import { Actor, dist2 } from './actor.js';
 import { Player } from './player.js';
-import { NPCS, FOES, CHESTS, HERBS, ITEMS, at } from './data.js';
+import { NPCS, CROWD, FOES, CHESTS, HERBS, ITEMS, at } from './data.js';
 import { QUESTS, PROLOGO, talk, almanzorTalk, epilogo, ALMANZOR, siegeMoro, siegeGuard, rumor } from './story.js';
 import { lockpick, dice, alchemy } from './minigames.js';
+import { Cinematics } from './cinematics.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random, KEY = 'compostela997';
 const LOCK = ['', 'sencilla', 'buena', 'difícil'];
@@ -18,33 +19,58 @@ export const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(
 
 export class Game {
   constructor({ world, post, renderer, cam, audio, ui, opt }) {
-    Object.assign(this, { world, post, renderer, cam, audio, ui, opt }); ui.g = this; world.scene.add(cam); this.mode = 'menu'; this.time = 0; this.frame = 0; this.slow = 0; this.combat = 0; this.near = []; this.frustum = new THREE.Frustum(); this.arrows = []; this.herbs = []; this.timers = []; this.camHeld = false; this.noLock = false; this.fadeK = 1;
+    Object.assign(this, { world, post, renderer, cam, audio, ui, opt }); ui.g = this; world.scene.add(cam); this.mode = 'menu'; this.time = 0; this.frame = 0; this.slow = 0; this.combat = 0; this.near = []; this.frustum = new THREE.Frustum(); this.arrows = []; this.herbs = []; this.timers = []; this.camHeld = false; this.noLock = false; this.fadeK = 1; this.barkT = 8;
+    this.cinematics = new Cinematics(this);
     this.input = { keys: new Set(), hits: new Set(), dx: 0, dy: 0, lmb: false, rmb: false, hit: (k) => this.input.hits.has(k) }; this.exp = 1.65; this.placeHerbs(); this.binds(); const b = world.api.bells[0].position; world.interact.push({ type: 'campana', id: 'campana', x: b.x + 2.2, y: world.phys.ground(b.x + 2.2, b.z, CITY_H + 1, 0.5) + 1.2, z: -10 + 4.6, name: 'Soga de la campana' }); const c = at('moros', 0, 7); world.interact.push({ type: 'caldero', id: 'caldero', x: c[0], y: world.terrain.heightAt(c[0], c[1]) + 0.6, z: c[1], name: 'Caldero del campamento' }); this.rope(b);
     const L = world.interact.find((q) => q.type === 'documento'); this.letter = new THREE.Group(); const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.29), new THREE.MeshStandardMaterial({ color: 0xcdb98c, roughness: 0.95, side: THREE.DoubleSide })), wx = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.006, 12), new THREE.MeshStandardMaterial({ color: 0x1f5a2c, roughness: 0.4 })); pg.rotation.set(-Math.PI / 2, 0, 0.35); wx.position.set(0.02, 0.004, 0.09); this.letter.add(pg, wx); this.letter.position.set(L.x - 0.1, L.y - 0.05, L.z + 0.1); world.scene.add(this.letter);
     this.reset();
   }
   rope(b) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 9, 6), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 })); m.position.set(b.x + 2.2, CITY_H + 5.4, -5.4); this.world.scene.add(m); }
+  crowdCap() { return { baja: 26, media: 50, alta: 72, ultra: 82 }[this.opt?.calidad] ?? 72; }
+  applyCrowd() { const cap = this.crowdCap(); for (const a of this.actors || []) if (a.crowdIdx !== undefined) { const hide = !!this.flags?.exodo || a.crowdIdx >= cap; if (a.gone !== hide) { a.gone = hide; if (hide) a.dropBody(); } } }
 
   /* ================= partida ================= */
   reset() {
-    for (const a of this.actors || []) a.dropBody(); for (const a of this.arrows) a.m.removeFromParent(); this.arrows = []; this.timers = []; this.flags = {}; this.quests = {}; this.log = []; this.day = 1; this.hour = 9.2; this.reput = { ciudad: 0, guardia: 0, iglesia: 0 }; this.bounty = 0; this.wanted = false; this.asleep = false; this.truce = false; this.timeLock = false; this.siege = null; this.contest = null; this.spying = null; this.chests = {}; this.known = new Set(MARKERS.filter((m) => m.known).map((m) => m.id)); this.track = null; this.talkS = null; this.talk = null; this.slow = 0; this.combat = 0; this.cine = false; this.camHeld = false;
+    this.cinematics?.stop(false);
+    for (const a of this.actors || []) a.dropBody(); for (const a of this.arrows) a.m.removeFromParent(); this.arrows = []; this.timers = []; this.flags = {}; this.quests = {}; this.log = []; this.day = 1; this.hour = 9.2; this.reput = { ciudad: 0, guardia: 0, iglesia: 0 }; this.bounty = 0; this.wanted = false; this.asleep = false; this.truce = false; this.timeLock = false; this.siege = null; this.contest = null; this.spying = null; this.chests = {}; this.known = new Set(MARKERS.filter((m) => m.known).map((m) => m.id)); this.track = null; this.talkS = null; this.talk = null; this._afterTalk = null; this.slow = 0; this.combat = 0; this.cine = false; this.camHeld = false; this.barkT = 9;
     if (this.player) { this.player.body?.dispose(); this.player.arms?.dispose(); this.player.rig.removeFromParent(); if (this.player.torch) this.player.toggleTorch(); }
-    this.player = new Player(this); this.player.pos.y = this.world.terrain.heightAt(-46, 288); this.actors = [...NPCS, ...FOES].map((d, i) => new Actor(this, d, i)); for (const h of this.herbs) this.showHerb(h, true); for (const d of this.world.doors) { d.broken = false; d.barred = false; d.target = d.open = 0; d.unlocked = false; d.group.rotation.y = d.base; d.group.visible = true; d.col.on = true; } this.gate(false); this.world.sky.red = 0; this.world.sky.targetRain = 0; this.world.sky.targetCloud = 0.42;
+    this.player = new Player(this); this.player.pos.y = this.world.terrain.heightAt(-46, 288);
+    const cap = this.crowdCap(), baseN = NPCS.length;
+    this.actors = [
+      ...NPCS.map((d, i) => new Actor(this, d, i)),
+      ...CROWD.map((d, i) => { const a = new Actor(this, d, baseN + i); a.crowd = true; a.crowdIdx = i; if (i >= cap) a.gone = true; return a; }),
+      ...FOES.map((d, i) => new Actor(this, d, baseN + CROWD.length + i)),
+    ];
+    for (const h of this.herbs) this.showHerb(h, true); for (const d of this.world.doors) { d.broken = false; d.barred = false; d.target = d.open = 0; d.unlocked = false; d.group.rotation.y = d.base; d.group.visible = true; d.col.on = true; } this.gate(false); this.world.sky.red = 0; this.world.sky.targetRain = 0; this.world.sky.targetCloud = 0.42;
   }
-  gate(open, k) { for (const g of k ? [k] : ['sur', 'este']) { this.world.setGate(g, open); for (const d of this.world.api.gates[g]) d.barred = !open; } }
-  newGame() { this.ui.closeAll(); this.reset(); this.player.dress(); this.mode = 'slides'; this.ui.slides(PROLOGO, () => { this.stage('cenizas', 10); this.enter(); this.ui.note('<b>WASD</b> moverse · <b>Mayús</b> correr · <b>C</b> agacharse · <b>E</b> interactuar', 'ayuda', 9); this.later(() => this.ui.note('<b>I</b> inventario · <b>J</b> diario · <b>M</b> mapa · <b>K</b> habilidades · <b>Esc</b> pausa', 'ayuda', 9), 9); }); }
+  gate(open, k) {
+    for (const g of k ? [k] : ['sur', 'este']) { this.world.setGate(g, open); for (const d of this.world.api.gates[g]) d.barred = !open; }
+    if (open && (!k || k === 'sur') && this.flags?.dentro && !this.flags.cinePuerta && (this.mode === 'talk' || this.mode === 'juego')) {
+      this.flags.cinePuerta = 1;
+      const run = () => this.cinematics.gateOpen(() => this.enter());
+      if (this.mode === 'talk') this._afterTalk = run; else run();
+    }
+  }
+  newGame() {
+    this.ui.closeAll(); this.reset(); this.player.dress();
+    this.cinematics.intro(PROLOGO, () => {
+      this.stage('cenizas', 10); this.enter();
+      this.ui.note('<b>WASD</b> moverse · <b>Mayús</b> correr · <b>C</b> agacharse · <b>E</b> interactuar', 'ayuda', 9);
+      this.later(() => this.ui.note('<b>I</b> inventario · <b>J</b> diario · <b>M</b> mapa · <b>K</b> habilidades · <b>Esc</b> pausa', 'ayuda', 9), 9);
+    });
+  }
   enter() { this.mode = 'juego'; this.ui.hudOn(true); this.fadeK = Math.max(this.fadeK, 0.6); this.fadeTo = 0; this.lockMouse(); }
   lockMouse() { if (this.noLock || document.pointerLockElement === this.renderer.domElement) return; try { this.renderer.domElement.requestPointerLock()?.catch?.(() => {}); } catch {} }
 
   save(name, slot = 'manual') {
-    if (this.siege || this.truce || this.flags.final || this.player.dead) { if (slot !== 'auto') this.ui.note('Ahora no se puede guardar.'); return false; } const s = { v: 1, name, t: Date.now(), flags: this.flags, quests: this.quests, log: this.log, day: this.day, hour: this.hour, reput: this.reput, bounty: this.bounty, chests: this.chests, known: [...this.known], track: this.track, lock: this.timeLock, asleep: this.asleep, p: this.player.save(), a: Object.fromEntries(this.actors.filter((a) => !a.temp).map((a) => [a.id, a.save()])), h: this.herbs.map((h, i) => (h.out ? [i, h.back] : 0)).filter(Boolean), doors: this.world.doors.map((d, i) => (d.unlocked ? i : -1)).filter((i) => i >= 0) };
+    if (this.siege || this.truce || this.flags.final || this.player.dead) { if (slot !== 'auto') this.ui.note('Ahora no se puede guardar.'); return false; } const s = { v: 1, name, t: Date.now(), flags: this.flags, quests: this.quests, log: this.log, day: this.day, hour: this.hour, reput: this.reput, bounty: this.bounty, chests: this.chests, known: [...this.known], track: this.track, lock: this.timeLock, asleep: this.asleep, p: this.player.save(), a: Object.fromEntries(this.actors.filter((a) => !a.temp && !a.crowd).map((a) => [a.id, a.save()])), h: this.herbs.map((h, i) => (h.out ? [i, h.back] : 0)).filter(Boolean), doors: this.world.doors.map((d, i) => (d.unlocked ? i : -1)).filter((i) => i >= 0) };
     const l = store.get('saves', []), cap = { auto: 2, manual: 6 }[slot]; l.unshift({ slot, ...s }); let n = 0; const keep = l.filter((q) => q.slot !== slot || ++n <= cap); if (!store.set('saves', keep)) { this.ui.note('No hay espacio para guardar.'); return false; } this.ui.note(slot === 'auto' ? 'Partida guardada' : `Partida guardada: ${name}`, 'guardado'); return true;
   }
   saves() { return store.get('saves', []); }
   load(i) {
     const s = this.saves()[i]; if (!s) return; this.ui.clean(); this.reset(); const c = structuredClone(s); for (const k of ['flags', 'quests', 'log', 'day', 'hour', 'reput', 'bounty', 'chests', 'track', 'asleep']) this[k] = c[k]; this.timeLock = c.lock; this.known = new Set(c.known); this.player.load(c.p); for (const a of this.actors) if (c.a[a.id]) a.load(c.a[a.id]); for (const [k, b] of c.h) { this.herbs[k].out = true; this.herbs[k].back = b; this.showHerb(this.herbs[k], false); } for (const k of c.doors) { const d = this.world.doors[k]; d.unlocked = true; } if (this.flags.dentro) this.gate(true); this.applyFlags(); this.player.dirty = false; this.player.dress(); this.fadeK = 1; this.ui.closeAll(); this.enter();
   }
-  applyFlags() { const F = this.flags; if (F.elvira === 'ciudad') this.elviraCiudad(); if (F.elvira === 'fuera') this.npc('elvira').gone = true; if (this.asleep) this.sleepCamp(); if (F.exodo) this.emptyCity(); if (F.xan === 'reclutado') this.npc('xan').go({ x: 6, z: 70, yaw: 0, act: 'mirar' }); }
+  applyFlags() { const F = this.flags; if (F.elvira === 'ciudad') this.elviraCiudad(); if (F.elvira === 'fuera') this.npc('elvira').gone = true; if (this.asleep) this.sleepCamp(); if (F.exodo) this.emptyCity(); if (F.xan === 'reclutado') this.npc('xan').go({ x: 6, z: 70, yaw: 0, act: 'mirar' }); this.applyCrowd(); }
 
   /* ================= utilidades ================= */
   npc(id) { return this.actors.find((a) => a.id === id); }
@@ -111,9 +137,17 @@ export class Game {
     if (this.siege && this.stage('campanas') === 30) { P.hp = P.maxHp * 0.35; P.bleed = 0; this.ui.black(['#Alguien te arrastra por el cinturón. Oyes a Ordoño: «¡Al templo! ¡Al templo!». La puerta de la Mámoa ya no existe.'], () => { this.stage('campanas', 40); this.teleport(-6, 24, Math.PI); this.siege.ph = 'retirada'; }); return true; } return false;
   }
   almanzorDuel() {}
-  duel() { this.ui.black(['La plaza está llena y en silencio.'], () => { const s = this.npc('suhayl'), P = this.player, x = -25, z = -14; this.teleport(x - 4, z, Math.PI / 2); s.place(x + 3, z, -Math.PI / 2); s.goal = { x: x + 3, z, yaw: -Math.PI / 2, act: 'idle' }; s.hp = s.maxHp; s.yieldAt = 0.25; s.duel = true; s.mad = true; P.hp = P.maxHp; P.sta = P.maxSta; P.bleed = 0; this.cine = false; const al = this.npc('almanzor'), put = (a, r, q) => { const X = x + Math.cos(q) * r, Z = z + Math.sin(q) * r, y = Math.atan2(x - X, z - Z); a.place(X, Z, y); a.goal = { x: X, z: Z, yaw: y, act: a === al ? 'cruzado' : 'guardia' }; };
-      if (al) put(al, 8.5, 0.55); this.actors.filter((a) => a.fac === 'corte' && a !== al && a !== s).forEach((a, i) => put(a, 9, i * 1.05 + 1)); for (let i = 0; i < 8; i++) { const a = this.spawn({ ...siegeMoro(90 + i, x, z), fac: 'corte', name: 'Guerrero cordobés' }); put(a, 9.5, 1.3 + i * 0.6); }
-      this.later(() => { P.sheath(true); s.engage(P); }, 1.2); }); }
+  duel() {
+    const s = this.npc('suhayl'), P = this.player, x = -25, z = -14;
+    this.teleport(x - 4, z, Math.PI / 2);
+    s.place(x + 3, z, -Math.PI / 2); s.goal = { x: x + 3, z, yaw: -Math.PI / 2, act: 'idle' }; s.hp = s.maxHp; s.yieldAt = 0.25; s.duel = true; s.mad = true;
+    P.hp = P.maxHp; P.sta = P.maxSta; P.bleed = 0;
+    const al = this.npc('almanzor'), put = (a, r, q) => { const X = x + Math.cos(q) * r, Z = z + Math.sin(q) * r, y = Math.atan2(x - X, z - Z); a.place(X, Z, y); a.goal = { x: X, z: Z, yaw: y, act: a === al ? 'cruzado' : 'guardia' }; };
+    if (al) put(al, 8.5, 0.55); this.actors.filter((a) => a.fac === 'corte' && a !== al && a !== s).forEach((a, i) => put(a, 9, i * 1.05 + 1));
+    for (let i = 0; i < 8; i++) { const a = this.spawn({ ...siegeMoro(90 + i, x, z), fac: 'corte', name: 'Guerrero cordobés' }); put(a, 9.5, 1.3 + i * 0.6); }
+    for (const a of this.actors) { a.d = dist2(a.pos, P.pos); this.bodyBudget = 16; a.ensureBody(a.d); }
+    this.cinematics.duelIntro(() => { this.enter(); this.later(() => { P.sheath(true); s.engage(P); }, 0.35); });
+  }
   startContest() { if (!this.player.equip.arco) return this.ui.note('Equípate un arco primero.'); if (!this.player.has('flecha', 5)) return this.ui.note('Necesitas al menos cinco flechas.'); this.contest = { left: 5, pts: 0, fly: 0 }; if (!this.player.bowOut) this.player.toggleBow(); this.ui.note('Cinco flechas desde donde estás. Centro <b>4</b>, anillo claro <b>3</b>, rojo <b>2</b>, paja <b>1</b>. Mantén clic izquierdo para tensar.', 'ayuda', 9); }
   contestTick() { const c = this.contest; if (this.player.pos.distanceTo(V(...this.targets()[0])) < 9 && c.left === 5 && !c.warn) { c.warn = 1; this.ui.note('Desde tan cerca acierta hasta Lope. Aléjate al menos diez pasos.'); } if (c.left <= 0 && !c.fly) { this.contest = null; this.ui.flash(`${c.pts} puntos`); if (this.stage('arqueria') === 10) { if (c.pts >= 12) { this.player.oro += 30; this.stage('arqueria', 100); this.ui.note('Bermudo te paga <b>30 monedas</b>. Las cuenta tres veces.'); } else this.ui.note('Bermudo se ríe. No está de más: lo hace poco.'); } } }
   targets() { return [[9.28, -3.4], [9.28, -0.8]].map(([x, z]) => { const p = at('cuartel', x, z); return [p[0], CITY_H + 1.2, p[1]]; }); }
@@ -165,10 +199,10 @@ export class Game {
   lootBody(a) { a.looted = true; if (a.oro) { a.loot._oro = a.oro; a.oro = 0; } const key = a.fac === 'ciudad' || a.fac === 'guardia' || a.fac === 'iglesia'; this.audio.play('coger'); this.ui.loot(a.name, a.loot, () => { if (key) this.crime(20, 'saqueo'); }); }
 
   /* ================= diálogos ================= */
-  startTalk(a, f) { const P = this.player; if (this.mode !== 'juego') return; this.mode = 'talk'; this.combat = 0; P.drawn && P.sheath(false); if (P.bowOut) P.toggleBow(); this.talk = { who: a, speaking: 0, cast: { [a.id]: a } }; if (a.state === 'alerta') a.calm(); this.talkCam(true); this.ui.talkOn(true); this.audio.play(a.fem ? 'quejido_f' : 'murmullo', a.pos, a.fem ? 0 : 0.6); this.node((f ?? (() => talk(this, a.id)))()); }
+  startTalk(a, f) { const P = this.player; if (this.mode !== 'juego') return; this.mode = 'talk'; this.combat = 0; P.drawn && P.sheath(false); if (P.bowOut) P.toggleBow(); this.talk = { who: a, speaking: 0, shot: 0, camPos: null, camLook: null, cast: { [a.id]: a } }; if (a.state === 'alerta') a.calm(); this.talkCam(true, 0.016); this.ui.talkOn(true); this.node((f ?? (() => talk(this, a.id)))()); }
   node(n) { if (!n) return this.endTalk(); const T = this.talk; T.node = n; T.i = -1; this.nextLine(); }
   nextLine() {
-    const T = this.talk, n = T.node; T.i++; if (T.i < n.l.length) { let t = n.l[T.i], who = T.who, name = T.who.name, title = T.who.title; T.nuno = false; if (t[0] === '>') { t = t.slice(1); T.nuno = true; name = 'Nuño'; title = ''; } else if (t[0] === '#') { t = t.slice(1); name = ''; title = ''; } else if (t[0] === '@') { const k = t.indexOf(' '), id = t.slice(1, k); t = t.slice(k + 1); who = this.npc(id); name = who.name; title = who.title; } T.focus = who; T.speaking = name ? clamp(t.length * 0.045, 1.2, 6) : 0; this.ui.line(name, title, t); if (name) this.audio.say(t, !T.nuno && who.fem); this.talkCam(true); return; }
+    const T = this.talk, n = T.node; T.i++; if (T.i < n.l.length) { let t = n.l[T.i], who = T.who, name = T.who.name, title = T.who.title; T.nuno = false; if (t[0] === '>') { t = t.slice(1); T.nuno = true; name = 'Nuño'; title = ''; } else if (t[0] === '#') { t = t.slice(1); name = ''; title = ''; } else if (t[0] === '@') { const k = t.indexOf(' '), id = t.slice(1, k); t = t.slice(k + 1); who = this.npc(id); name = who.name; title = who.title; } T.focus = who; T.shot = (T.shot || 0) + 1; T.speaking = name ? clamp(t.length * 0.048, 1.4, 7) : 0; this.ui.line(name, title, t); const spkId = !name ? 'narrador' : T.nuno ? 'nuno' : (who?.id || 'vecino'); this.audio.say(t, { id: spkId, fem: !T.nuno && !!who?.fem }); this.talkCam(true, 0.016); return; }
     const o = (n.o || []).filter((q) => !q.if || q.if()); if (!o.length) return this.endTalk(); T.opts = o; this.ui.options(o.map((q) => { let t = q.t, cls = '', tag = ''; if (q.k) { const lv = this.player.lvl(q.k[0]), c = this.chance(q.k); tag = `${q.k[0] === 'oratoria' ? 'Oratoria' : 'Fuerza'} ${Math.round(c * 100)} %`; cls = c > 0.7 ? 'facil' : c > 0.35 ? 'medio' : 'dificil'; } if (q.cost && this.player.oro < q.cost) cls = 'no'; return { t, tag, cls }; }));
   }
   chance([k, d]) { const P = this.player; let l = P.lvl(k); if (k === 'oratoria') l += clamp(this.reput.ciudad / 25, -2, 2); if (k === 'fuerza') l += P.armor > 15 ? 2 : 0; return clamp(0.5 + (l - d) * 0.13, 0.05, 0.97); }
@@ -177,10 +211,55 @@ export class Game {
     if (q.k) { const win = R() < this.chance(q.k); this.player.xp(q.k[0], win ? 14 : 5); this.ui.flash(win ? 'Convencido' : 'No funciona', win ? 'ok' : 'mal'); if (!win) return this.node(q.no()); }
     q.f?.(); if (q.end) return this.endTalk(); this.node(q.to ? q.to() : null);
   }
-  endTalk() { const T = this.talk; if (!T) return; speechSynthesis?.cancel?.(); this.talk = null; this.ui.talkOn(false); this.player.show(false); this.camHeld = false; if (this.mode === 'talk') this.enter(); this.player.pitch = clamp(this.player.pitch, -0.3, 0.3); T.who.path = null; }
-  /** Plano y contraplano sobre el hombro. */
-  talkCam(cut) {
-    const T = this.talk, P = this.player; if (!T) return; this.camHeld = true; if (T.shown !== T.nuno) { T.shown = T.nuno; P.show(T.nuno); } const a = T.focus || T.who, A = V(a.pos.x, (a.body ? a.pos.y + this.headY(a) : a.pos.y + 1.6), a.pos.z), B = V(P.pos.x, P.pos.y + 1.63, P.pos.z); P.yaw = Math.atan2(A.x - B.x, A.z - B.z); const [t, o] = T.nuno ? [B, A] : [A, B], d = t.clone().sub(o); d.y = 0; const L = Math.max(0.6, d.length()); d.normalize(); const s = T.nuno ? 1 : -1, side = V(d.z * s, 0, -d.x * s), back = Math.min(1.35, L - 0.15), c = t.clone().addScaledVector(d, -back).addScaledVector(side, 0.32); c.y = t.y + 0.05; const r = this.world.phys.ray(t.x, t.y, t.z, c.x, c.y, c.z); if (r) c.lerpVectors(t, c, Math.max(0.35, r.t * 0.92)); if (a.def?.id && ['herido'].includes(a.last)) c.y = Math.max(c.y + 0.25, a.pos.y + 0.9); const C = this.cam; C.position.copy(c); C.fov = 34; C.updateProjectionMatrix(); C.lookAt(t.x, t.y - 0.17, t.z); C.rotateY(-0.09 * (T.nuno ? -1 : 1) * -1); C.updateMatrixWorld(true);
+  endTalk() {
+    const T = this.talk; if (!T) return;
+    this.talk = null; this.ui.talkOn(false); this.player.show(false); T.who.path = null;
+    this.world.sky.setPortraitLight(null, null, false, 1);
+    const next = this._afterTalk; this._afterTalk = null;
+    if (next) { this.audio.stopVoices(); next(); return; }
+    if (!this.cinematics.playing) {
+      this.audio.stopVoices(); this.camHeld = false;
+      const u = this.post?.mOut?.uniforms; if (u?.dof) u.dof.value = 0;
+      if (this.mode === 'talk') this.enter();
+    }
+    this.player.pitch = clamp(this.player.pitch, -0.3, 0.3);
+  }
+  /** Cinematografía de diálogo AAA: plano/contraplano suavizado, respiración manual, Bokeh DoF y luz de retrato. */
+  talkCam(cut, dt = 0.016) {
+    const T = this.talk, P = this.player; if (!T) return;
+    this.camHeld = true;
+    if (T.shown !== T.nuno) { T.shown = T.nuno; P.show(T.nuno); cut = true; }
+    const a = T.focus || T.who, A = V(a.pos.x, (a.body ? a.pos.y + this.headY(a) : a.pos.y + 1.6), a.pos.z), B = V(P.pos.x, P.pos.y + 1.63, P.pos.z);
+    P.yaw = Math.atan2(A.x - B.x, A.z - B.z);
+    const [t, o] = T.nuno ? [B, A] : [A, B], d = t.clone().sub(o); d.y = 0; const L = Math.max(0.6, d.length()); d.normalize();
+    const s = T.nuno ? 1 : -1, side = V(d.z * s, 0, -d.x * s);
+    // Alterna suavemente entre primer plano íntimo y plano sobre el hombro
+    const close = ((T.shot || 0) % 3) === 2;
+    const back = Math.min(close ? 1.08 : 1.38, L - 0.12);
+    const sideOff = close ? 0.22 : 0.36;
+    const breathX = Math.sin(this.time * 0.72) * 0.016, breathY = Math.cos(this.time * 0.54) * 0.012;
+    const c = t.clone().addScaledVector(d, -back).addScaledVector(side, sideOff + breathX);
+    c.y = t.y + (close ? 0.02 : 0.06) + breathY;
+    const r = this.world.phys.ray(t.x, t.y, t.z, c.x, c.y, c.z);
+    if (r) c.lerpVectors(t, c, Math.max(0.38, r.t * 0.92));
+    if (a.def?.id && ['herido'].includes(a.last)) c.y = Math.max(c.y + 0.25, a.pos.y + 0.9);
+    const look = V(t.x, t.y - 0.14, t.z).addScaledVector(side, -0.07);
+    if (cut || !T.camPos) { T.camPos = c.clone(); T.camLook = look.clone(); }
+    else { T.camPos.lerp(c, 1 - Math.exp(-6.5 * dt)); T.camLook.lerp(look, 1 - Math.exp(-8 * dt)); }
+    const C = this.cam;
+    C.position.copy(T.camPos);
+    const targetFov = close ? 31 : 35;
+    C.fov = cut ? targetFov : damp(C.fov, targetFov, 5, dt);
+    C.updateProjectionMatrix();
+    C.lookAt(T.camLook);
+    C.updateMatrixWorld(true);
+    // Profundidad de campo cinematográfica (Bokeh DoF) enfocada en el rostro y luz de retrato 3 puntos
+    const u = this.post?.mOut?.uniforms;
+    if (u?.dof && u?.focus) {
+      u.dof.value = cut ? 0.52 : damp(u.dof.value, 0.52, 6, dt);
+      u.focus.value = clamp(C.position.distanceTo(t), 0.7, 8);
+    }
+    this.world.sky.setPortraitLight(t, C.position, true, dt);
   }
   headY(a) { const v = V(); a.body.bones.head.getWorldPosition(v); return clamp(v.y - a.pos.y + 0.09, 0.5, 1.9); }
 
@@ -195,8 +274,28 @@ export class Game {
 
   /* ================= actos finales ================= */
   sleepCamp() { this.asleep = true; for (const a of this.actors) if (a.fac === 'moros' && a.alive) { a.def0 ??= a.def.ronda; const q = a.def.ronda ? a.def.ronda[0] : [a.pos.x, a.pos.z]; a.goal = { x: q[0], z: q[1], yaw: a.yaw, act: 'dormir' }; a.calm(); a.place(q[0], q[1], a.yaw); } }
-  exodus() { this.ui.black(['Salen de noche, por la Puerta del Camino. Primero los enfermos; luego los niños, las vacas y el pan.', 'El obispo va a pie, entre dos mulas que cargan un cofre pequeño. Nadie canta. Alguien ha envuelto las ruedas en trapos.', 'Cuando el último carro dobla la curva, Compostela se queda con veinte hombres, un viejo y un campanero.'], () => { const F = this.flags; F.exodo = 1; this.stage('exodo', 100); this.hour = 20.6; this.day++; this.emptyCity(); this.gate(false, 'este'); const o = this.npc('ordono'); o.go({ x: 2.6, z: 71, yaw: -2.6, act: 'cruzado' }); o.place(2.6, 71, -2.6); const b = this.npc('bermudo'); b.go({ x: -3.4, z: 72, yaw: 0.4, act: 'mirar' }); b.place(-3.4, 72, 0.4); this.teleport(3, 34, 0); this.stage('campanas', 10); this.player.rest = Math.max(60, this.player.rest); this.later(() => this.save('Antes del asedio', 'auto'), 2); }); }
-  siegeNight() { const F = this.flags; this.siege = { ph: 'espera', t: 0, kills: 0, wave: 0, ram: 0, i: 0, foes: [] }; this.timeLock = true; this.hour = 22.6; this.world.sky.red = 0.85; this.world.sky.targetCloud = 0.7; this.world.sky.extraFog = 0.001; this.gate(false, 'sur'); for (let k = 0; k < 3; k++) { const [x, z] = at('mamoa', -8 + k * 8, 9); this.world.fires.add({ x, y: this.world.terrain.heightAt(x, z) + 0.3, z, size: 2.6, light: 2, smoke: true, always: true }); } this.audio.play('cuerno', { x: -30, y: 20, z: 120 }, 3); for (let i = 0; i < 5; i++) this.spawn(siegeGuard(i, -4 + i * 2, 74 - (i % 2) * 2)); this.npc('lope').go({ x: -1.6, z: 76, yaw: 0, act: 'guardia' }); this.npc('g_sur').go({ x: 1.6, z: 76, yaw: 0, act: 'guardia' }); for (const id of ['lope', 'g_sur']) { const a = this.npc(id); a.place(a.goal.x, a.goal.z, 0); } for (const a of this.actors) if (a.fac === 'moros' && !a.temp) { a.gone = a.id !== 'suhayl' ? true : a.gone; a.dropBody(); } this.npc('suhayl').gone = true; }
+  exodus() {
+    this.cinematics.exodus(() => {
+      const F = this.flags; F.exodo = 1; this.stage('exodo', 100); this.hour = 20.6; this.day++; this.emptyCity(); this.gate(false, 'este');
+      const o = this.npc('ordono'); o.go({ x: 2.6, z: 71, yaw: -2.6, act: 'cruzado' }); o.place(2.6, 71, -2.6);
+      const b = this.npc('bermudo'); b.go({ x: -3.4, z: 72, yaw: 0.4, act: 'mirar' }); b.place(-3.4, 72, 0.4);
+      this.teleport(3, 34, 0); this.stage('campanas', 10); this.player.rest = Math.max(60, this.player.rest);
+      this.enter();
+      this.later(() => this.save('Antes del asedio', 'auto'), 2);
+    });
+  }
+  siegeNight() {
+    const F = this.flags; this.siege = { ph: 'espera', t: 0, kills: 0, wave: 0, ram: 0, i: 0, foes: [] }; this.timeLock = true; this.hour = 22.6; this.world.sky.red = 0.85; this.world.sky.targetCloud = 0.7; this.world.sky.extraFog = 0.001; this.gate(false, 'sur');
+    for (let k = 0; k < 3; k++) { const [x, z] = at('mamoa', -8 + k * 8, 9); this.world.fires.add({ x, y: this.world.terrain.heightAt(x, z) + 0.3, z, size: 2.6, light: 2, smoke: true, always: true }); }
+    this.audio.play('cuerno', { x: -30, y: 20, z: 120 }, 3);
+    for (let i = 0; i < 5; i++) this.spawn(siegeGuard(i, -4 + i * 2, 74 - (i % 2) * 2));
+    this.npc('lope').go({ x: -1.6, z: 76, yaw: 0, act: 'guardia' }); this.npc('g_sur').go({ x: 1.6, z: 76, yaw: 0, act: 'guardia' });
+    for (const id of ['lope', 'g_sur']) { const a = this.npc(id); a.place(a.goal.x, a.goal.z, 0); }
+    for (const a of this.actors) if (a.fac === 'moros' && !a.temp) { a.gone = a.id !== 'suhayl' ? true : a.gone; a.dropBody(); }
+    this.npc('suhayl').gone = true;
+    const show = () => this.cinematics.siegeReveal(() => this.enter());
+    if (this.talk) this._afterTalk = show; else show();
+  }
   spawn(def) { const a = new Actor(this, def, 60 + this.actors.length); a.temp = true; this.actors.push(a); return a; }
   startSiege() { const s = this.siege; s.ph = 'ariete'; s.t = 0; this.world.ringBells(1); for (let i = 0; i < 7; i++) this.later(() => { this.world.ringBells(1); this.audio.play('campana', { x: -22, y: 30, z: -10 }, 3.2); }, i * 2.6); this.stage('campanas', 30); if (this.flags.traidor !== 'gonzalo') this.later(() => { this.ui.note('<b>¡La poterna!</b> ¡Han abierto la poterna!', 'delito', 6); this.audio.play('cuerno', { x: -20, y: 16, z: 74 }, 2); for (let i = 0; i < 3; i++) this.foe(-19 + i * 1.5, 71 - i, 5); }, 18); }
   foe(x, z, sk) { const s = this.siege, a = this.spawn(siegeMoro(s.i++, x, z, sk)); a.goal = { x: R() * 6 - 3, z: 70 - R() * 4, yaw: Math.PI, act: 'mirar', run: true }; s.foes.push(a); return a; }
@@ -207,8 +306,27 @@ export class Game {
     else if (s.ph === 'retirada' && !s.done) { const B = PLACES.basilica; if (Math.hypot(P.pos.x - (B[0] - 16), P.pos.z - B[1]) < 7 || this.world.insideAt(P.pos.x, P.pos.y + 1, P.pos.z)?.id === 'basilica') { s.done = true; this.eightDays(); } }
   }
   eightDays() { const F = this.flags; F.guardiasVivos = this.actors.filter((a) => a.fac === 'guardia' && a.alive).length; this.ui.black(['Cerráis las puertas del templo y esperáis el golpe. No llega.', 'Al amanecer, un heraldo ofrece cuartel a quien deje las armas. Ordoño mira a los que quedan, uno por uno, y deja la suya en el suelo.', 'Después empieza el otro ruido: picos, cuñas, sogas. Ocho días. Primero la muralla; luego los monasterios; luego el tejado que tienes encima.', 'El último día no queda nadie más que Martiño, que no se ha levantado del suelo, y tú, que no has sabido irte.'], () => { this.siege = null; this.truce = true; this.timeLock = true; this.hour = 16.3; this.day += 8; const sk = this.world.sky; sk.red = 0.12; sk.targetCloud = 0.55; sk.extraFog = 0.004; for (const a of this.actors) if (a.id !== 'martino') { a.gone = true; a.dropBody(); } const m = this.npc('martino'); m.gone = false; m.go({ x: 11.4, z: -8.6, yaw: 0.9, act: 'rezar' }); m.place(11.4, -8.6, 0.9); this.teleport(7.4, -9, 1.5); this.combat = 0; this.player.hp = this.player.maxHp * 0.7; this.player.bleed = 0; this.player.drawn = false; this.player.items(); this.quests.campanas = 49; this.stage('campanas', 50); }); }
-  almanzor() { this.later(() => this.ui.black(['Cascos. Voces. Luego, solo unos pasos.'], () => { const [bx, bz] = PLACES.basilica; const al = this.spawn(ALMANZOR), s = this.npc('suhayl'); al.place(bx + 6.2, bz + 0.6, Math.PI / 2); al.goal = { x: bx + 6.2, z: bz + 0.6, yaw: Math.PI / 2, act: 'idle' }; s.gone = false; s.dead = s.ko = false; s.hp = s.maxHp; s.state = 'rutina'; s.fac = 'corte'; s.go({ x: bx + 4.4, z: bz + 2.4, yaw: Math.PI / 2, act: 'cruzado' }); s.place(bx + 4.4, bz + 2.4, Math.PI / 2); for (let i = 0; i < 4; i++) { const g = this.spawn({ ...siegeMoro(80 + i, bx - 3 - (i >> 1) * 2, bz + (i % 2 ? 1.5 : -1.5)), fac: 'corte', arma: 'lanza', name: 'Guardia de Almanzor' }); g.goal = { x: g.pos.x, z: g.pos.z, yaw: Math.PI / 2, act: 'guardia' }; } this.teleport(bx + 8.9, bz + 0.5, -Math.PI / 2); for (const a of this.actors) { a.d = dist2(a.pos, this.player.pos); this.bodyBudget = 9; a.ensureBody(a.d); } this.later(() => this.startTalk(al, () => almanzorTalk(this)), 1.4); }), 0.1); }
-  epilogue() { this.stage('campanas', 100); this.ui.clean(); this.mode = 'slides'; this.ui.hudOn(false); this.ui.slides([...epilogo(this), '<span class="fin">Compostela, 997</span><br><small>Gracias por jugar. Los hechos y las leyendas están en la <b>crónica</b> (tecla L).</small>'], () => { this.flags.fin = 1; this.ui.title(); this.mode = 'menu'; }); }
+  almanzor() {
+    const start = () => {
+      const [bx, bz] = PLACES.basilica;
+      const al = this.spawn(ALMANZOR), s = this.npc('suhayl');
+      al.place(bx + 6.2, bz + 0.6, Math.PI / 2); al.goal = { x: bx + 6.2, z: bz + 0.6, yaw: Math.PI / 2, act: 'idle' };
+      s.gone = false; s.dead = s.ko = false; s.hp = s.maxHp; s.state = 'rutina'; s.fac = 'corte';
+      s.go({ x: bx + 4.4, z: bz + 2.4, yaw: Math.PI / 2, act: 'cruzado' }); s.place(bx + 4.4, bz + 2.4, Math.PI / 2);
+      for (let i = 0; i < 4; i++) { const g = this.spawn({ ...siegeMoro(80 + i, bx - 3 - (i >> 1) * 2, bz + (i % 2 ? 1.5 : -1.5)), fac: 'corte', arma: 'lanza', name: 'Guardia de Almanzor' }); g.goal = { x: g.pos.x, z: g.pos.z, yaw: Math.PI / 2, act: 'guardia' }; }
+      this.teleport(bx + 8.9, bz + 0.5, -Math.PI / 2);
+      for (const a of this.actors) { a.d = dist2(a.pos, this.player.pos); this.bodyBudget = 12; a.ensureBody(a.d); }
+      this.cinematics.almanzorArrival(() => { this.mode = 'juego'; this.startTalk(al, () => almanzorTalk(this)); });
+    };
+    if (this.talk) this._afterTalk = start; else this.later(start, 0.1);
+  }
+  epilogue() {
+    this.stage('campanas', 100); this.ui.clean();
+    this.cinematics.epilogueCine(
+      [...epilogo(this), '<span class="fin">Compostela, 997</span><br><small>Gracias por jugar. Los hechos y las leyendas están en la <b>crónica</b> (tecla L).</small>'],
+      () => { this.flags.fin = 1; this.ui.title(); this.mode = 'menu'; },
+    );
+  }
   onPlayerDeath() { this.audio.play('muerte', this.player.pos); this.mode = 'muerte'; this.cine = false; this.deadT = 0; this.later2 = setTimeout(() => this.ui.death(), 1700); }
 
   dice() { const b = this.npc('breixo'), P = this.player, stake = Math.min(10 + (this.flags.dadosG || 0) * 5, 25); if (P.oro < stake) return this.ui.note(`Breixo juega a partir de ${stake} monedas.`); P.oro -= stake; dice(this, 'Breixo', stake, (r) => { if (r === 'gana') { P.oro += stake * 2; this.audio.play('moneda'); this.flags.dadosG = (this.flags.dadosG || 0) + 1; P.xp('oratoria', 12); this.ui.note(`Ganas ${stake} monedas.`); if (this.flags.dadosG >= 3 && this.stage('dados') === 10) { this.stage('dados', 100); P.oro += 20; if (this.stage('judas') >= 10 && !this.flags.pistaRumor) this.clue('pistaRumor', 'Breixo: «Gonzalo, el mayordomo, me debía hasta la camisa. Me pagó de golpe, y con dinares de Córdoba».'); else this.ui.note('Breixo: «El mayordomo me paga peor que tú y juega más. Curioso, ¿eh?»'); } } else this.ui.note(r === 'pierde' ? `Pierdes ${stake} monedas.` : 'Dejas la partida y la apuesta.'); this.addHours(0.5); }); }
@@ -220,28 +338,65 @@ export class Game {
     addEventListener('mousemove', (e) => { if (this.mode === 'juego' && (document.pointerLockElement || this.noLock)) { I.dx += clamp(e.movementX, -160, 160); I.dy += clamp(e.movementY, -160, 160); } }); document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.mode === 'juego' && !this.noLock) this.ui.pause(); });
   }
   key(code) {
-    const I = this.input; this.audio.start(); if (this.ui.key(code)) return; if (this.mode === 'talk') { if (['Space', 'Enter', 'KeyE'].includes(code) && !this.talk.opts) this.nextLine(); else if (/^Digit[1-9]$/.test(code)) this.choose(+code[5] - 1); return; } if (this.mode !== 'juego') return; I.keys.add(code); I.hits.add(code);
+    const I = this.input; this.audio.start(); if (this.ui.key(code)) return;
+    if (this.mode === 'cine') { if (['Space', 'Enter', 'KeyE'].includes(code)) this.cinematics.nextShot(); else if (code === 'Escape') this.cinematics.skip(); return; }
+    if (this.mode === 'talk') { if (['Space', 'Enter', 'KeyE'].includes(code) && !this.talk.opts) this.nextLine(); else if (/^Digit[1-9]$/.test(code)) this.choose(+code[5] - 1); return; }
+    if (this.mode !== 'juego') return; I.keys.add(code); I.hits.add(code);
     const m = { KeyI: 'inventario', KeyJ: 'diario', KeyM: 'mapa', KeyK: 'habilidades', KeyL: 'cronica' }[code]; if (m) this.ui.tabs(m); if (code === 'Escape' || code === 'KeyP') this.ui.pause(); if (code === 'KeyZ') { if (this.combat > 0 || this.siege) this.ui.note('No es momento de esperar.'); else this.ui.waitPanel(); } if (code === 'F5') this.ui.note('Se guarda al dormir, con hidromiel de romero y al avanzar la historia.');
   }
   tick(real) {
-    const dt0 = Math.min(real, 0.05), P = this.player, I = this.input; this.frame++; if (this.slow > 0) this.slow -= dt0; const dt = this.slow > 0 ? dt0 * 0.3 : dt0, play = this.mode === 'juego', sim = play || this.mode === 'talk' || (this.mode === 'muerte' && dt0), W = this.world; this.pathBudget = 2; this.bodyBudget = 1;
+    const dt0 = Math.min(real, 0.05), P = this.player, I = this.input; this.frame++; if (this.slow > 0) this.slow -= dt0; const dt = this.slow > 0 ? dt0 * 0.3 : dt0, play = this.mode === 'juego', sim = play || this.mode === 'talk' || this.mode === 'cine' || (this.mode === 'muerte' && dt0), W = this.world; this.pathBudget = 4; this.bodyBudget = 3;
     if (sim) {
       this.time += dt; for (const t of [...this.timers]) if ((t.t -= dt0) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); } if (play && !this.timeLock) { this.hour += dt / 120; if (this.hour >= 24) { this.hour -= 24; this.day++; } P.body_(dt, dt / 120); this.weather(dt); } else if (play) P.body_(dt, 0); this.combat = Math.max(0, this.combat - dt); if (this.near.some((a) => a.alive && a.state === 'lucha' && a.foe === P && a.d < 18)) this.combat = Math.max(this.combat, 3);
-      if (!this.camHeld || this.mode === 'talk') P.update(dt, play && !P.dead && !this.cine); for (const a of this.actors) a.update(dt); this.near = this.actors.filter((a) => !a.gone && a.d < 32); this.flyArrows(dt); if (this.talk) { this.talk.speaking -= dt; this.talkCam(false); P.anim.talk = this.talk.nuno && this.talk.speaking > 0 ? 1 : 0; } else P.anim.talk = 0;
+      if (this.mode === 'cine') this.cinematics.update(dt0);
+      if (!this.camHeld || this.mode === 'talk') P.update(dt, play && !P.dead && !this.cine); for (const a of this.actors) a.update(dt); this.near = this.actors.filter((a) => !a.gone && a.d < 32); this.flyArrows(dt);
+      if (this.talk) {
+        this.talk.speaking -= dt; this.talkCam(false, dt0);
+        const nunoSpk = this.talk.nuno && this.talk.speaking > 0;
+        P.anim.talk = nunoSpk ? 1 : 0; P.anim.mouth = nunoSpk ? this.audio.mouth : 0;
+      } else { P.anim.talk = 0; P.anim.mouth = 0; }
       if ((this.wt = (this.wt || 0) - dt) < 0) { this.wt = 0.25; this.watch(); for (const d of W.doors) if (d.shut > 0 && (d.shut -= 0.25) <= 0 && !this.near.some((a) => Math.hypot(a.pos.x - d.x, a.pos.z - d.z) < 1.4) && Math.hypot(P.pos.x - d.x, P.pos.z - d.z) > 1.4) { d.target = 0; } }
-      if (play) { if ((this.ft = (this.ft || 0) - dt) < 0) { this.ft = 0.08; this.target = this.findTarget(); this.opts = this.options(this.target); this.ui.prompt(this.opts); } for (const [k, , f] of this.opts || []) if (k && I.hit(k) && f) { this.opts = null; f(); break; } }
+      if (play) { this.barkTick(dt0); if ((this.ft = (this.ft || 0) - dt) < 0) { this.ft = 0.08; this.target = this.findTarget(); this.opts = this.options(this.target); this.ui.prompt(this.opts); } for (const [k, , f] of this.opts || []) if (k && I.hit(k) && f) { this.opts = null; f(); break; } }
       if (this.mode === 'muerte') { this.deadT += dt0; this.cam.position.y = damp(this.cam.position.y, P.pos.y + 0.25, 3, dt0); this.cam.rotation.z = damp(this.cam.rotation.z, 1.1, 2.4, dt0); this.cam.updateMatrixWorld(); }
     }
     if (this.ui.mirror) { if (P.dirty) { P.dirty = false; P.dress(); P.show(true); } P.anim.combat = false; P.anim.speed = 0; P.anim.update(dt0); }
     I.hits.clear(); if (!play) I.dx = I.dy = 0; const C = this.cam; if (this.mode === 'menu') this.menuCam(dt0); this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse.copy(C.matrixWorld).invert())); W.update(sim || this.mode === 'menu' ? dt : dt0 * 0.15, this.hour, C.position);
     const u = this.post.mOut.uniforms, ins = W.inside, nt = W.sky.night, owl = P.buffs.curuxa ? 2.2 : 1; this.exp = damp(this.exp, (ins ? 2.3 : 1.65) * lerp(1, (P.torch ? (ins ? 0.75 : 1.7) : ins ? 1.5 : 2.6) * owl, nt) * this.opt.bright, 1.8, dt0); u.exp.value = this.exp; u.hurt.value = this.mode === 'menu' ? 0 : clamp(P.hurt * 0.9 + smooth(0.35, 0.05, P.hp / P.maxHp) * (0.5 + 0.14 * Math.sin(this.time * 5))); u.desat.value = clamp(smooth(0.4, 0.05, P.hp / P.maxHp) * 0.7 + (owl > 1 ? 0.35 : 0)); u.blur.value = this.ui.blur ? 2.2 : P.drunk > 30 ? (P.drunk - 30) / 40 : 0; u.time.value = this.time % 97; this.fadeK = damp(this.fadeK, this.fadeTo ?? 0, 3.2, dt0); u.fade.value = this.mode === 'menu' ? 0 : clamp(this.fadeK);
-    if (this.mode !== 'menu') this.ui.hud(dt0); this.sound(dt0); this.post.render(W.scene, C, W.sky.sunDir, W.sky.day);
+    if (!this.talk && this.mode !== 'cine') { if (u.dof) u.dof.value = damp(u.dof.value, 0, 6, dt0); W.sky.setPortraitLight(null, null, false, dt0); }
+    if (this.mode !== 'menu') this.ui.hud(dt0); this.sound(dt0); this.post.render(W.scene, C, W.sky.sunDir, W.sky.day, W.sky.sunColor);
+  }
+  /** Pregones, saludos y conversaciones ambientales de los habitantes de Compostela. */
+  barkTick(dt) {
+    if (this.combat > 0 || this.flags.exodo || this.audio.isSpeaking) return;
+    if ((this.barkT -= dt) > 0) return;
+    this.barkT = 8.5 + R() * 7.5;
+    const cand = this.near.filter((a) => a.alive && !a.gone && a.d > 2.2 && a.d < 13.5 && a.act !== 'dormir' && !this.hostile(this.player, a));
+    if (!cand.length) return;
+    const a = this.pick(cand);
+    const cat = a.def.barkCat || (a.fac === 'guardia' ? 'guardia' : a.fac === 'iglesia' ? 'iglesia' : a.def.aldea ? 'aldea' : Math.hypot(a.pos.x - 1, a.pos.z - 26) < 28 ? 'mercado' : 'peregrino');
+    const line = this.audio.bark(cat, { id: a.id, fem: a.fem, pos: a.pos });
+    if (line) { a.barkT = 2.8; this.ui.bark(a.name, line); }
   }
   /** Cámara del inventario: el jugador visto de frente. */
   mirrorCam() { const P = this.player, C = this.cam; this.camHeld = true; P.anim.combat = false; P.show(true); const f = V(Math.sin(P.yaw), 0, Math.cos(P.yaw)), s = V(f.z, 0, -f.x), t = V(P.pos.x, P.pos.y + 0.95, P.pos.z), r = this.world.phys.ray(t.x, t.y + 0.4, t.z, t.x + f.x * 3.4, t.y + 0.4, t.z + f.z * 3.4), d = r ? clamp(r.t * 3.4 - 0.25, 1.1, 3.1) : 3.1; C.fov = 42; C.updateProjectionMatrix(); C.position.copy(t).addScaledVector(f, d); C.position.y += 0.25; C.lookAt(t.x + s.x * d * 0.08, t.y, t.z + s.z * d * 0.08); C.updateMatrixWorld(true); }
   menuCam(dt) { this.menuT = (this.menuT || 0) + dt; const shots = this.menuShots ?? [[[-52, 24, 26], [-50, 21, 12], [-6, 21, -10]], [[7, 15.6, 61], [2, 15.5, 47], [1, 17, 10]], [[-30, 17, 128], [-6, 18, 112], [0, 22, 70]]], T = 16, k = Math.floor(this.menuT / T) % shots.length, f = (this.menuT % T) / T, [a, b, t] = shots[k], C = this.cam; this.hour = [7.6, 18.6, 7.2][k]; C.fov = 50; C.updateProjectionMatrix(); C.position.set(lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)); C.lookAt(...t); C.updateMatrixWorld(true); this.ui.menuFade(Math.min(f * 6, (1 - f) * 6, 1)); }
   weather(dt) { const s = this.world.sky; if ((this.wx = (this.wx ?? 200) - dt) < 0) { this.wx = 160 + R() * 260; const r = R(); s.targetRain = r > 0.8 ? 0.35 + R() * 0.65 : 0; s.targetCloud = r > 0.8 ? 0.95 : 0.2 + R() * 0.45; } if (s.rain > 0.6 && R() < dt * 0.02) this.audio.play('trueno'); }
-  sound(dt) { const W = this.world, C = this.cam, P = this.player, i = W.inside; let f = 0; for (const q of W.fires.vis || []) if (q.d < 7) f = Math.max(f, 1 - q.d / 7); if ((this.rt = (this.rt || 0) - dt) < 0) { this.rt = 0.5; const T = W.terrain; let r = 0; for (let k = 0; k < 8; k++) for (const d of [8, 18, 30]) if (T.heightAt(C.position.x + Math.cos(k * 0.785) * d, C.position.z + Math.sin(k * 0.785) * d) < 1.9) r = Math.max(r, 1 - d / 36); this.rv = r; this.cr = this.near.filter((a) => a.alive && a.d < 22).length / 9; } this.audio.update(dt, { x: C.position.x, y: C.position.y, z: C.position.z, yaw: C.rotation.y }, { wind: 0.3 + W.sky.rain * 0.7, rain: W.sky.rain, fire: f, river: this.rv || 0, crowd: this.flags.exodo ? 0 : Math.min(1, this.cr || 0), night: W.sky.night, indoor: !!i, big: i?.big, mode: this.combat > 0 || (this.siege && this.siege.ph !== 'espera') ? 'combate' : i?.id === 'basilica' ? 'iglesia' : 'calma' }); }
+  sound(dt) {
+    const W = this.world, C = this.cam, P = this.player, i = W.inside;
+    let f = 0; for (const q of W.fires.vis || []) if (q.d < 7) f = Math.max(f, 1 - q.d / 7);
+    if ((this.rt = (this.rt || 0) - dt) < 0) {
+      this.rt = 0.5; const T = W.terrain; let r = 0;
+      for (let k = 0; k < 8; k++) for (const d of [8, 18, 30]) if (T.heightAt(C.position.x + Math.cos(k * 0.785) * d, C.position.z + Math.sin(k * 0.785) * d) < 1.9) r = Math.max(r, 1 - d / 36);
+      this.rv = r; this.cr = this.near.filter((a) => a.alive && a.d < 24).length / 12;
+    }
+    const mode = (this.mode === 'cine' || this.mode === 'slides') ? 'cinematica'
+      : (this.combat > 0 || (this.siege && this.siege.ph !== 'espera')) ? 'combate'
+      : (i?.id === 'basilica' || i?.id === 'antealtares' || i?.id === 'pinario') ? 'iglesia'
+      : i?.id === 'taberna' ? 'taberna'
+      : (this.inCity(C.position) && !this.flags.exodo && Math.hypot(C.position.x - 1, C.position.z - 26) < 42) ? 'mercado'
+      : 'camino';
+    this.audio.update(dt, { x: C.position.x, y: C.position.y, z: C.position.z, yaw: C.rotation.y }, { wind: 0.3 + W.sky.rain * 0.7, rain: W.sky.rain, fire: f, river: this.rv || 0, crowd: this.flags.exodo ? 0 : Math.min(1, this.cr || 0), night: W.sky.night, indoor: !!i, big: i?.big, mode });
+  }
 }
 
 /* ================= puntos de interacción ================= */

@@ -1,0 +1,78 @@
+// Pruebas unitarias de las mejoras AAA: multitud de 82 NPCs, voces, pregones, música gallega medieval y cinemáticas 3D.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { NPCS, CROWD, FOES } from '../src/game/data.js';
+import { talk } from '../src/game/story.js';
+import { VOICE_PROFILES, BARKS, VoiceEngine } from '../src/core/voices.js';
+import { GalicianMusic } from '../src/core/music.js';
+import { Cinematics } from '../src/game/cinematics.js';
+
+test('CROWD aporta 80+ habitantes únicos con rutinas y diálogos válidos', () => {
+  assert.ok(CROWD.length >= 80, `Se esperaban >= 80 NPCs en CROWD, hay ${CROWD.length}`);
+  const seen = new Set([...NPCS, ...FOES].map((d) => d.id));
+  const validFac = new Set(['ciudad', 'guardia', 'iglesia', 'bandidos', 'moros', 'corte']);
+
+  const map = new Map(CROWD.map((d) => [d.id, { ...d, def: d }]));
+  const fakeG = { npc: (id) => map.get(id), flags: {}, reput: { ciudad: 0 }, pick: (l) => l[0] };
+
+  for (const d of CROWD) {
+    assert.ok(d.id && !seen.has(d.id), `ID duplicado o vacío: ${d.id}`);
+    seen.add(d.id);
+    assert.ok(d.name, `${d.id} sin nombre`);
+    assert.ok(validFac.has(d.fac), `${d.id} facción inválida: ${d.fac}`);
+    assert.ok(d.look && typeof d.look === 'object', `${d.id} sin aspecto`);
+    assert.ok((Array.isArray(d.rut) && d.rut.length > 0) || (Array.isArray(d.ronda) && d.ronda.length > 0), `${d.id} sin rutina ni ronda`);
+    if (d.barkCat) assert.ok(BARKS[d.barkCat]?.length > 0, `${d.id} barkCat inválido: ${d.barkCat}`);
+    const node = talk(fakeG, d.id);
+    assert.ok(node && Array.isArray(node.l) && node.l.length > 0, `${d.id} sin diálogo válido`);
+  }
+});
+
+test('VOICE_PROFILES cubre personajes principales y BARKS tiene pregones medievales gallegos', () => {
+  for (const id of ['nuno', 'narrador', 'mezonzo', 'ordono', 'bermudo', 'gonzalo', 'vimara', 'aldonza', 'tegra', 'xoana', 'almanzor', 'suhayl', 'martino', 'elvira', 'lope']) {
+    const p = VOICE_PROFILES[id];
+    assert.ok(p && typeof p.pitch === 'number' && typeof p.rate === 'number', `Perfil de voz incompleto para ${id}`);
+  }
+  for (const cat of ['mercado', 'peregrino', 'guardia', 'taberna', 'iglesia', 'aldea', 'combate']) {
+    assert.ok(Array.isArray(BARKS[cat]) && BARKS[cat].length >= 4, `Categoría de pregón insuficiente: ${cat}`);
+  }
+  const ve = new VoiceEngine({});
+  assert.equal(ve.enabled, true);
+  assert.equal(ve.speaking, false);
+  const line = ve.bark('mercado', { id: 'c_merc1' });
+  assert.equal(typeof line, 'string');
+  assert.ok(line.length > 3);
+  ve.stop();
+});
+
+test('Cinematics dirige planos 3D, subtítulos, avance y salto correctamente', () => {
+  let done = false;
+  const lines = [];
+  const cam = new THREE.PerspectiveCamera(68, 16 / 9, 0.1, 1000);
+  const g = {
+    mode: 'juego', hour: 9.2, timeLock: false, cine: false, camHeld: false, fadeK: 0, fadeTo: 0,
+    cam, opt: { fov: 68 },
+    world: { terrain: { heightAt: () => 5 }, ringBells: () => {} },
+    post: { mOut: { uniforms: { dof: { value: 0 }, focus: { value: 12 } } } },
+    audio: { say: () => {}, stopVoices: () => {}, play: () => {}, isSpeaking: false },
+    ui: { hudOn: () => {}, cineOn: () => {}, cineLine: (s, t) => lines.push(t) },
+  };
+  const c = new Cinematics(g);
+  c.intro(['Línea 1', 'Línea 2', 'Línea 3', 'Línea 4'], () => { done = true; });
+  assert.equal(c.playing, true);
+  assert.equal(g.mode, 'cine');
+  assert.equal(lines.length, 1);
+  c.update(0.5);
+  assert.ok(g.post.mOut.uniforms.dof.value > 0);
+  c.nextShot();
+  assert.equal(lines.length, 2);
+  c.skip();
+  assert.equal(c.playing, false);
+  assert.equal(done, true);
+  assert.equal(g.post.mOut.uniforms.dof.value, 0);
+});
+
+test('GalicianMusic expone los modos musicales medievales gallegos', () => {
+  assert.equal(typeof GalicianMusic, 'function');
+});

@@ -13,7 +13,7 @@ export class Actor {
   constructor(g, def, i = 0) {
     this.g = g; this.def = def; this.id = def.id; this.name = def.name; this.title = def.title; this.fac = def.fac; this.i = i; this.fem = FEM.has(def.look.pre); this.skill = def.skill ?? 2; this.maxHp = def.hp ?? 60; this.hp = this.maxHp; this.sta = 100; this.key = def.key;
     this.weapon = def.arma ? ITEMS[def.arma] : null; this.shield = !!(def.escudo || def.adarga); this.armor = (def.look.mail ? 15 : def.look.gamb ? 7 : 1) + (def.look.helmet ? 5 : 0) + (def.look.coif ? 2 : 0);
-    const p = def.ronda ? [...def.ronda[0], 0] : def.rut[0][1]; this.pos = new THREE.Vector3(p[0], 0, p[1]); this.pos.y = g.world.phys.ground(p[0], p[1], 99, 0.5); this.pos.y = this.floor(p[0], p[1]); this.yaw = p[2] || 0; this.speed = 0; this.vx = 0; this.vz = 0; this.path = null; this.state = 'rutina'; this.act = 'idle'; this.sus = 0; this.think = R() * 0.3; this.guard = 0; this.foe = null; this.atk = null; this.stun = 0; this.cool = 1 + R(); this.dead = false; this.ko = false; this.gone = false; this.loot = { ...(def.botin || {}) }; this.oro = def.oro ?? Math.floor(2 + R() * 6); if (def.arma && !def.key) this.loot[def.arma] = 1; if (def.tienda) this.stock = { ...def.tienda }; this.bleed = 0; this.ron = 0; this.follow = null; this.goal = null; this.lastSeen = null; this.slot = -1; this.snap = true;
+    const p = def.ronda ? [...def.ronda[0], 0] : def.rut[0][1]; this.pos = new THREE.Vector3(p[0], 0, p[1]); this.pos.y = this.floor(p[0], p[1]); this.yaw = p[2] || 0; this.speed = 0; this.vx = 0; this.vz = 0; this.path = null; this.state = 'rutina'; this.act = 'idle'; this.sus = 0; this.think = R() * 0.3; this.guard = 0; this.foe = null; this.atk = null; this.stun = 0; this.cool = 1 + R(); this.dead = false; this.ko = false; this.gone = false; this.loot = { ...(def.botin || {}) }; this.oro = def.oro ?? Math.floor(2 + R() * 6); if (def.arma && !def.key) this.loot[def.arma] = 1; if (def.tienda) this.stock = { ...def.tienda }; this.bleed = 0; this.ron = 0; this.follow = null; this.goal = null; this.lastSeen = null; this.slot = -1; this.snap = true; this.barkT = 0;
   }
   /** Suelo de la planta en la que debe estar (evita tejados y muros). */
   floor(x, z) { const g = this.g.world, t = g.terrain.heightAt(x, z); return g.phys.ground(x, z, t + 0.35, 0.5); }
@@ -22,7 +22,7 @@ export class Actor {
 
   /* ---------- cuerpo ---------- */
   ensureBody(d) {
-    if (this.body || this.gone) return; const g = this.g; if (g.bodyBudget <= 0 && d > 6) return; g.bodyBudget--;
+    if (this.body || this.gone) return; const g = this.g; if (g.bodyBudget <= 0 && d > 8) return; g.bodyBudget--;
     const b = (this.body = makeBody({ ...this.def.look, seed: this.def.look.seed ?? this.i + 3 })); this.anim = new Anim(b, (this.i * 0.377) % 1); g.world.scene.add(b.root); this.anim.step = () => { if (this.d < 16) g.audio.play(g.surface(this.pos) , this.pos, this.def.look.mail ? 1 : 0.8); if (this.def.look.mail && this.d < 7) g.audio.play('malla', this.pos); };
     if (this.weapon) { this.wep = makeWeapon(this.weapon.m); this.hold(this.weapon.m === 'lanza'); } if (this.def.item) { this.tool = makeWeapon(this.def.item); b.attach(this.tool); } if (this.shield) { this.sh = makeWeapon(this.def.adarga ? 'adarga' : 'escudo'); this.back(); } if (this.def.antorcha) { this.tor = makeWeapon('antorcha'); b.attach(this.tor, 'L'); this.fire = g.world.fires.add({ x: 0, y: -50, z: 0, size: 0.3, light: 0.8 }); }
     if (this.dead || this.ko) { this.anim.dead = 9; for (let k = 0; k < 30; k++) this.anim.update(0.1); } this.anim.first = !this.dead;
@@ -43,10 +43,11 @@ export class Actor {
 
   /* ---------- bucle ---------- */
   update(dt) {
-    if (this.gone) return; const g = this.g, P = g.player; this.d = dist2(this.pos, P.pos); if (this.ko && g.day * 24 + g.hour > this.wake) { this.ko = false; this.hp = this.maxHp * 0.6; this.dropBody(); this.calm(); }
-    if (this.d < 62) this.ensureBody(this.d); else if (this.d > 92 && this.body) this.dropBody();
+    if (this.gone) return; const g = this.g, P = g.player; const ref = g.cine ? g.cam.position : P.pos; this.d = dist2(this.pos, ref); if (this.ko && g.day * 24 + g.hour > this.wake) { this.ko = false; this.hp = this.maxHp * 0.6; this.dropBody(); this.calm(); }
+    if (this.d < 68) this.ensureBody(this.d); else if (this.d > 96 && this.body) this.dropBody();
     if (this.dead || this.ko) { if (this.body) this.pose(dt); return; }
-    const near = this.d < 75; if (!near && (this.i + g.frame) % 12) return; if (!near) dt *= 12;
+    const near = this.d < 78; if (!near && (this.i + g.frame) % 14) return; if (!near) dt *= 14;
+    if (this.barkT > 0) this.barkT = Math.max(0, this.barkT - dt);
     if (this.bleed > 0) { this.bleed -= dt * 0.12; this.hp -= dt * 0.9; if (this.hp <= 0) { this.die(this.foe); return; } } this.sta = Math.min(100, this.sta + dt * (this.state === 'lucha' ? 9 : 25)); this.stun = Math.max(0, this.stun - dt);
     let want = 0; this.act = 'idle';
     if (this.busy) { this.yaw = dampAngle(this.yaw, Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z), 5, dt); if (['rezar', 'sentado', 'beber', 'herido'].includes(this.last)) this.act = this.last === 'beber' ? 'sentado' : this.last === 'rezar' ? 'idle' : this.last; }
@@ -125,13 +126,17 @@ export class Actor {
       this.vx = damp(this.vx, ux * want, 8, dt); this.vz = damp(this.vz, uz * want, 8, dt); if (this.state !== 'lucha' || want > 2.2) this.yaw = dampAngle(this.yaw, Math.atan2(this.hx, this.hz), 7, dt);
       if ((this.dt = (this.dt || 0) - dt) < 0) { this.dt = 0.3; for (const o of g.world.doors) if (o.target === 0 && !o.broken && !(o.big && o.barred) && Math.abs(o.x - this.pos.x) < 1.7 && Math.abs(o.z - this.pos.z) < 1.7) { g.world.toggleDoor(o, this.pos); g.audio.play('puerta', { x: o.x, y: o.y, z: o.z }, 0.7); o.shut = 5; } }
     } else { this.vx = damp(this.vx, 0, 10, dt); this.vz = damp(this.vz, 0, 10, dt); }
-    const ox = this.pos.x, oz = this.pos.z, v = Math.hypot(this.vx, this.vz); if (v > 0.02) { this.still = false; this.pos.x += this.vx * dt; this.pos.z += this.vz * dt; if (this.d < 60) { ph.resolve(this.pos, 0.27, this.pos.y); const P = g.player, pd = this.d; if (pd < 0.62) { const k = 0.62 / Math.max(pd, 0.05); this.pos.x = P.pos.x + (this.pos.x - P.pos.x) * k; this.pos.z = P.pos.z + (this.pos.z - P.pos.z) * k; } } this.pos.y = damp(this.pos.y, ph.ground(this.pos.x, this.pos.z, this.pos.y, 0.6), 14, dt); const real = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4); this.blocked = want > 0.3 && real < want * 0.25 ? (this.blocked || 0) + dt : 0; this.speed = real; } else this.speed = 0;
+    const ox = this.pos.x, oz = this.pos.z, v = Math.hypot(this.vx, this.vz); if (v > 0.02) { this.still = false; this.pos.x += this.vx * dt; this.pos.z += this.vz * dt; if (this.d < 60) { ph.resolve(this.pos, 0.27, this.pos.y); const P = g.player, pd = this.d; if (pd < 0.62 && !g.cine) { const k = 0.62 / Math.max(pd, 0.05); this.pos.x = P.pos.x + (this.pos.x - P.pos.x) * k; this.pos.z = P.pos.z + (this.pos.z - P.pos.z) * k; } } this.pos.y = damp(this.pos.y, ph.ground(this.pos.x, this.pos.z, this.pos.y, 0.6), 14, dt); const real = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4); this.blocked = want > 0.3 && real < want * 0.25 ? (this.blocked || 0) + dt : 0; this.speed = real; } else this.speed = 0;
     if (this.d < 50 || v) this.snap = false;
   }
   pose(dt) {
-    const g = this.g, b = this.body, A = this.anim, P = g.player; b.root.position.copy(this.pos); b.root.rotation.y = this.yaw; const l = this.busy ? 0 : this.d < 5.5 ? 0 : this.d < 20 ? 1 : this.d < 55 ? 2 : 3; b.setLod(l); const vis = g.inView(this.pos, 1.6); b.root.visible = vis || this.d < 4; if (!b.root.visible && this.d > 6) { this.skip = (this.skip || 0) + dt; if (this.skip < 0.25) return; dt = this.skip; this.skip = 0; } else if (this.d > 32 && !this.busy) { this.skip = (this.skip || 0) + dt; if (this.skip < 0.045) return; dt = this.skip; this.skip = 0; }
+    const g = this.g, b = this.body, A = this.anim, P = g.player; b.root.position.copy(this.pos); b.root.rotation.y = this.yaw; const l = this.busy ? 0 : this.d < 6 ? 0 : this.d < 22 ? 1 : this.d < 56 ? 2 : 3; b.setLod(l); const vis = g.inView(this.pos, 1.6); b.root.visible = vis || this.d < 4; if (!b.root.visible && this.d > 6) { this.skip = (this.skip || 0) + dt; if (this.skip < 0.25) return; dt = this.skip; this.skip = 0; } else if (this.d > 26 && !this.busy) { this.skip = (this.skip || 0) + dt; if (this.skip < (this.d > 44 ? 0.08 : 0.045)) return; dt = this.skip; this.skip = 0; }
     A.speed = this.speed; A.act = this.act; if (!this.busy) this.last = this.act; A.combat = this.state === 'lucha'; A.dir = this.atk ? this.atk.dir : this.guard; A.phase = this.atk ? this.atk.ph : null; this.blk = Math.max(0, (this.blk || 0) - dt); A.block = this.blk > 0 ? 1 : 0; if (this.speed > 0.3 && this.weapon?.m === 'lanza' && this.state !== 'lucha') A.act = 'guardia';
-    const see = this.d < 5 && !this.dead && this.act !== 'dormir' && this.act !== 'rezar', dy = wrapAngle(Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z) - this.yaw); A.lookY = damp(A.lookY, see && Math.abs(dy) < 1.5 ? clamp(dy, -1, 1) : 0, 5, dt); A.lookX = damp(A.lookX, see ? clamp(-Math.atan2(P.eye - 0 - (this.pos.y + b.eyeH), Math.max(0.6, this.d)), -0.5, 0.5) : 0, 5, dt); A.talk = this.busy && g.talk.speaking > 0 ? 1 : 0; A.update(dt); if (this.act === 'dormir' && this.still) b.root.position.y = this.pos.y + 0.12;
+    const see = this.d < 5.5 && !this.dead && this.act !== 'dormir' && this.act !== 'rezar', dy = wrapAngle(Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z) - this.yaw); A.lookY = damp(A.lookY, see && Math.abs(dy) < 1.5 ? clamp(dy, -1, 1) : 0, 5, dt); A.lookX = damp(A.lookX, see ? clamp(-Math.atan2(P.eye - 0 - (this.pos.y + b.eyeH), Math.max(0.6, this.d)), -0.5, 0.5) : 0, 5, dt);
+    const speakingNow = (this.busy && !g.talk.nuno && g.talk.speaking > 0) || this.barkT > 0;
+    A.talk = speakingNow ? 1 : 0;
+    A.mouth = speakingNow ? (g.audio.mouth || 0) : 0;
+    A.update(dt); if (this.act === 'dormir' && this.still) b.root.position.y = this.pos.y + 0.12;
     if (this.fire) { const w = new THREE.Vector3(0, 0.02, 0.5).applyMatrix4(this.tor.matrixWorld); this.fire.x = w.x; this.fire.y = w.y; this.fire.z = w.z; }
   }
   save() { return { d: this.dead ? 1 : 0, k: this.ko ? this.wake : 0, h: Math.round(this.hp), g: this.gone ? 1 : 0, l: this.loot, o: this.oro, s: this.stock, p: [+this.pos.x.toFixed(1), +this.pos.z.toFixed(1), +this.yaw.toFixed(2)] }; }

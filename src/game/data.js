@@ -149,6 +149,167 @@ export const FOES = [
 export const mkMoro = moro;
 export const mkGuard = guard;
 
+/**
+ * Multitud viva de Compostela (~82 habitantes adicionales): mercaderes, gaiteiro, compradores,
+ * peregrinos del Camino, monjes, parroquianos de la taberna, guardias y aldeanos de Sar.
+ * Separada de NPCS para escalar limpiamente según la calidad gráfica sin alterar las pruebas de diálogo.
+ */
+const pilg = (pre, i, f) => ({
+  ...folk(pre, i + 17, f),
+  cloak: [0x5c4a36, 0x4b463a, 0x6a553c, 0x3e483c][i % 4],
+  cloakLen: 0.42,
+  hat: f ? 'velo' : (i % 2 ? 'gorro' : undefined),
+  hood: !f && i % 2 === 0 ? 0x4e4232 : undefined,
+  dirt: 0.55,
+});
+
+export const CROWD = [
+  // ---- Gaiteiro y juglar de Compostela ----
+  { id: 'c_gaiteiro', name: 'Mendiño', title: 'gaiteiro', fac: 'ciudad', barkCat: 'mercado', look: { pre: 'joven', tunic: 0x7a3428, sleeves: 0xc9bc9a, trim: 0xc29a42, cloak: 0x3f5438, cloakLen: 0.55, hat: 'gorro', hatC: 0x6a2c22, hairC: 0x3a2414, seed: 301 }, rut: [[7, M(2.2, 2.2, -0.7), 'tocar'], [19.5, T(-1.8, 1.2, 0.4), 'tocar'], [23, M(2.2, 2.2, -0.7), 'mirar']] },
+  { id: 'c_jogral', name: 'Xograr', title: 'zanfonista', fac: 'ciudad', barkCat: 'peregrino', look: { pre: 'flaco', tunic: 0x3c5268, trim: 0xb89644, pants: 0x3a3228, hat: 'gorro', hatC: 0x2c3c4c, hairC: 0x4a301a, seed: 302 }, rut: [[7.5, [-26, -6, -1.2], 'tocar'], [19, T(2.0, 2.0, -0.8), 'beber'], [23, [-24, -12, 0.4], 'mirar']] },
+
+  // ---- Mercaderes y pregoneros de los nuevos puestos del Mercado (10) ----
+  ...[
+    [M(-1.6, -10.9, 0.08), 'pregonar', 'Tendereiro', 'maduro', 0],
+    [M(3.4, -10.7, -0.12), 'trabajar', 'Oleira', 'aldonza', 1],
+    [M(-11.9, 0.2, PI * 0.5), 'pregonar', 'Peixeira', 'moza', 1],
+    [M(11.7, -0.2, -PI * 0.5), 'trabajar', 'Curtidor', 'rudo', 0],
+    [M(-3.2, 11.7, PI * 0.96), 'pregonar', 'Meleira', 'vieja', 1],
+    [M(3.8, 11.9, -PI * 0.94), 'trabajar', 'Tejedor', 'flaco', 0],
+    [M(-8.8, -5.6, PI * 0.28), 'pregonar', 'Herboleira', 'moza', 1],
+    [M(9.2, 5.8, -PI * 0.74), 'pregonar', 'Concheiro', 'viejo', 0],
+    [M(-4.2, -1.6, 0.9), 'llevar', 'Cargador', 'rudo', 0],
+    [M(4.8, 1.2, -1.2), 'llevar', 'Mozo de carros', 'joven', 0],
+  ].map(([pos, act, name, pre, f], i) => ({
+    id: `cm${i}`, name, fac: 'ciudad', barkCat: 'mercado',
+    look: folk(pre, 20 + i, f),
+    rut: [[6.5 + (i % 4) * 0.2, pos, act], [19.5 + (i % 3) * 0.2, T(-3.2 + (i % 4) * 2.1, 1.2 + (i % 2) * 1.1, i % 2 ? PI : 0), i % 2 ? 'beber' : 'sentado'], [22.5, [pos[0] + (i % 3) * 1.5, pos[1] + 8, 0], 'mirar']],
+  })),
+
+  // ---- Compradores y paseantes del Mercado y rúas principales (24) ----
+  ...[
+    [M(-5.2, 3.8, -0.9), M(4.8, -4.2, 0.8), 'mirar', 'moza', 1],
+    [M(5.0, -3.5, 2.2), M(-5.8, -2.5, -1.5), 'mirar', 'maduro', 0],
+    [M(-5.8, -2.8, 1.2), M(6.2, 3.4, -2.0), 'cruzado', 'aldonza', 1],
+    [M(5.8, 3.8, -2.3), M(-2.0, 6.5, 0.2), 'mirar', 'joven', 0],
+    [M(-1.8, -7.2, 2.9), M(2.4, -7.0, -2.8), 'mirar', 'vieja', 1],
+    [M(3.0, -7.2, -2.9), M(-7.2, 1.0, 1.5), 'llevar', 'flaco', 0],
+    [M(-8.4, 0.4, -1.4), M(8.0, -0.5, 1.5), 'mirar', 'tegra', 1],
+    [M(8.2, -0.8, 1.5), M(-3.0, 8.2, 0.1), 'mirar', 'rudo', 0],
+    [M(-2.8, 8.0, 0.0), M(3.4, 8.2, -0.2), 'mirar', 'moza', 1],
+    [M(3.2, 8.0, -0.1), M(-4.5, 2.2, 1.1), 'cruzado', 'viejo', 0],
+    [M(-1.2, 3.4, 2.8), M(1.6, -2.8, -0.4), 'mirar', 'aldonza', 1],
+    [M(2.6, -1.4, -1.9), M(-2.4, -2.0, 1.1), 'mirar', 'joven', 0],
+    [[0, 48, 0.2], [2, 36, 3.1], 'mirar', 'maduro', 0],
+    [[-4, 60, -0.3], [3, 52, 2.9], 'llevar', 'moza', 1],
+    [[6, 66, 2.8], [-2, 42, 0.1], 'mirar', 'flaco', 0],
+    [[-16, 26, 1.4], [-22, 12, 0.4], 'barrer', 'vieja', 1],
+    [[18, 22, -1.2], [26, 14, -0.5], 'trabajar', 'rudo', 0],
+    [[28, 6, -2.4], [14, 18, 0.8], 'mirar', 'joven', 0],
+    [[-24, 16, 0.8], [-34, -2, 0.3], 'llevar', 'aldonza', 1],
+    [[42, -2, -1.5], [22, 10, 1.2], 'mirar', 'maduro', 0],
+    [[54, -8, -1.6], [36, 4, -2.2], 'llevar', 'flaco', 0],
+    [[-12, -26, 0.5], [6, -34, -0.7], 'trabajar', 'viejo', 0],
+    [[12, -32, 2.4], [24, -16, -1.8], 'barrer', 'tegra', 1],
+    [[-38, -22, 0.9], [-28, -10, -0.6], 'mirar', 'moza', 1],
+  ].map(([p1, p2, act, pre, f], i) => ({
+    id: `cv${i}`, name: f ? 'Vecina' : 'Vecino', fac: 'ciudad', barkCat: 'mercado',
+    look: folk(pre, 35 + i, f),
+    ronda: i % 3 === 0 ? [[p1[0], p1[1]], [p2[0], p2[1]], [1 + ((i * 5) % 9) - 4, 26 + ((i * 7) % 9) - 4]] : undefined,
+    rut: i % 3 !== 0 ? [[6.5, p1, act], [13.5, p2, 'mirar'], [19.5, i < 8 ? T(-2.6 + (i % 3) * 2.4, 2.2, PI) : p1, i < 8 ? 'beber' : 'mirar'], [22.5, p2, 'mirar']] : undefined,
+  })),
+
+  // ---- Peregrinos del Camino en la Basílica, la plaza y la Puerta del Camino (16) ----
+  ...[
+    [B(-6, -1.6, PI / 2), 'rezar', 'maduro', 0],
+    [B(-4, 1.6, PI / 2), 'rezar', 'moza', 1],
+    [B(-1.5, -2.0, PI / 2), 'rezar', 'viejo', 0],
+    [B(1.5, 2.0, PI / 2), 'rezar', 'aldonza', 1],
+    [B(4.2, -1.8, PI / 2), 'rezar', 'joven', 0],
+    [B(6.0, 1.4, PI / 2), 'rezar', 'vieja', 1],
+    [[-26, -10, 1.5], 'mirar', 'flaco', 0],
+    [[-29, -4, 1.2], 'rezar', 'moza', 1],
+    [[-34, -12, 0.8], 'mirar', 'rudo', 0],
+    [[-37, -2, 0.5], 'sentado', 'viejo', 0],
+    [[-38, -14, -0.4], 'sentado', 'aldonza', 1],
+    [[68, -10, -1.5], 'mirar', 'joven', 0],
+    [[82, -11, -1.5], 'mirar', 'maduro', 0],
+    [[106, -13, -1.6], 'mirar', 'moza', 1],
+    [[24, -18, -1.2], 'mirar', 'flaco', 0],
+    [[-6, 12, 0.2], 'mirar', 'vieja', 1],
+  ].map(([pos, act, pre, f], i) => ({
+    id: `cp${i}`, name: f ? 'Peregrina' : 'Peregrino', fac: 'ciudad', barkCat: 'peregrino',
+    look: pilg(pre, i, f), item: i % 2 === 0 ? 'baston' : undefined,
+    ronda: i >= 11 ? [[pos[0], pos[1]], [40, -8], [-25, -8], [1, 24]] : undefined,
+    rut: i < 11 ? [[6, pos, act], [14, i < 6 ? [-28 + (i % 3) * 3, -10 + (i % 2) * 5, 1.4] : B(-5 + (i % 4) * 2.5, i % 2 ? 1.8 : -1.8, PI / 2), i < 6 ? 'mirar' : 'rezar'], [20, at('antealtares', -2 + (i % 4) * 1.4, -2 + (i % 2) * 3, 0), 'sentado']] : undefined,
+  })),
+
+  // ---- Monjes de Antealtares, Pinario y la Basílica (8) ----
+  ...[
+    [B(7.8, -2.2, PI / 2), 'rezar', 'maduro'],
+    [B(7.8, 2.2, PI / 2), 'rezar', 'flaco'],
+    [at('antealtares', 1.5, -1.5, 0), 'trabajar', 'joven'],
+    [at('antealtares', -2.5, 2.0, 1.5), 'barrer', 'viejo'],
+    [at('pinario', -4.0, -1.0, PI), 'trabajar', 'maduro'],
+    [at('pinario', 1.4, -1.0, PI), 'trabajar', 'joven'],
+    [[18, -24, 0.2], 'rezar', 'viejo'],
+    [[-14, -22, 1.8], 'mirar', 'flaco'],
+  ].map(([pos, act, pre], i) => ({
+    id: `cmo${i}`, name: 'Monje', fac: 'iglesia', barkCat: 'iglesia',
+    look: monk(pre, { beard: i % 2 ? 0.45 : 0, hairC: HAIRS[i % 5], seed: 80 + i }),
+    ronda: i >= 6 ? [[pos[0], pos[1]], [-24, -8], [26, -16], [4, -34]] : undefined,
+    rut: i < 6 ? [[5.5, pos, act], [11.5, B(-3 + i * 1.6, i % 2 ? 2.1 : -2.1, PI / 2), 'rezar'], [14, pos, act], [21, at('pinario', -3 + i, 1.2, 0), 'rezar']] : undefined,
+  })),
+
+  // ---- Parroquianos y comensales de la Taberna de Aldonza (8) ----
+  ...[
+    [T(-3.6, 1.05, 0), T(-2.6, 2.55, PI), 'beber', 'rudo', 0],
+    [T(3.2, 1.05, 0), T(3.2, 2.55, PI), 'beber', 'maduro', 0],
+    [T(1.1, 1.35, PI), T(-0.2, 1.35, PI), 'sentado', 'joven', 0],
+    [T(-4.2, 2.55, PI), T(-3.0, 1.05, 0), 'beber', 'flaco', 0],
+    [T(4.2, 2.55, PI), T(2.8, 1.05, 0), 'beber', 'viejo', 0],
+    [T(-0.6, -0.15, 0), T(1.2, -0.15, 0), 'sentado', 'moza', 1],
+    [T(-4.2, 5.3, 0), M(-3.5, 4.2, 0.6), 'sentado', 'aldonza', 1],
+    [T(4.8, 5.4, -0.5), M(4.5, 2.8, -0.9), 'cruzado', 'rudo', 0],
+  ].map(([tPos, dayPos, act, pre, f], i) => ({
+    id: `ct${i}`, name: f ? 'Parroquiana' : 'Parroquiano', fac: 'ciudad', barkCat: 'taberna',
+    look: folk(pre, 65 + i, f),
+    rut: [[8, i < 4 ? M(-6 + i * 3.5, 4 - (i % 2) * 6, i) : dayPos, 'mirar'], [15.5, tPos, act], [23.5, tPos, 'beber']],
+  })),
+
+  // ---- Guardias adicionales de Compostela: plazas, palacio, puertas y rondas (8) ----
+  ...[
+    { pos: [-17, -14, -PI / 2], act: 'guardia', pre: 'rudo', arma: 'lanza' },
+    { pos: [-17, -6, -PI / 2], act: 'guardia', pre: 'maduro', arma: 'lanza' },
+    { pos: at('palacio', -2.4, 6.2, 0), act: 'guardia', pre: 'joven', arma: 'lanza' },
+    { pos: at('palacio', 2.4, 6.2, 0), act: 'guardia', pre: 'flaco', arma: 'lanza' },
+    { pos: [6, 74, 0.2], act: 'guardia', pre: 'maduro', arma: 'lanza' },
+    { pos: [-6, 74, -0.2], act: 'guardia', pre: 'rudo', arma: 'lanza' },
+    { ronda: [[-2, 26], [20, 26], [38, 10], [16, -24], [-22, -24], [-38, 0], [-20, 24]], pre: 'joven', arma: 'espada_vieja' },
+    { ronda: [[10, 74], [32, 56], [56, 20], [82, -10], [50, -28], [0, -38], [-34, -18], [-12, 52]], pre: 'rudo', arma: 'espada_vieja' },
+  ].map((g, i) => ({
+    id: `cg${i}`, name: g.ronda ? 'Guardia de ronda' : 'Guardia', fac: 'guardia', barkCat: 'guardia',
+    look: guard(g.pre, { beard: i % 2 ? 0.4 : 0.15, seed: 95 + i }), arma: g.arma, skill: 5 + (i % 3), hp: 95,
+    ronda: g.ronda,
+    rut: g.ronda ? undefined : [[0, g.pos, g.act]],
+  })),
+
+  // ---- Aldeanos de Sar y caminantes de las afueras (6) ----
+  ...[
+    [[126, 118, 0.5], 'trabajar', 'maduro', 0],
+    [[118, 120, -0.8], 'barrer', 'moza', 1],
+    [[132, 115, 2.2], 'llevar', 'joven', 0],
+    [[114, 106, 1.1], 'mirar', 'vieja', 1],
+    [[-16, 152, 0.1], 'mirar', 'flaco', 0],
+    [[138, -16, -1.5], 'mirar', 'aldonza', 1],
+  ].map(([pos, act, pre, f], i) => ({
+    id: `cs${i}`, name: i < 4 ? (f ? 'Aldeana' : 'Aldeano') : 'Caminante', fac: 'ciudad', aldea: i < 4 ? 1 : 0, barkCat: i < 4 ? 'aldea' : 'peregrino',
+    look: i < 4 ? folk(pre, 110 + i, f) : pilg(pre, 10 + i, f),
+    item: i >= 4 ? 'baston' : undefined,
+    rut: [[6, pos, act], [20, [pos[0] + 3, pos[1] - 2, 0], 'mirar']],
+  })),
+];
+
 /** Botín inicial de las arcas con nombre; el resto se genera. */
 export const CHESTS = {
   arca_obispo: { codice: 2, copa: 1, _oro: 90 }, cepillo: { copa: 1, _oro: 140 }, arca_cuartel: { venda: 4, flecha: 20, espada_vieja: 1, balsamo: 1, _oro: 25 }, arca_vimara: { anillo: 1, sayo_rico: 1, _oro: 110 }, arca_gonzalo: { sello: 1, _oro: 80, hidromiel: 1 },

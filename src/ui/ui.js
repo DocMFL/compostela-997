@@ -10,7 +10,7 @@ const hhmm = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.flo
 const TIPO = { arma: 'Armas', arco: 'Armas', flecha: 'Armas', escudo: 'Armas', torso: 'Ropa y armadura', cota: 'Ropa y armadura', cabeza: 'Ropa y armadura', pies: 'Ropa y armadura', manos: 'Ropa y armadura', capa: 'Ropa y armadura', comida: 'Comida y bebida', hierba: 'Alquimia', pocion: 'Alquimia', veneno: 'Alquimia', util: 'Útiles', mision: 'Importante', joya: 'Valores' };
 const ORDEN = ['Armas', 'Ropa y armadura', 'Comida y bebida', 'Alquimia', 'Útiles', 'Valores', 'Importante'];
 const TABS = [['inventario', 'Inventario', 'I'], ['mapa', 'Mapa', 'M'], ['diario', 'Diario', 'J'], ['habilidades', 'Habilidades', 'K'], ['cronica', 'Crónica', 'L']];
-const KEYN = { KeyE: 'E', KeyF: 'F' };
+const KEYN = { KeyE: 'E', KeyF: 'F', KeyG: 'G' };
 const stat = (id) => { const i = ITEMS[id], o = []; if (i.dmg) o.push(`Daño ${i.dmg}`); if (i.vel) o.push(`Rapidez ${Math.round(i.vel * 100)}`); if (i.alc) o.push(`Alcance ${i.alc.toFixed(1)} m`); if (i.def) o.push(`Defensa ${i.def}`); if (i.pen) o.push(`Penetración ${Math.round(i.pen * 100)} %`); if (i.food) o.push(`Alimento +${i.food}`); if (i.hp) o.push(`Salud +${i.hp}`); if (i.sta && i.t !== 'arma') o.push(`Energía +${i.sta}`); if (i.car) o.push(`Presencia +${i.car}`); if (i.sig) o.push(`Sigilo +${i.sig}`); o.push(`Peso ${i.w}`, `Valor ${i.v}`); return o.join(' · '); };
 
 export class UI {
@@ -20,17 +20,22 @@ export class UI {
         <div id="mira"></div><div id="rosa"><i data-d="0"></i><i data-d="1"></i><i data-d="2"></i><i data-d="3"></i><em></em></div>
         <div id="estado"><div class="bar vida"><i></i></div><div class="bar energia"><i></i></div><div class="mini"><span class="ham" title="Hambre"><i></i></span><span class="sue" title="Descanso"><i></i></span><span class="san">sangrando</span><span class="ven">veneno</span></div></div>
         <div id="arma"></div><div id="accion"></div><div id="hora"></div></div>
-      <div id="notas" aria-live="polite"></div><div id="flash"></div><div id="cartel"></div>
+      <div id="notas" aria-live="polite"></div><div id="pregon" hidden aria-live="polite"></div><div id="flash"></div><div id="cartel"></div>
       <div id="charla" hidden><div class="banda"></div><div class="caja"><div class="quien"></div><p class="linea"></p><ol class="ops"></ol></div></div>
+      <div id="cine" hidden><div class="barra arr"></div><div class="barra abj"></div><div class="titC"><b></b><small></small></div><div class="subC"><span class="habla"></span><p></p></div><div class="ctrlC"><em></em><span><kbd>Espacio</kbd> Siguiente · <kbd>Esc</kbd> Saltar</span></div></div>
       <div id="paneles"></div><div id="negro" hidden></div><div id="titulo" hidden></div>`;
     this.cmp = $('#brujula canvas', root).getContext('2d'); $('#charla', root).addEventListener('click', (e) => { const b = e.target.closest('.ops button'); if (b) this.g.choose(+b.dataset.i); else if (this.g.talk && !this.g.talk.opts) this.g.nextLine(); });
+    $('#cine', root).addEventListener('click', () => this.g?.cinematics?.nextShot());
   }
 
   /* ---------- avisos ---------- */
   note(h, c = '', t = 4.5) { const n = el(`<div class="nota ${c}">${h}</div>`), b = $('#notas'); for (const x of [...b.children]) if (x.innerHTML === n.innerHTML) x.remove(); b.append(n); while (b.children.length > 5) b.firstChild.remove(); setTimeout(() => n.classList.add('fuera'), t * 1000); setTimeout(() => n.remove(), t * 1000 + 600); }
+  bark(who, text) { if (!text) return; const p = $('#pregon'); clearTimeout(this.barkTimer); p.hidden = false; p.classList.remove('fuera'); p.innerHTML = `<b>${who}</b><span>«${text}»</span>`; void p.offsetWidth; this.barkTimer = setTimeout(() => { p.classList.add('fuera'); setTimeout(() => { if (p.classList.contains('fuera')) p.hidden = true; }, 500); }, 4200); }
   flash(t, c = '') { const f = $('#flash'); f.className = ''; void f.offsetWidth; f.textContent = t; f.className = 'on ' + c; }
   quest(a, b) { const c = $('#cartel'); c.className = ''; void c.offsetWidth; c.innerHTML = `<small>${a}</small><b>${b}</b>`; c.className = 'on'; }
   place(n) { this.quest('Has descubierto', n); }
+  cineOn(v, title = '', sub = '') { const c = $('#cine'); c.hidden = !v; if (v) { $('#hud').hidden = true; $('#pregon').hidden = true; $('.titC b', c).textContent = title; $('.titC small', c).textContent = sub; $('.titC', c).hidden = !title && !sub; } }
+  cineLine(speaker, text, step, total) { const c = $('#cine'); $('.habla', c).textContent = speaker || ''; $('.habla', c).hidden = !speaker; const p = $('.subC p', c); p.innerHTML = text || ''; p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; $('.ctrlC em', c).textContent = total > 1 ? `${step} / ${total}` : ''; }
 
   /* ---------- HUD ---------- */
   hudOn(v) { $('#hud').hidden = !v; }
@@ -52,8 +57,8 @@ export class UI {
   }
 
   /* ---------- diálogo ---------- */
-  clean() { $('#notas').innerHTML = ''; $('#cartel').className = ''; $('#flash').className = ''; }
-  talkOn(v) { $('#charla').hidden = !v; $('#hud').hidden = v; if (v) { $('#notas').innerHTML = ''; $('#cartel').className = ''; } if (v) document.exitPointerLock?.(); }
+  clean() { $('#notas').innerHTML = ''; $('#cartel').className = ''; $('#flash').className = ''; $('#pregon').hidden = true; }
+  talkOn(v) { $('#charla').hidden = !v; $('#hud').hidden = v; if (v) { $('#notas').innerHTML = ''; $('#cartel').className = ''; $('#pregon').hidden = true; } if (v) document.exitPointerLock?.(); }
   line(n, t, x) { $('#charla .quien').innerHTML = n ? `${n}${t ? `<small>${t}</small>` : ''}` : ''; const l = $('#charla .linea'); l.innerHTML = x; l.className = 'linea' + (n ? '' : ' narra'); l.style.animation = 'none'; void l.offsetWidth; l.style.animation = ''; $('#charla .ops').innerHTML = '<li class="sigue">Espacio o clic para continuar</li>'; }
   options(o) { $('#charla .ops').innerHTML = o.map((q, i) => `<li><button data-i="${i}" class="${q.cls}"><b>${i + 1}</b><span>${q.t}</span>${q.tag ? `<em>${q.tag}</em>` : ''}</button></li>`).join(''); }
 
@@ -62,7 +67,7 @@ export class UI {
   panel(id, html, cls = '') { this.closeSilent(); this.tab = null; const g = this.g; g.mode = 'panel'; this.blur = true; this.open = id; document.exitPointerLock?.(); const p = el(`<section class="panel ${id} ${cls}">${html}</section>`); this.P.append(p); this.onClose = null; return p; }
   closeSilent() { this.P.innerHTML = ''; this.open = null; this.blur = false; if (this.mirror) { this.mirror = false; const P = this.g.player; P.show(false); this.g.camHeld = false; } }
   closePanel() { if (!this.open) return; this.closeSilent(); this.onClose = null; if (this.after) { const f = this.after; this.after = null; f(); return; } this.g.enter(); }
-  closeAll() { this.closeSilent(); this.after = null; this.onClose = null; $('#titulo').hidden = true; $('#negro').hidden = true; this.titled = false; }
+  closeAll() { this.closeSilent(); this.after = null; this.onClose = null; $('#titulo').hidden = true; $('#negro').hidden = true; $('#cine').hidden = true; $('#pregon').hidden = true; this.titled = false; }
   /** Devuelve true si la tecla la consume la interfaz. */
   key(c) {
     if (!$('#negro').hidden) { if (['Space', 'Enter', 'KeyE', 'Escape'].includes(c)) this.nextSlide?.(); return true; } if (this.titled) return true;
@@ -140,7 +145,7 @@ export class UI {
   controls() { return `<h2>Controles</h2><dl class="teclas">${[['WASD', 'Moverse'], ['Ratón', 'Mirar; en combate, elegir la dirección del golpe'], ['Mayús', 'Correr'], ['C', 'Agacharse (sigilo)'], ['Espacio', 'Saltar'], ['E / F / G', 'Interactuar / acción alternativa / robar por la espalda'], ['Clic izq.', 'Golpear · tensar el arco'], ['Clic der.', 'Parar · destensar el arco'], ['R', 'Desenvainar o envainar'], ['B', 'Arco'], ['T', 'Antorcha'], ['Q', 'Vendarse o tomar un bálsamo'], ['Tab', 'Cambiar de rival'], ['Z', 'Esperar'], ['I M J K L', 'Inventario, mapa, diario, habilidades, crónica'], ['Esc', 'Pausa']].map(([a, b]) => `<div><dt><kbd>${a}</kbd></dt><dd>${b}</dd></div>`).join('')}</dl><h3>Combate</h3><p>Para justo cuando el golpe rival brille en rojo: conseguirás una <b>parada perfecta</b> y tu siguiente golpe no se podrá bloquear. Con Armas 5, ataca en ese instante y en la misma dirección para dar un <b>golpe maestro</b>. Si te quedas sin energía, te rompen la guardia.</p>`; }
   options2(box) {
     const o = this.opt, sel = (k, n, l) => `<label>${n}<select data-k="${k}">${l.map(([v, t]) => `<option value="${v}" ${String(o[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, ran = (k, n, a, b, s) => `<label>${n}<input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${o[k]}"></label>`, chk = (k, n) => `<label class="chk"><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}>${n}</label>`;
-    box.innerHTML = `<h2>Opciones</h2><div class="opc">${sel('dif', 'Dificultad', [['historia', 'Historia'], ['normal', 'Normal'], ['dura', 'Dura']])}${sel('calidad', 'Calidad gráfica', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta'], ['ultra', 'Ultra']])}${sel('tex', 'Texturas (recarga)', [[1, 'Máxima'], [2, 'Media'], [4, 'Baja']])}${ran('fov', 'Campo de visión', 55, 90, 1)}${ran('bright', 'Brillo', 0.7, 1.6, 0.05)}${ran('sens', 'Sensibilidad', 0.2, 3, 0.05)}${ran('master', 'Volumen general', 0, 1, 0.05)}${ran('music', 'Música', 0, 1, 0.05)}${ran('fx', 'Efectos', 0, 1, 0.05)}${chk('lock', 'Fijar al rival en combate')}${chk('bob', 'Balanceo de la cámara')}${chk('invY', 'Invertir eje vertical')}${chk('voices', 'Voces sintéticas en los diálogos')}</div>`;
+    box.innerHTML = `<h2>Opciones</h2><div class="opc">${sel('dif', 'Dificultad', [['historia', 'Historia'], ['normal', 'Normal'], ['dura', 'Dura']])}${sel('calidad', 'Calidad gráfica', [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta'], ['ultra', 'Ultra']])}${sel('tex', 'Texturas (recarga)', [[1, 'Máxima'], [2, 'Media'], [4, 'Baja']])}${ran('fov', 'Campo de visión', 55, 90, 1)}${ran('bright', 'Brillo', 0.7, 1.6, 0.05)}${ran('sens', 'Sensibilidad', 0.2, 3, 0.05)}${ran('master', 'Volumen general', 0, 1, 0.05)}${ran('music', 'Música', 0, 1, 0.05)}${ran('fx', 'Efectos', 0, 1, 0.05)}${chk('lock', 'Fijar al rival en combate')}${chk('bob', 'Balanceo de la cámara')}${chk('invY', 'Invertir eje vertical')}${chk('voices', 'Voces de personajes y narración')}</div>`;
     box.oninput = (e) => { const i = e.target, k = i.dataset.k; if (!k) return; const v = i.type === 'checkbox' ? i.checked : i.type === 'range' || k === 'tex' ? +i.value : i.value; o[k] = v; this.saveOpt(k); if (k === 'tex' && e.type === 'input') this.note('La resolución de texturas cambiará al recargar la página.'); };
   }
   pause() { if (this.open || !['juego'].includes(this.g.mode)) return; this.tab = null; const g = this.g, b = this.panel('pausa', '<div class="izq"><h2>Pausa</h2><button data-a="seguir">Seguir</button><button data-a="cargar">Cargar partida</button><button data-a="opciones">Opciones</button><button data-a="controles">Controles</button><button data-a="salir">Salir al título</button><p>Se guarda al dormir, al beber hidromiel de romero y al avanzar la historia.</p></div><div class="lado on"></div>'), side = $('.lado', b); side.innerHTML = this.controls(); b.addEventListener('click', (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; side.oninput = side.onclick = null; if (a === 'seguir') this.closePanel(); else if (a === 'cargar') this.saveList(side); else if (a === 'opciones') this.options2(side); else if (a === 'controles') side.innerHTML = this.controls(); else if (a === 'salir') { g.mode = 'menu'; this.title(); } }); }

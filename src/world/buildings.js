@@ -28,7 +28,12 @@ export function house(b, w, d, style, id, o = {}) {
     b.box('revoco', 0, h + 0.18, 0, w + j, H - h - 0.18, d + j, { color: tint, solid: true });
     for (const s of [1, -1]) {
       b.box('viga', 0, h, s * (d / 2 + j / 2 - 0.1), w + j + 0.1, 0.2, 0.22);
-      for (let i = 0; i <= 4; i++) b.box('viga', -w / 2 + (w * i) / 4, h + 0.18, s * (d / 2 + j / 2), 0.17, H - h - 0.18, 0.08);
+      for (let i = 0; i <= 4; i++) {
+        const px = -w / 2 + (w * i) / 4;
+        b.box('viga', px, h + 0.18, s * (d / 2 + j / 2), 0.17, H - h - 0.18, 0.08);
+        // ménsulas de madera bajo el voladizo
+        b.box('viga', px, h - 0.22, s * (d / 2 + 0.08), 0.14, 0.24, 0.24);
+      }
       b.box('viga', 0, H - 0.2, s * (d / 2 + j / 2), w + j, 0.18, 0.09);
       for (const i of [-0.375, 0.375]) b.box('viga', i * w, h + 0.1, s * (d / 2 + j / 2 + 0.005), 0.12, 2.3, 0.06, { rz: s * i > 0 ? 0.62 : -0.62 });
       b.box('hierro', s * w * 0.125, h + 0.9, d / 2 + j / 2 + 0.02, 0.5, 0.7, 0.05, { color: 0x15110d });
@@ -42,12 +47,16 @@ export function house(b, w, d, style, id, o = {}) {
       }
       b.box('viga', 0, h - 0.18, s * (d / 2), w, 0.17, 0.08); b.box('viga', s * (w / 2), 0, 0, 0.07, h, 0.17); b.box('viga', s * (w / 2), h - 0.18, 0, 0.08, 0.17, d);
     }
+  } else {
+    // zócalo y sillares de esquina en casas de piedra
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('sillar', sx * (w / 2 + 0.02), 0, sz * (d / 2 + 0.02), 0.36, h, 0.36, { color: 0xe6ddd0 });
   }
   b.box('viga', dc, 2.15, d / 2 - t / 2 + 0.03, doorW + 0.5, 0.2, t + 0.1);
   for (const s of [1, -1]) b.box('viga', dc + s * (doorW / 2 + 0.04), 0, d / 2 - t / 2 + 0.02, 0.1, 2.15, t + 0.06);
   b.box('porton', win + 0.45, 1.22, d / 2 + 0.05, 0.32, 0.76, 0.04); b.box('viga', win, 1.17, d / 2, 0.75, 0.07, 0.18);
   const rm = o.roof ?? (stone && r() < 0.65 ? 'losa' : 'paja'), j = tall ? 0.28 : 0;
   b.roof(rm, H, w + j, d + j, rise + (rm === 'losa' ? 0 : 0.5), { wall: low, wcolor: tint, th: rm === 'losa' ? 0.22 : 0.36 });
+  if (stone && r() < 0.55) P.chimney(b, -Math.sign(dc || 1) * (w * 0.24), H + rise * 0.45, -d * 0.18, r() < 0.6);
   // interior
   b.box('tierra', 0, 0.02, 0, w - t * 2, 0.02, d - t * 2, { color: 0xd0c0a8 });
   b.box('tablon', 0, h - 0.06, 0, w - t, 0.07, d - t, { solid: true });
@@ -86,10 +95,15 @@ export function basilica(b, api) {
   b.box('enlosado', 0, -0.2, 0, L, 0.32, Wd, { solid: true, uo: 0.3 });
   const bay = 5.0, n = 6, st = -L / 2 + 2.0;
   for (const s of [1, -1]) {
-    // naves laterales con saeteras y contrafuertes
+    // naves laterales con saeteras, contrafuertes y cornisas labradas
     const S = rect(L, hA); for (let i = 0; i < 6; i++) S.holes.push(horseshoe(-L / 2 + 4 + i * 5.2, 3.55, 0.42, 2.0));
     b.shape('sillar', S, t, 0, 0, s * (Wd / 2 - t / 2), 0, { color: warm, grime: 0.3 }); b.solid(0, 0, s * (Wd / 2 - t / 2), L, hA, t);
-    for (let i = 0; i < 7; i++) b.box('sillar', -L / 2 + 1.3 + i * 5.2, -0.5, s * (Wd / 2 + 0.35), 0.9, hA - 0.2, 0.75, { solid: true, grime: 0.3 });
+    b.box('sillar', 0, hA - 0.14, s * (Wd / 2 + 0.14), L + 0.8, 0.24, 0.45, { color: 0xf2e4cc });
+    for (let i = 0; i < 7; i++) {
+      const bx = -L / 2 + 1.3 + i * 5.2;
+      b.box('sillar', bx, -0.5, s * (Wd / 2 + 0.35), 0.9, hA - 0.2, 0.75, { solid: true, grime: 0.3 });
+      b.box('sillar', bx, hA - 0.75, s * (Wd / 2 + 0.4), 1.05, 0.22, 0.88, { color: 0xf0e0c6 });
+    }
     const aw = (Wd - na) / 2, an = 0.4;
     b.box('losa', 0, hA + aw * 0.21, s * (na / 2 + aw / 2 + 0.05), L + 0.6, 0.2, (aw + 0.9) / Math.cos(an), { rx: s * an }); b.solid(0, hA, s * (na / 2 + aw / 2), L, 2.2, aw, 0, { noNav: true });
     b.box('tablon', 0, hA - 0.12, s * (na / 2 + aw / 2), L - 1, 0.1, aw - 0.6);
@@ -108,16 +122,26 @@ export function basilica(b, api) {
     for (const e of [-1, 1]) b.solid(e * (L / 2 - 1), 0, s * (na / 2 + 0.35), 2, 6, 0.7);
     for (let i = 0; i < n; i++) { const c = b.world(st + bay * (i + 0.5), 8.3, (s * na) / 2); b.shafts.push({ x: c.x, y: c.y, z: c.z, s }); }
   }
-  // fachada oeste con portada
+  // fachada oeste con portada, imposta, pilastras y estandartes jacobeos
   const outline = () => { const F = new THREE.Shape(); [[-Wd / 2, 0], [Wd / 2, 0], [Wd / 2, hA], [na / 2 + 0.7, hA + 2.1], [na / 2 + 0.7, hN + 0.08], [0, hN + 3.04], [-na / 2 - 0.7, hN + 0.08], [-na / 2 - 0.7, hA + 2.1], [-Wd / 2, hA]].forEach(([x, y], i) => (i ? F.lineTo(x, y) : F.moveTo(x, y))); F.closePath(); return F; };
   const F = outline(); F.holes.push(horseshoe(0, 3.3, 1.55, 0.001), horseshoe(0, 8.4, 0.75, 6.6), horseshoe(2.1, 8.0, 0.45, 6.6), horseshoe(-2.1, 8.0, 0.45, 6.6));
   b.shape('sillar', F, t, x0 + t / 2, 0, 0, -PI / 2, { color: warm, grime: 0.3 });
-  for (const s of [1, -1]) b.solid(x0 + t / 2, 0, s * (Wd / 4 + 0.68), t, hA, Wd / 2 - 1.36);
+  b.box('sillar', x0 - 0.14, 5.55, 0, 0.34, 0.24, na + 2.4, { color: 0xf2e3c8 });
+  for (const s of [1, -1]) {
+    b.solid(x0 + t / 2, 0, s * (Wd / 4 + 0.68), t, hA, Wd / 2 - 1.36);
+    b.box('sillar', x0 - 0.22, 0, s * 2.45, 0.52, 5.65, 0.55, { color: 0xf0e0c6 });
+    b.box('sillar', x0 - 0.22, 0, s * (na / 2 + 0.5), 0.58, hN + 0.1, 0.62, { color: 0xeee0c8 });
+    P.banner(b, x0 - 0.25, 8.4, s * 4.2, -PI / 2, 0x7c1f1a, 1.15, 3.4);
+    P.brazier(b, x0 - 1.4, s * 2.9, { night: true });
+  }
+  b.box('enlosado', x0 - 0.85, -0.04, 0, 1.8, 0.16, 5.2, { solid: true, color: 0xe6dbc8 });
   b.solid(x0 + t / 2, 4.9, 0, t, 8, Wd);
   for (let i = 0; i < 17; i++) { const a = -0.45 + ((PI + 0.9) * i) / 16; b.at(x0 - 0.06, 3.3, 0, -PI / 2, () => b.box('sillar', Math.cos(a) * 1.79, Math.sin(a) * 1.79 - 0.24, 0, 0.425, 0.48, 0.24, { rz: a - PI / 2, uo: i * 0.7, color: i % 2 ? 0xd8a48a : 0xffffff })); }
-  // espadaña con las dos campanas
+  // espadaña con las dos campanas y cruz de piedra en el remate
   const E = rect(6.4, 4.6); for (const s of [1, -1]) E.holes.push(horseshoe(s * 1.45, 2.4, 0.95, 0.7));
   b.shape('sillar', E, 0.9, x0 + 0.6, hN + 1.8, 0, -PI / 2, { color: warm }); b.at(x0 + 0.6, hN + 6.4, 0, PI / 2, () => b.roof('losa', 0, 6.4, 1, 0.7, { over: 0.25, th: 0.15, wall: 'sillar' }));
+  b.box('sillar', x0 + 0.6, hN + 7.1, 0, 0.22, 1.85, 0.22, { color: 0xf4e8d2 });
+  b.box('sillar', x0 + 0.6, hN + 8.15, 0, 0.22, 0.22, 1.1, { color: 0xf4e8d2 });
   api.bells = [];
   for (const s of [1, -1]) {
     const gr = new THREE.Group(), pts = [[0.02, 0], [0.14, -0.02], [0.24, -0.1], [0.29, -0.35], [0.33, -0.65], [0.44, -0.9], [0.54, -1.02], [0.5, -1.04]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -162,6 +186,7 @@ export function hall(b, w, d, h, id, o = {}) {
   const t = 0.7, S = rect(w, h); S.holes.push(horseshoe(0, 2.15, 0.95, 0.001));
   const nw = Math.floor(w / 4); for (let i = 0; i < nw; i++) { const c = -w / 2 + ((i + 0.5) * w) / nw; if (Math.abs(c) > 1.7) S.holes.push(horseshoe(c, h - 1.5, 0.45, h - 2.7)); }
   b.shape('sillar', S, t, 0, 0, d / 2 - t / 2, 0, { color: 0xfff0dc, grime: 0.3 });
+  b.box('sillar', 0, h - 0.14, d / 2 + 0.08, w + 0.5, 0.22, 0.32, { color: 0xf0e0c6 });
   for (const s of [1, -1]) b.solid(s * (w / 4 + 0.42), 0, d / 2 - t / 2, w / 2 - 0.84, h, t);
   b.solid(0, 3.0, d / 2 - t / 2, w, h - 3, t);
   b.wall('sillar', 0, 0, -d / 2 + t / 2, w, h, t); for (const s of [1, -1]) b.wall('sillar', s * (w / 2 - t / 2), 0, 0, d - t * 2, h, t, PI / 2);
@@ -185,6 +210,8 @@ export function cityWall(b, api) {
         const x = (k + 0.5) * l;
         b.box('laja', x, -4, 0, l, 4, T + 0.3, { uo: x }); b.box('laja', x, 0, 0, l, H, T, { uo: x, grime: 0.35 });
         b.box('sillar', x, H - 0.02, -T / 2 + 0.2, l, 1.0, 0.45); b.box('sillar', x, H, 0.1, l, 0.05, T - 0.3, { color: 0xc8bca8 });
+        // cornisa de piedra saliente bajo el adarve
+        b.box('sillar', x, H - 0.24, -T / 2 - 0.12, l, 0.24, 0.32, { color: 0xdccdb8 });
       }
       b.solid(len / 2, -4, 0, len, H + 4, T); b.solid(len / 2, H, -T / 2 + 0.2, len, 1.0, 0.45, 0, nn);
       for (let x = 0.7; x < len - 0.3; x += 1.9) { b.box('sillar', x, H + 0.98, -T / 2 + 0.2, 1.0, 0.75, 0.45); b.solid(x, H + 0.98, -T / 2 + 0.2, 1.0, 0.75, 0.45, 0, nn); }
@@ -194,18 +221,19 @@ export function cityWall(b, api) {
         b.box('sillar', nearA ? 4.0 : len - 4.0, 0, T / 2 + 0.85, 2.7, H, 1.7, { solid: true });
       }
       for (let x = 12; x < len - 6; x += 16) P.torch(b, x, 3, T / 2, 0, { night: true });
+      if (len > 18) P.brazier(b, len * 0.5, 0.2, { night: true });
     });
     b.box('laja', a[0], C - 4, a[1], T, H + 3.98, T, { solid: true, ry: rot });
     if (!gateSegs.includes((i + n - 1) % n)) {
       const p = WALL[(i + n - 1) % n], rp = Math.atan2(-(a[1] - p[1]), a[0] - p[0]), m = rp + (((rot - rp + PI * 5) % (2 * PI)) - PI) / 2;
-      b.at(a[0], C, a[1], m, () => tower(b, 0, -T / 2 - 1.9, 4.8, 8.6));
+      b.at(a[0], C, a[1], m, () => tower(b, 0, -T / 2 - 1.9, 4.8, 8.6, i % 2 === 0));
     }
   }
   for (const k in GATES) {
     const g = GATES[k];
     b.at(g.x, C, g.z, g.rot, () => {
       const half = 7, op = 2.5;
-      for (const s of [1, -1]) { b.box('laja', s * ((half + op) / 2), -4, 0, half - op, H + 4, T, { solid: true, grime: 0.2 }); tower(b, s * 5.0, T / 2 + 1.6, 4.7, 10.2); b.solid(s * 2.42, 0, 0, 0.24, 5, T); }
+      for (const s of [1, -1]) { b.box('laja', s * ((half + op) / 2), -4, 0, half - op, H + 4, T, { solid: true, grime: 0.2 }); tower(b, s * 5.0, T / 2 + 1.6, 4.7, 10.2, false); b.solid(s * 2.42, 0, 0, 0.24, 5, T); }
       const S = rect(op * 2 + 0.2, H); S.holes.push(horseshoe(0, 3.05, 2.35, 0.001, 2.3)); b.shape('sillar', S, T, 0, 0, 0, 0, { color: 0xf5e8d4 }); b.solid(0, 5.2, 0, op * 2, H - 5.2, T, 0, nn);
       b.box('sillar', 0, H, 0, half * 2, 0.05, T - 0.2, { color: 0xc8bca8 }); b.box('sillar', 0, H, T / 2 - 0.2, 5.6, 1.0, 0.45, { solid: true, col: nn });
       for (const x of [-1.9, 0, 1.9]) b.box('sillar', x, H + 0.98, T / 2 - 0.2, 1.0, 0.75, 0.45, { solid: true, col: nn });
@@ -217,8 +245,9 @@ export function cityWall(b, api) {
     });
   }
 }
-function tower(b, x, z, s, h) {
+function tower(b, x, z, s, h, withBanner = false) {
   b.box('laja', x, -4.5, z, s + 0.3, 4.5, s + 0.3); b.box('laja', x, 0, z, s, h, s, { grime: 0.35 }); b.solid(x, -4.5, z, s, h + 4.5, s); b.box('sillar', x, h, z, s + 0.4, 0.3, s + 0.4);
   for (let i = 0; i < 3; i++) for (const k of [1, -1]) { const p = (i - 1) * (s / 2.6); b.box('sillar', x + p, h + 0.3, z + k * (s / 2), 0.95, 0.95, 0.4); b.box('sillar', x + k * (s / 2), h + 0.3, z + p, 0.4, 0.95, 0.95); }
   for (const k of [1, -1]) b.box('hierro', x, h * 0.55, z + k * (s / 2 + 0.005), 0.13, 0.95, 0.02, { color: 0x0c0a08 });
+  if (withBanner) P.banner(b, x, h - 0.6, z - s / 2 - 0.08, PI, 0x7c1f1a, 1.0, 2.7);
 }
