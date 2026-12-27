@@ -2,15 +2,21 @@
 import * as THREE from 'three';
 import { TEX } from '../render/textures.js';
 import { MODEL } from '../render/assets.js';
+import { applyCSM } from '../render/sky.js';
 
 let mats;
-const M = () => (mats ??= {
-  acero: new THREE.MeshStandardMaterial({ color: 0xb4b8bb, metalness: 0.9, roughness: 0.4, normalMap: TEX.hierro.normalMap, normalScale: new THREE.Vector2(0.25, 0.25) }),
-  hierro: new THREE.MeshStandardMaterial({ map: TEX.hierro.map, normalMap: TEX.hierro.normalMap, roughnessMap: TEX.hierro.arm, metalnessMap: TEX.hierro.arm, metalness: 1, roughness: 1, color: 0xb0aaa2 }), oro: new THREE.MeshStandardMaterial({ color: 0xc9963a, metalness: 0.95, roughness: 0.34 }),
-  cuero: new THREE.MeshStandardMaterial({ map: TEX.cuero.map, normalMap: TEX.cuero.normalMap, color: 0xffffff, roughness: 0.75 }), palo: new THREE.MeshStandardMaterial({ map: TEX.madera.map, normalMap: TEX.madera.normalMap, roughness: 0.8, color: 0xffe2c0 }), rojo: new THREE.MeshStandardMaterial({ map: TEX.madera.map, normalMap: TEX.madera.normalMap, color: 0xd8483a, roughness: 0.75 }), azul: new THREE.MeshStandardMaterial({ map: TEX.madera.map, normalMap: TEX.madera.normalMap, color: 0x5a86a8, roughness: 0.75 }), piel: new THREE.MeshStandardMaterial({ map: TEX.cuero.map, normalMap: TEX.cuero.normalMap, color: 0xffffff, roughness: 0.8 }),
-  hilo: new THREE.MeshStandardMaterial({ color: 0xd8ccb0, roughness: 1 }), fuego: new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.6, 0.3) }),
-});
-const mesh = (g, m) => { const q = new THREE.Mesh(g, m); q.castShadow = true; return q; };
+const M = () => {
+  if (mats) return mats;
+  mats = {
+    acero: new THREE.MeshStandardMaterial({ color: 0xb4b8bb, metalness: 0.9, roughness: 0.4, normalMap: TEX.hierro.normalMap, normalScale: new THREE.Vector2(0.25, 0.25) }),
+    hierro: new THREE.MeshStandardMaterial({ map: TEX.hierro.map, normalMap: TEX.hierro.normalMap, roughnessMap: TEX.hierro.arm, metalnessMap: TEX.hierro.arm, metalness: 1, roughness: 1, color: 0xb0aaa2 }), oro: new THREE.MeshStandardMaterial({ color: 0xc9963a, metalness: 0.95, roughness: 0.34 }),
+    cuero: new THREE.MeshStandardMaterial({ map: TEX.cuero.map, normalMap: TEX.cuero.normalMap, color: 0xffffff, roughness: 0.75 }), palo: new THREE.MeshStandardMaterial({ map: TEX.madera.map, normalMap: TEX.madera.normalMap, roughness: 0.8, color: 0xffe2c0 }), rojo: new THREE.MeshStandardMaterial({ map: TEX.madera.map, normalMap: TEX.madera.normalMap, color: 0xd8483a, roughness: 0.75 }), azul: new THREE.MeshStandardMaterial({ map: TEX.madera.map, normalMap: TEX.madera.normalMap, color: 0x5a86a8, roughness: 0.75 }), piel: new THREE.MeshStandardMaterial({ map: TEX.cuero.map, normalMap: TEX.cuero.normalMap, color: 0xffffff, roughness: 0.8 }),
+    hilo: new THREE.MeshStandardMaterial({ color: 0xd8ccb0, roughness: 1 }), fuego: new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.6, 0.3) }),
+  };
+  Object.values(mats).forEach(applyCSM);
+  return mats;
+};
+const mesh = (g, m) => { applyCSM(m); const q = new THREE.Mesh(g, m); q.castShadow = true; return q; };
 /** Hoja de sección romboidal con acanaladura y punta. */
 function blade(L, w, t, curve = 0) {
   const n = 14, p = [], idx = []; for (let i = 0; i <= n; i++) { const f = i / n, z = f * L, k = f > 0.86 ? Math.max(0.02, 1 - Math.pow((f - 0.86) / 0.14, 1.4)) : 1 - f * 0.22, x = curve * f * f, W = w * k, T = t * (1 - f * 0.4) * Math.min(1, k * 1.6); for (const [a, b] of [[-1, 0], [-0.32, 1], [0, 0.55 + f * 0.4], [0.32, 1], [1, 0], [0.32, -1], [0, -0.55 - f * 0.4], [-0.32, -1]]) p.push(b * T, x + a * W, z); if (i < n) for (let k2 = 0; k2 < 8; k2++) { const a = i * 8 + k2, b = i * 8 + ((k2 + 1) % 8); idx.push(a, b, a + 8, b, b + 8, a + 8); } }

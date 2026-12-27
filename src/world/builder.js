@@ -107,15 +107,32 @@ export class Builder {
       seg(a, len / 2, 0, h);
     });
   }
-  /** Tejado a dos aguas con cumbrera a lo largo de X. */
+  /** Tejado a dos aguas con cumbrera, cabrios vistos bajo el alero, guardamalletas y remate de losa. */
   roof(mat, y, w, d, rise, o = {}) {
-    const oh = o.over ?? 0.45, th = o.th ?? 0.3, half = d / 2 + oh, ang = Math.atan2(rise, d / 2), L = half / Math.cos(ang) + 0.04, wall = o.wall;
+    const oh = o.over ?? 0.52, th = o.th ?? 0.3, half = d / 2 + oh, ang = Math.atan2(rise, d / 2), L = half / Math.cos(ang) + 0.06, wall = o.wall;
+    const roofW = w + oh * 2;
     for (const s of [1, -1]) {
       const cy = y + rise - Math.tan(ang) * (half / 2), cz = (s * half) / 2;
-      this.box(mat, 0, cy - th / 2 + (th / 2) * Math.cos(ang), cz, w + oh * 2, th, L, { rx: s * ang, color: o.color });
+      this.box(mat, 0, cy - th / 2 + (th / 2) * Math.cos(ang), cz, roofW, th, L, { rx: s * ang, color: o.color });
+      // Cabrios vistos (colas de viga) sobresaliendo bajo el alero
+      const nRaf = Math.max(3, Math.round(roofW / 0.92));
+      for (let i = 0; i <= nRaf; i++) {
+        const rxp = -roofW / 2 + 0.18 + ((roofW - 0.36) * i) / nRaf;
+        this.box('viga', rxp, y - 0.16 - Math.tan(ang) * (oh * 0.55), s * (d / 2 + oh * 0.45), 0.1, 0.12, oh * 1.15, { rx: s * ang });
+      }
+      // Guardamalletas (tablas de remate en ambos hastiales)
+      for (const sx of [1, -1]) {
+        this.box('viga', sx * (roofW / 2 - 0.04), cy - th * 0.62, cz, 0.11, 0.24, L + 0.08, { rx: s * ang });
+      }
     }
-    if (mat === 'paja') this.cyl('paja', 0, y + rise + 0.1, 0, 0.27, 0.27, w + oh * 2 + 0.1, 12, { rz: Math.PI / 2, color: o.color });
-    if (wall) for (const s of [1, -1]) { const S = new THREE.Shape(); S.moveTo(-d / 2, 0); S.lineTo(d / 2, 0); S.lineTo(0, rise); S.closePath(); this.shape(wall, S, 0.3, s * (w / 2 - 0.15), y, 0, Math.PI / 2, { color: o.wcolor }); }
+    if (mat === 'paja') {
+      this.cyl('paja', 0, y + rise + 0.1, 0, 0.28, 0.28, roofW + 0.12, 12, { rz: Math.PI / 2, color: o.color });
+    } else {
+      // Cumbrera de pizarra/losa y viga hilera saliente
+      this.cyl('losa', 0, y + rise + 0.08, 0, 0.16, 0.16, roofW + 0.14, 7, { rz: Math.PI / 2, color: 0x707278 });
+      this.box('viga', 0, y + rise - 0.26, 0, roofW + 0.26, 0.18, 0.18);
+    }
+    if (wall) for (const s of [1, -1]) { const S = new THREE.Shape(); S.moveTo(-d / 2, 0); S.lineTo(d / 2, 0); S.lineTo(0, rise); S.closePath(); this.shape(wall, S, 0.34, s * (w / 2 - 0.17), y, 0, Math.PI / 2, { color: o.wcolor }); }
     for (let k = 0; k < 3; k++) { const f = (k + 0.5) / 3; this.solid(0, y + rise * k / 3, 0, w, rise / 3, d * (1 - f) + 0.6, 0, { noNav: true }); }
   }
   fire(x, y, z, size = 1, o = {}) { const p = this.world(x, y, z); const f = { x: p.x, y: p.y, z: p.z, size, on: true, light: 1, ...o }; this.fires.push(f); return f; }

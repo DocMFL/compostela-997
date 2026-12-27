@@ -15,25 +15,27 @@ export function buildCity(b, api) {
 
   at('palacio', 0, () => hall(b, 18, 10, 5, 'palacio', { name: 'Palacio episcopal', inside: (_, X, Z) => {
     P.table(b, 0, -2.2, 3.4, 1.1); P.bench(b, -0.9, -3.4, 1.2); P.bench(b, 0.9, -3.4, 1.2); P.candle(b, -1.2, 0.78, -2.2, { always: true, light: 0.5 }); P.candle(b, 1.1, 0.78, -2.3, { always: true });
-    P.shelf(b, -X + 0.2, -1, PI / 2); P.shelf(b, -X + 0.2, 0.6, PI / 2); P.bed(b, X - 0.8, -Z + 1.3, 0, 0x7c1f1a); P.chest(b, X - 0.4, 1.6, -PI / 2);
+    P.metalJug(b, 0.25, 0.78, -2.15, 0.9); P.bookshelf(b, -X + 0.36, -1.2, PI / 2); P.bookshelf(b, -X + 0.36, 0.75, PI / 2); P.bed(b, X - 0.8, -Z + 1.3, 0, 0x7c1f1a); P.chest(b, X - 0.4, 1.6, -PI / 2);
     b.mark('chest', 'arca_obispo', X - 0.4, 0.5, 1.6, { lock: 3, owner: 'iglesia', name: 'Arca del obispo' }); b.mark('libro', 'codice', -X + 0.4, 1.1, -0.2, { name: 'Códices del obispo' });
     P.banner(b, -3, 4.4, -Z + 0.05, 0, 0x7c1f1a, 1.1, 2.6); P.banner(b, 3, 4.4, -Z + 0.05, 0, 0x7c1f1a, 1.1, 2.6); P.hearth(b, -4.6, 0.4); P.brazier(b, 4.2, 2.4, { always: true });
   } }));
   at('antealtares', -PI / 2, () => hall(b, 14, 12, 4.4, 'antealtares', { name: 'Antealtares', inside: (_, X, Z) => {
-    for (let i = 0; i < 4; i++) P.bed(b, -X + 0.8 + i * 1.9, -Z + 1.2, 0, 0x8a8070); P.table(b, X - 1.2, 0.5, 2.6, 0.9, PI / 2); P.bench(b, X - 2.1, 0.5, 2.4, PI / 2); P.shelf(b, X - 0.2, -3, -PI / 2); P.shelf(b, X - 0.2, 3.4, -PI / 2);
-    P.brazier(b, -2.5, 1.5, { always: true }); P.barrel(b, -X + 0.5, Z - 0.6); P.barrel(b, -X + 1.2, Z - 0.6); P.candle(b, X - 1.2, 0.78, 0.2, { always: true, light: 0.6 }); b.mark('bed', 'cama_antealtares', -X + 0.8, 0.5, -Z + 1.2, { name: 'Jergón de peregrinos' }); b.mark('alquimia', 'mesa_antealtares', X - 1.2, 0.9, 0.5, { name: 'Mesa de botica' });
+    for (let i = 0; i < 4; i++) P.bed(b, -X + 0.8 + i * 1.9, -Z + 1.2, 0, 0x8a8070); P.table(b, X - 1.2, 0.5, 2.6, 0.9, PI / 2); P.bench(b, X - 2.1, 0.5, 2.4, PI / 2); P.bookshelf(b, X - 0.36, -3, -PI / 2); P.bookshelf(b, X - 0.36, 3.4, -PI / 2);
+    P.brazier(b, -2.5, 1.5, { always: true }); P.barrel(b, -X + 0.5, Z - 0.6); P.barrel(b, -X + 1.2, Z - 0.6); P.ceramicPot(b, X - 1.2, 0.78, 1.1, 0.72); P.candle(b, X - 1.2, 0.78, 0.2, { always: true, light: 0.6 }); b.mark('bed', 'cama_antealtares', -X + 0.8, 0.5, -Z + 1.2, { name: 'Jergón de peregrinos' }); b.mark('alquimia', 'mesa_antealtares', X - 1.2, 0.9, 0.5, { name: 'Mesa de botica' });
   } }));
   at('pinario', 0, () => hall(b, 16, 10, 4.2, 'pinario', { name: 'San Martín Pinario', inside: (_, X, Z) => {
-    for (const x of [-4, -1.3, 1.4]) { P.table(b, x, -2, 1.5, 0.8); P.stool(b, x, -1.2); P.candle(b, x + 0.4, 0.78, -2, { always: true, light: 0.4 }); } P.shelf(b, -X + 0.2, 0, PI / 2); P.shelf(b, -3, -Z + 0.2); P.shelf(b, 0, -Z + 0.2); P.bed(b, X - 0.8, -Z + 1.3, 0, 0x8a8070);
+    for (const x of [-4, -1.3, 1.4]) { P.table(b, x, -2, 1.5, 0.8); P.stool(b, x, -1.2); P.candle(b, x + 0.4, 0.78, -2, { always: true, light: 0.4 }); } P.bookshelf(b, -X + 0.36, 0, PI / 2); P.bookshelf(b, -3.2, -Z + 0.36, 0); P.bookshelf(b, -0.4, -Z + 0.36, 0); P.bed(b, X - 0.8, -Z + 1.3, 0, 0x8a8070);
     b.mark('libro', 'scriptorium', -1.5, 1.1, -Z + 0.3, { name: 'Pergaminos del scriptorium' });
   } }));
 
   at('taberna', PI, () => {
     house(b, 12, 9, 'piedra', 'taberna', { empty: true, h: 3.2, tall: true, name: 'Taberna de Aldonza', roof: 'paja' });
     P.hearth(b, -3.8, -1.6); P.pot(b, -3.8, -1.6); P.table(b, 3.6, -2.4, 3.2, 0.7); for (let i = 0; i < 4; i++) P.barrel(b, 2.3 + i * 0.8, -3.6); P.shelf(b, 0.3, -3.8);
-    for (const [x, z] of [[-3.6, 1.8], [0.4, 0.6], [3.7, 1.8]]) { P.table(b, x, z, 1.8, 0.85); P.bench(b, x, z + 0.75, 1.6); P.bench(b, x, z - 0.75, 1.6); P.candle(b, x + 0.3, 0.78, z, { light: x > 0 && x < 1 ? 0.7 : 0 }); }
+    P.chandelier(b, 0.4, 3.08, 0.6, 0.85, { always: true, light: 0.9 });
+    P.ceramicPot(b, 2.5, 0.04, -2.0, 0.85); P.metalJug(b, 3.3, 0.78, -2.4, 0.9); P.metalJug(b, 4.1, 0.78, -2.35, 0.85);
+    for (const [x, z] of [[-3.6, 1.8], [0.4, 0.6], [3.7, 1.8]]) { P.table(b, x, z, 1.8, 0.85); P.bench(b, x, z + 0.75, 1.6); P.bench(b, x, z - 0.75, 1.6); P.metalJug(b, x - 0.35, 0.78, z + 0.1, 0.82); P.candle(b, x + 0.3, 0.78, z, { light: x > 0 && x < 1 ? 0.7 : 0 }); }
     P.bed(b, -5.0, -3.0, 0, 0x6b3b32); b.mark('bed', 'cama_taberna', -5.0, 0.5, -3.0, { name: 'Cama alquilada' }); b.mark('dados', 'dados', 0.4, 0.9, 0.6, { name: 'Mesa de dados' });
-    P.banner(b, -2.6, 2.75, 4.65, 0, 0x7a5a20, 0.7, 0.9); P.sign(b, 3.6, 3.1, 4.55, 0, 0x6f4320); P.torch(b, 2.6, 2.0, 4.5, 0, { night: true }); P.barrel(b, 5.2, 5.1); P.bench(b, -4.4, 5.1, 1.8); P.woodpile(b, -5.6, 4.8, 0.2);
+    P.banner(b, -2.6, 2.75, 4.65, 0, 0x7a5a20, 0.7, 0.9); P.sign(b, 3.6, 3.1, 4.55, 0, 0x6f4320); P.torch(b, 2.6, 2.0, 4.5, 0, { night: true }); P.barrel(b, 5.2, 5.1); P.crateLarge(b, 4.2, 5.1, 0.15); P.bench(b, -4.4, 5.1, 1.8); P.woodpile(b, -5.6, 4.8, 0.2);
   });
 
   at('herreria', -PI / 2, () => { // abierta al oeste
@@ -49,12 +51,12 @@ export function buildCity(b, api) {
     b.at(-4, 0, 9, PI, () => house(b, 11, 5.6, 'piedra', 'cuartel', { empty: true, tall: false, name: 'Cuerpo de guardia' }));
     b.at(-4, 0, 9, PI, () => { for (const x of [-4.4, -2.4, 3.6]) P.bed(b, x, -1.2, 0, 0x51596b); P.chest(b, 1.2, -2.0, 0); b.mark('chest', 'arca_cuartel', 1.2, 0.5, -2.0, { lock: 2, owner: 'guardia', name: 'Arca de la guardia' }); b.mark('bed', 'cama_cuartel', -4.4, 0.5, -1.2, { name: 'Camastro de la guardia' }); P.hearth(b, -0.6, -0.6); });
     P.rack(b, -9.4, 1, PI / 2); P.rack(b, 5.5, 4.8, PI); for (const x of [-7, -5.2]) P.dummy(b, x, -5.2); P.target(b, 9.4, -3.4, -PI / 2); P.target(b, 9.4, -0.8, -PI / 2); b.mark('diana', 'dianas', 9.0, 1.2, -2.1, { name: 'Dianas' });
-    P.brazier(b, 0.5, 5.6); P.hay(b, 8.6, 4.6, 0.9); P.barrel(b, 3.2, 5.0); P.fence(b, -10.5, -7, -2.2, -7); P.fence(b, 2, -7, 10.5, -7); P.fence(b, 10.5, -7, 10.5, 6);
+    P.brazier(b, 0.5, 5.6); P.hay(b, 8.6, 4.6, 0.9); P.barrel(b, 3.2, 5.0); P.crateLarge(b, 4.4, 5.1, 0.3); P.fence(b, -10.5, -7, -2.2, -7); P.fence(b, 2, -7, 10.5, -7); P.fence(b, 10.5, -7, 10.5, 6);
   });
 
   at('vimara', PI / 2, () => {
     house(b, 11, 8, 'piedra', 'vimara', { tall: true, locked: 2, name: 'Casa de Vímara', owner: 'vimara', roof: 'losa', chestLock: 2 });
-    P.banner(b, 3.4, 4.9, 4.3, 0, 0x24506a, 0.8, 1.7); P.sign(b, -3.5, 2.8, 4.1, 0, 0x24506a); P.crate(b, 4.6, 4.7, 0.8, 0.2); P.crate(b, 3.7, 4.8, 0.6, -0.3); P.barrel(b, -4.8, 4.6); P.sack(b, -4.1, 4.7);
+    P.banner(b, 3.4, 4.9, 4.3, 0, 0x24506a, 0.8, 1.7); P.sign(b, -3.5, 2.8, 4.1, 0, 0x24506a); P.crateLarge(b, 4.5, 4.7, 0.2); P.crate(b, 3.5, 4.8, 0.6, -0.3); P.barrel(b, -4.8, 4.6); P.ceramicPot(b, -4.1, 0.04, 4.65, 0.9); P.sack(b, -3.5, 4.7);
   });
   at('gonzalo', PI, () => { house(b, 10, 8, 'piedra', 'gonzalo', { tall: true, locked: 1, name: 'Casa del mayordomo Gonzalo', owner: 'gonzalo', roof: 'losa', chestLock: 2 }); P.banner(b, -3.2, 4.9, 4.3, 0, 0x4c5a22, 0.8, 1.7); });
 
@@ -62,9 +64,10 @@ export function buildCity(b, api) {
     house(b, w, d, st, `casa${i}`, { locked: i % 3 === 0 ? 1 + (i % 2) : 0 });
     if (st !== 'palloza') {
       if (i % 3 === 0) { P.barrel(b, w / 2 - 0.5, d / 2 + 0.55); P.woodpile(b, -w / 2 + 0.8, d / 2 + 0.55, 0.1); }
-      if (i % 3 === 1) { P.crate(b, -w / 2 + 0.6, d / 2 + 0.6, 0.6, 0.2); P.sack(b, -w / 2 + 1.3, d / 2 + 0.5); }
-      if (i % 4 === 2) P.bench(b, w / 2 - 1.0, d / 2 + 0.4, 1.3);
+      if (i % 3 === 1) { P.crateLarge(b, -w / 2 + 0.7, d / 2 + 0.62, 0.15); P.sack(b, -w / 2 + 1.5, d / 2 + 0.5); }
+      if (i % 4 === 2) { P.bench(b, w / 2 - 1.0, d / 2 + 0.4, 1.3); P.ceramicPot(b, w / 2 - 0.25, 0.03, d / 2 + 0.45, 0.82); }
       if (i % 5 === 0) P.banner(b, 0, 3.1, d / 2 + 0.22, 0, [0x7c1f1a, 0x3b5870, 0x9b7a30, 0x48643a][i % 4], 0.62, 1.15);
+      if (st === 'piedra' && i % 6 === 1) P.ladder(b, w / 2 + 0.48, 0.4, PI / 2, 1.15);
     }
   }));
 
@@ -87,12 +90,13 @@ export function buildCity(b, api) {
     P.pennantLine(b, -8.5, 4.6, -6.5, 8.5, 4.6, 6.2);
     P.pennantLine(b, -8.5, 4.6, 6.5, 8.5, 4.6, -6.2);
     P.pennantLine(b, -10.8, 4.3, 0, 10.6, 4.3, 0);
-    // Carros, faroles, abrevadero y pilas de mercancía
+    // Carros, faroles, abrevadero y pilas de mercancía fotogramétrica
     P.wagon(b, 4.2, 6.8, 1.25, 0xded2b8);
     P.cart(b, -5.6, 9.6, 2.35);
     P.trough(b, -2.8, 2.6, 0.4);
     for (const [lx, lz, lr] of [[-5.2, -3.4, 0.6], [5.4, -3.2, -2.4], [-5.0, 4.0, 0.9], [5.5, 3.6, -2.1]]) P.lanternPost(b, lx, lz, lr);
-    P.crate(b, -4.4, 7.6, 0.7, 0.4); P.crate(b, -4.3, 7.5, 0.5, 0.1, 0.5); P.sack(b, -3.6, 8.0);
+    P.crateLarge(b, -4.4, 7.6, 0.4); P.crate(b, -4.2, 7.5, 0.5, 0.1, 0.52); P.sack(b, -3.6, 8.0);
+    P.ceramicPot(b, 2.5, 0.03, -8.4, 0.95); P.ceramicPot(b, 3.2, 0.03, -8.2, 0.82); P.metalJug(b, -1.2, 0.85, -9.2, 0.95);
     P.barrel(b, 6.2, 2.2); P.barrel(b, 6.8, 2.6); P.sack(b, 6.1, 3.1); P.bench(b, 2.6, -2.4, 1.7, -0.4);
   });
   // Plaza ante la Basílica con cruceiro gallego labrado, picota medieval, bancos de peregrinos y faroles
@@ -131,18 +135,20 @@ function buildOutside(b, api, at) {
   at('mamoa', 0.5, () => {
     for (let i = 0; i < 7; i++) { const a = 0.75 + (i / 6) * (6.28 - 1.5); b.box('roca', Math.sin(a) * 1.7, -0.6, Math.cos(a) * 1.7, 1.15, 2.6 + (i % 3) * 0.12, 0.38, { ry: a, rx: -0.1, solid: true }); }
     b.box('roca', 0, 1.98, 0.1, 4.3, 0.5, 3.9, { rz: 0.05, rx: -0.04, ry: 0.2, solid: true, col: { noNav: true } }); for (const s of [1, -1]) for (let k = 0; k < 2; k++) b.box('roca', s * 1.0, -0.7, 2.7 + k * 1.2, 0.35, 1.8 - k * 0.4, 1.0, { rz: -s * 0.12, solid: true });
+    P.mossBoulder(b, -3.4, 2.6, 0.85, 0.6); P.mossBoulder(b, 3.6, -1.8, 0.75, 2.1); P.fallenLog(b, -4.5, -3.6, 0.8, 0.9);
     b.box('roca', 0, 0, -0.6, 1.4, 0.35, 0.8); b.mark('mamoa', 'ofrenda', 0, 0.5, -0.6, { name: 'Losa de la moura' }); b.interiors.push(inside(b, 0, 0, 1.6, 1.8, 2));
   });
   // choza de la meiga
   at('meiga', 0.6, () => {
     house(b, 7, 7, 'palloza', 'meiga', { owner: 'xoana', empty: true }); P.hearth(b, 0, -0.4); P.pot(b, 0, -0.4); P.bed(b, -2.3, -0.8, 0.1, 0x5d6b4a); P.shelf(b, 1.2, -3.0, -0.35); P.table(b, 2.3, 0.4, 1.5, 0.7, PI / 2 + 0.2);
+    P.ceramicPot(b, 1.6, 0.03, 1.4, 0.88); P.ceramicPot(b, -1.8, 0.03, 1.8, 0.75);
     b.mark('alquimia', 'mesa_meiga', 2.3, 0.95, 0.4, { name: 'Mesa de hierbas' }); for (let i = 0; i < 7; i++) b.cyl('paja', -1.5 + i * 0.5, 1.55, 1.8 - Math.abs(i - 3) * 0.25, 0.02, 0.09, 0.32, 6, { color: i % 2 ? 0x8aa04a : 0xb08a9a });
-    P.fence(b, -6, 6.5, -1.5, 7.5); P.barrel(b, 3.3, 5.0); for (let i = 0; i < 4; i++) b.ball('roca', -4 + i * 0.4, 0.1, 5 + (i % 2) * 0.4, 0.25, 0.2, 0.25, { seg: 7 });
+    P.fence(b, -6, 6.5, -1.5, 7.5); P.barrel(b, 3.3, 5.0); P.mossBoulder(b, -4.6, 5.2, 0.7, 0.9); P.fallenLog(b, 5.2, 3.8, 1.4, 0.85);
   });
   // guarida de bandidos
   at('bandidos', 0, () => {
     P.hearth(b, 0, 0); P.tent(b, -6, -4, 0.8, 2.0, 0x8f7a56, 0x4a3a28); P.tent(b, 5.5, -5, -0.7, 2.0, 0x7d6b4c, 0x4a3a28); P.tent(b, 6.5, 4, -1.9, 1.9, 0x87734f, 0x4a3a28);
-    P.chest(b, 5.9, -5.6, -0.7); b.mark('chest', 'arca_bandidos', 5.9, 0.5, -5.6, { lock: 1, name: 'Botín de los bandidos' }); P.bench(b, -1.8, 0.4, 1.4, 1.4); P.bench(b, 0.5, -1.9, 1.4, 0.2); P.crate(b, -4, 3.2, 0.8, 0.3); P.barrel(b, -4.9, 3); P.rack(b, 1.5, -7, 0); P.cart(b, -8, 4, 0.5);
+    P.chest(b, 5.9, -5.6, -0.7); b.mark('chest', 'arca_bandidos', 5.9, 0.5, -5.6, { lock: 1, name: 'Botín de los bandidos' }); P.bench(b, -1.8, 0.4, 1.4, 1.4); P.bench(b, 0.5, -1.9, 1.4, 0.2); P.crateLarge(b, -4, 3.2, 0.3); P.barrel(b, -4.9, 3); P.rack(b, 1.5, -7, 0); P.cart(b, -8, 4, 0.5);
   });
   // campamento de la vanguardia cordobesa
   at('moros', 0, () => {
@@ -184,6 +190,9 @@ function buildOutside(b, api, at) {
     });
     put(0.2, 2.4, () => P.hearth(b, 0, 0));
     put(6.4, -4.6, () => { P.chest(b, 0.6, 0.4, -0.8); b.mark('chest', 'arca_castro', 0.6, 0.5, 0.4, { lock: 1, name: 'Arca de bronce del castro' }); });
+    put(-10.5, 2.5, () => P.mossBoulder(b, 0, 0, 0.95, 0.8));
+    put(9.8, 4.8, () => P.mossBoulder(b, 0, 0, 0.85, 2.4));
+    put(3.2, -10.4, () => P.fallenLog(b, 0, 0, 0.6, 1.0));
   });
   // Pena da Serpe: afloramiento granítico con petroglifos de laberinto y serpiente
   at('petroglifos', -0.45, () => {
@@ -195,6 +204,8 @@ function buildOutside(b, api, at) {
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
       b.at(x, gy(x, z), z, a, () => P.menhir(b, 0, 0, 1.7 + (i % 3) * 0.45, i));
     }
+    b.at(-5.2, gy(-5.2, -4.1), -4.1, 0, () => P.mossBoulder(b, 0, 0, 0.9, 1.2));
+    b.at(5.8, gy(5.8, 3.6), 3.6, 0, () => P.fallenLog(b, 0, 0, 2.1, 0.95));
   });
   // Ara de Berobreo: crómlech celta y fuente sagrada en el bosque del suroeste
   at('santuario', 0.35, () => {
@@ -207,6 +218,9 @@ function buildOutside(b, api, at) {
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
       b.at(x, gy(x, z), z, a, () => P.menhir(b, 0, 0, 2.35 + (i % 3) * 0.45, a * 0.5));
     }
+    b.at(-4.8, gy(-4.8, -5.2), -5.2, 0, () => P.mossBoulder(b, 0, 0, 0.85, 0.4));
+    b.at(4.9, gy(4.9, -4.6), -4.6, 0, () => P.mossBoulder(b, 0, 0, 0.8, 2.8));
+    b.at(-6.2, gy(-6.2, 4.4), 4.4, 0, () => P.fallenLog(b, 0, 0, 0.9, 1.0));
   });
   // carro volcado junto al inicio, cruces de camino
   g(-37, 262, 2.2, () => { P.cart(b, 0, 0, 0); P.sack(b, 1.6, 0.3); P.crate(b, 1.7, -1.2, 0.6, 0.5); P.barrel(b, -1.6, 1.2); }); g(-4, 122, 0.3, () => P.cross(b, 0, 0, 3)); g(118, -18, 1.2, () => P.cross(b, 0, 0, 3)); g(-31, 196, -0.4, () => P.cross(b, 0, 0, 2.4));

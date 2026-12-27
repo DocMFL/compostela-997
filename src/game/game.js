@@ -23,6 +23,7 @@ export class Game {
     this.cinematics = new Cinematics(this);
     this.input = { keys: new Set(), hits: new Set(), dx: 0, dy: 0, lmb: false, rmb: false, hit: (k) => this.input.hits.has(k) }; this.exp = 1.65; this.placeHerbs(); this.binds(); const b = world.api.bells[0].position; world.interact.push({ type: 'campana', id: 'campana', x: b.x + 2.2, y: world.phys.ground(b.x + 2.2, b.z, CITY_H + 1, 0.5) + 1.2, z: -10 + 4.6, name: 'Soga de la campana' }); const c = at('moros', 0, 7); world.interact.push({ type: 'caldero', id: 'caldero', x: c[0], y: world.terrain.heightAt(c[0], c[1]) + 0.6, z: c[1], name: 'Caldero del campamento' }); this.rope(b);
     const L = world.interact.find((q) => q.type === 'documento'); this.letter = new THREE.Group(); const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.29), new THREE.MeshStandardMaterial({ color: 0xcdb98c, roughness: 0.95, side: THREE.DoubleSide })), wx = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.006, 12), new THREE.MeshStandardMaterial({ color: 0x1f5a2c, roughness: 0.4 })); pg.rotation.set(-Math.PI / 2, 0, 0.35); wx.position.set(0.02, 0.004, 0.09); this.letter.add(pg, wx); this.letter.position.set(L.x - 0.1, L.y - 0.05, L.z + 0.1); world.scene.add(this.letter);
+    world.sky?.attachAll(world.scene);
     this.reset();
   }
   rope(b) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 9, 6), new THREE.MeshStandardMaterial({ color: 0x9a8258, roughness: 1 })); m.position.set(b.x + 2.2, CITY_H + 5.4, -5.4); this.world.scene.add(m); }

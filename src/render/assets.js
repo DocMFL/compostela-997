@@ -23,11 +23,21 @@ export async function loadModel(id) {
   const g = await new GLTFLoader().loadAsync(url(`models/${id}.glb`)), out = []; g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => {
     if (!o.isMesh) return; const s = o.geometry, d = new THREE.BufferGeometry(), n = s.attributes.position.count, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld), p = new Float32Array(n * 3), q = new Float32Array(n * 3), u = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) { v.fromBufferAttribute(s.attributes.position, i).applyMatrix4(o.matrixWorld).toArray(p, i * 3); v.fromBufferAttribute(s.attributes.normal, i).applyMatrix3(nm).normalize().toArray(q, i * 3); u[i * 2] = s.attributes.uv.getX(i); u[i * 2 + 1] = s.attributes.uv.getY(i); }
+    const hasN = !!s.attributes.normal, hasUV = !!s.attributes.uv;
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(s.attributes.position, i).applyMatrix4(o.matrixWorld).toArray(p, i * 3);
+      if (hasN) v.fromBufferAttribute(s.attributes.normal, i).applyMatrix3(nm).normalize().toArray(q, i * 3);
+      else { q[i * 3 + 1] = 1; }
+      if (hasUV) { u[i * 2] = s.attributes.uv.getX(i); u[i * 2 + 1] = s.attributes.uv.getY(i); }
+    }
     // la transformación de uv de KHR_texture_transform se hornea para poder fundir mallas
-    const m = o.material, tr = m.map; if (tr?.matrixAutoUpdate) tr.updateMatrix(); if (tr) { const w = new THREE.Vector2(); for (let i = 0; i < n; i++) { w.fromArray(u, i * 2).applyMatrix3(tr.matrix).toArray(u, i * 2); } }
+    const m = o.material, tr = m.map; if (tr?.matrixAutoUpdate) tr.updateMatrix(); if (tr && hasUV) { const w = new THREE.Vector2(); for (let i = 0; i < n; i++) { w.fromArray(u, i * 2).applyMatrix3(tr.matrix).toArray(u, i * 2); } }
     for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m[k]) { m[k].repeat.set(1, 1); m[k].offset.set(0, 0); m[k].rotation = 0; m[k].anisotropy = CFG.aniso; }
-    d.setAttribute('position', new THREE.BufferAttribute(p, 3)); d.setAttribute('normal', new THREE.BufferAttribute(q, 3)); d.setAttribute('uv', new THREE.BufferAttribute(u, 2)); d.setIndex(new THREE.BufferAttribute(new Uint32Array(s.index.array), 1)); d.computeBoundingBox();
+    d.setAttribute('position', new THREE.BufferAttribute(p, 3)); d.setAttribute('normal', new THREE.BufferAttribute(q, 3)); d.setAttribute('uv', new THREE.BufferAttribute(u, 2));
+    if (s.index) d.setIndex(new THREE.BufferAttribute(new Uint32Array(s.index.array), 1));
+    else { const ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; d.setIndex(new THREE.BufferAttribute(ix, 1)); }
+    if (!hasN) d.computeVertexNormals();
+    d.computeBoundingBox();
     out.push({ name: o.name, geo: d, mat: m });
   });
   return (MODEL[id] = out);

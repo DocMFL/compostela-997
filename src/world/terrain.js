@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Water } from 'three/addons/objects/Water.js';
 import { clamp, lerp, smooth, fbm, vnoise, distPolyline, inPolygon, makeRng } from '../core/util.js';
 import { WORLD, CITY_H, WATER_Y, WALL, GATES, ROADS, STREETS, SQUARES, RIVERS, PLACES } from './layout.js';
 import { TEX, MAT, U, HASH, VN, GRAD } from '../render/textures.js';
@@ -186,27 +187,62 @@ export class Terrain {
   }
 
   makeWater() {
-    const m = new THREE.MeshStandardMaterial({ color: 0x162822, roughness: 0.05, metalness: 0.18, transparent: true, opacity: 0.88 });
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uTime = U.uTime;
-      s.uniforms.uCam = U.uCam;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; uniform float uTime; uniform vec3 uCam;
-        ${HASH}
-        float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-        float wv(vec2 p){return vn(p*1.3+vec2(uTime*.22,-uTime*.78))*.55+vn(p*3.2+vec2(-uTime*.52,-uTime*1.15))*.3+vn(p*7.4+uTime*1.1)*.15;}`)
-        .replace('#include <color_fragment>', `
-          vec3 Vw = normalize(uCam - vW);
-          float fres = pow(1. - clamp(Vw.y, 0., 1.), 4.);
-          float foam = smoothstep(0.68, 0.88, wv(vW.xz * 1.4));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.42, 0.46), fres * 0.58) + vec3(0.14, 0.16, 0.14) * foam * 0.35;
-          diffuseColor.a = mix(0.76, 0.96, fres);`)
-        .replace('#include <normal_fragment_maps>', `vec2 q=vW.xz; float e=.07,a=wv(q); vec2 d=vec2(wv(q+vec2(e,0.))-a,wv(q+vec2(0.,e))-a)/e;
-        normal=normalize(normal-(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz*.095);`);
+    // Mapa de normales tileable 256×256 para ondas y reflejos reales en los ríos Sar y Sarela
+    const S = 256, h = new Float32Array(S * S), nrm = new Uint8Array(S * S * 4);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const u = x / S, v = y / S;
+      h[y * S + x] = fbm(u * 8, v * 8, 4, 17, 8) * 0.65 + fbm(u * 20, v * 20, 3, 41, 20) * 0.35;
+    }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const xm = (x + S - 1) % S, xp = (x + 1) % S, ym = (y + S - 1) % S, yp = (y + 1) % S;
+      const dx = (h[y * S + xm] - h[y * S + xp]) * 4.5, dy = (h[ym * S + x] - h[yp * S + x]) * 4.5;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      nrm.set([(dx * inv * 0.5 + 0.5) * 255, (dy * inv * 0.5 + 0.5) * 255, (inv * 0.5 + 0.5) * 255, 255], (y * S + x) * 4);
+    }
+    const wn = new THREE.DataTexture(nrm, S, S, THREE.RGBAFormat);
+    wn.wrapS = wn.wrapT = THREE.RepeatWrapping; wn.generateMipmaps = true; wn.minFilter = THREE.LinearMipmapLinearFilter; wn.needsUpdate = true;
+
+    const geom = new THREE.PlaneGeometry(WORLD * 2 + 100, WORLD * 2 + 100);
+    this.water = new Water(geom, {
+      textureWidth: 512,
+      textureHeight: 512,
+      waterNormals: wn,
+      sunDirection: new THREE.Vector3(0.4, 0.8, 0.3).normalize(),
+      sunColor: 0xffe8c2,
+      waterColor: 0x0b1f1c,
+      distortionScale: 2.1,
+      fog: true,
+    });
+    this.water.rotation.x = -Math.PI / 2;
+    this.water.position.y = WATER_Y;
+    this.water.material.uniforms.size.value = 3.2;
+    // Regulación inteligente: sólo recalcula el espejo planar cuando el jugador está cerca de un río y al aire libre
+    const origBefore = this.water.onBeforeRender;
+    this._waterFrame = 0;
+    this.water.userData.reflected = false;
+    this.water.userData.skipReflect = false;
+    this.water.onBeforeRender = function (renderer, scene, camera) {
+      if (this.userData.reflected && this.userData.skipReflect) return;
+      this.userData.reflected = true;
+      origBefore.call(this, renderer, scene, camera);
     };
-    this.water = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2 + 100, WORLD * 2 + 100).rotateX(-Math.PI / 2), m);
-    this.water.position.y = WATER_Y; this.water.receiveShadow = true; this.group.add(this.water);
+    this.group.add(this.water);
+  }
+
+  updateWater(dt, sky, cam, indoor) {
+    if (!this.water?.material?.uniforms) return;
+    const u = this.water.material.uniforms;
+    u.time.value += dt * 0.42;
+    u.sunDirection.value.copy(sky.lightDir);
+    u.sunColor.value.copy(sky.sunColor).multiplyScalar(lerp(1.0, 0.35, sky.night || 0));
+    u.waterColor.value.setRGB(
+      lerp(0.035, 0.012, sky.night || 0) + (sky.red || 0) * 0.08,
+      lerp(0.115, 0.032, sky.night || 0),
+      lerp(0.105, 0.048, sky.night || 0),
+    );
+    const dRiver = Math.min(...RIVERS.map((r) => distPolyline(r, cam.x, cam.z).d));
+    this._waterFrame = (this._waterFrame + 1) & 1;
+    this.water.userData.skipReflect = indoor || dRiver > 155 || this._waterFrame === 1;
   }
 
   /** Quita la hierba bajo los edificios. */

@@ -1,5 +1,7 @@
 // Mobiliario y utillaje. Todas las funciones reciben el Builder y dibujan en el marco local actual.
 import * as THREE from 'three';
+import { MODEL } from '../render/assets.js';
+import { MAT } from '../render/textures.js';
 
 export function inside(b, x, z, hx, hz, h, o = {}) {
   const p = b.world(x, 0, z);
@@ -91,9 +93,9 @@ export const P = {
         if (i < 4) P.basket(b, -1.08 + i * 0.65, 0.88, 0.16 + (i % 2) * 0.34, i !== 2); else if (i < 9) P.jug(b, px, 0.88, 0.68, 0.85 + b.rng() * 0.2); else if (i < 13) b.soft('lana', 0.95, 0.88 + (i - 9) * 0.085, 0.2, 0.42, 0.095, 0.32, { color: k, ry: 0.12 * i }); else if (i < 16) b.model('wooden_bowl_01', px, 0.88, 0.06, {});
       }
       P.crate(b, 0.92, -0.5, 0.55); P.sack(b, -1.0, -0.45); P.sack(b, -0.45, -0.55);
-      // farolillo colgante del puesto
-      b.cyl('hierro', 1.24, 1.8, 0.85, 0.06, 0.05, 0.18, 6, { color: 0x3b3530 });
-      b.fire(1.24, 1.88, 0.85, 0.16, { night: true, light: 0.45 });
+      // farolillo colgante fotogramétrico del puesto
+      b.model('wooden_lantern_01', 1.24, 1.66, 0.85, { s: 0.78, ry: 0.4 });
+      b.fire(1.24, 1.84, 0.85, 0.15, { night: true, light: 0.5 });
     });
   },
   cart(b, x, z, ry) {
@@ -290,11 +292,12 @@ export const P = {
       b.cyl('roca', 0, 0, 0, 0.62, 0.68, 0.16, 10, { color: 0x50524c });
     });
   },
-  /** Menhir / pedra fita de granito cubierto de musgo. */
+  /** Menhir / pedra fita de granito cubierto de musgo con base de bolos fotogramétricos. */
   menhir(b, x, z, h = 2.6, ry = 0) {
     b.at(x, 0, z, ry, () => {
       b.cyl('roca', 0, -0.25, 0, 0.42, 0.22, h, 7, { rx: 0.04, rz: -0.03, color: 0x6c7266 });
       b.ball('roca', 0, h - 0.3, 0, 0.22, 0.18, 0.22, { seg: 6, color: 0x656c5e });
+      b.model('rock_moss_set_02', 0.35, -0.06, 0.22, { s: 0.42, ry: ry + 1.2, only: '10' });
       b.solid(0, 0, 0, 0.85, h, 0.85);
     });
   },
@@ -317,6 +320,8 @@ export const P = {
   petroglyphSlab(b, x, z, ry = 0) {
     b.at(x, 0, z, ry, () => {
       b.box('roca', 0, -0.35, 0, 4.6, 0.95, 3.6, { rx: 0.12, solid: true, color: 0x6b6f65 });
+      b.model('rock_moss_set_02', -2.4, -0.1, 1.2, { s: 0.72, ry: 0.8, only: '13' });
+      b.model('rock_moss_set_02', 2.3, -0.1, -1.1, { s: 0.65, ry: 2.3, only: '10' });
       // Anillos concéntricos del petroglifo grabados en relieve suave
       for (const r of [0.24, 0.48, 0.74, 1.0]) {
         b.geo('sillar', new THREE.TorusGeometry(r, 0.028, 5, 22), new THREE.Matrix4().makeTranslation(-0.35, 0.64, -0.15).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 + 0.12)), 0x8f8a76);
@@ -336,6 +341,8 @@ export const P = {
       // Poza circular de la fuente sagrada
       b.cyl('sillar', 0, -0.1, -1.5, 1.45, 1.55, 0.45, 16, { open: true, color: 0x6b7268 });
       b.cyl('hierro', 0, 0.18, -1.5, 1.38, 1.38, 0.04, 16, { color: 0x163834 });
+      b.model('rock_moss_set_02', -1.65, -0.08, -1.8, { s: 0.55, ry: 1.4, only: '10' });
+      b.model('rock_moss_set_02', 1.65, -0.08, -1.2, { s: 0.5, ry: 3.1, only: '13' });
       b.solid(0, 0, -1.5, 2.9, 0.5, 2.9);
       // Ara votiva escalonada
       b.box('sillar', 0, 0, 0.95, 1.05, 0.24, 0.95, { solid: true, grime: 0.45, color: 0x767a6e });
@@ -344,5 +351,51 @@ export const P = {
       b.cyl('roca', 0, 1.49, 0.95, 0.18, 0.22, 0.08, 10, { color: 0x545850 });
       b.fire(0, 1.58, 0.95, 0.24, { always: true, light: 0.85, smoke: true, smokeRate: 0.6 });
     });
+  },
+  /** Escultura gótica de piedra fotogramétrica sobre pedestal escalonado. */
+  gothicStatue(b, x, y, z, ry = 0, s = 1.05) {
+    b.at(x, y, z, ry, () => {
+      b.box('sillar', 0, 0, 0, 1.35 * s, 0.28, 1.35 * s, { solid: true, grime: 0.4, color: 0xd0c6b4 });
+      b.box('sillar', 0, 0.28, 0, 1.05 * s, 0.72, 1.05 * s, { solid: true, grime: 0.35, color: 0xd8cebc });
+      b.box('sillar', 0, 1.0, 0, 1.18 * s, 0.14, 1.18 * s, { color: 0xe2d8c6 });
+      b.model('gothic_statue', 0, 1.14 + 1.21 * s, 0, { s, ry: 0, box: [1.1 * s, 1.9 * s, 1.1 * s] });
+    });
+  },
+  /** Farol medieval de madera y hierro forjado colgado en brazo de pared. */
+  wallLantern(b, x, y, z, ry = 0, o = {}) {
+    b.at(x, y, z, ry, () => {
+      b.box('hierro', 0, 0.24, 0.18, 0.045, 0.045, 0.42, { color: 0x2f2b28 });
+      b.box('hierro', 0, 0.12, 0.08, 0.035, 0.24, 0.035, { rx: 0.65, color: 0x2f2b28 });
+      b.model('wooden_lantern_01', 0, -0.18, 0.34, { s: 0.92 });
+      b.fire(0, 0.02, 0.34, 0.17, { night: true, light: 0.65, ...o });
+    });
+  },
+  /** Lámpara araña medieval de hierro colgada de las vigas (basílica, palacio, taberna). */
+  chandelier(b, x, y, z, s = 1.15, o = {}) {
+    b.at(x, y, z, 0, () => {
+      b.cyl('hierro', 0, -0.45, 0, 0.018, 0.018, 0.9, 6, { color: 0x282522 });
+      b.model('lantern_chandelier_01', 0, 0, 0, { s });
+      b.fire(0, -1.0 * s, 0, 0.28, { always: true, light: 1.1, ...o });
+    });
+  },
+  /** Estantería monástica de madera envejecida (scriptorium y palacio). */
+  bookshelf(b, x, z, ry = 0) { b.model('wooden_bookshelf_worn', x, 0, z, { ry, s: 1.0, box: [1.35, 2.05, 0.56] }); },
+  /** Caja de mercancías medieval fotogramétrica. */
+  crateLarge(b, x, z, ry = 0, y = 0) { b.model('wooden_crate_02', x, y, z, { ry, s: 1.0, box: [0.55, 0.5, 1.18] }); },
+  /** Escalera de mano apoyada contra fachada o muralla. */
+  ladder(b, x, z, ry = 0, s = 1.15) { b.model('wooden_ladder_02', x, 0, z, { ry, s }); },
+  /** Tinaja de barro fotogramétrica y jarra de peltre. */
+  ceramicPot(b, x, y, z, s = 1.0) { b.model('ceramic_pot', x, y, z, { s, ry: x * 3 + z }); },
+  metalJug(b, x, y, z, s = 0.88) { b.model('metal_jug', x, y, z, { s, ry: x * 5 + z }); },
+  /** Bolo de granito musgoso y tronco caído fotogramétricos. */
+  mossBoulder(b, x, z, s = 0.9, ry = 0) { b.model('rock_moss_set_02', x, -0.06, z, { s, ry, only: '14', box: [1.4 * s, 0.9 * s, 1.0 * s] }); },
+  fallenLog(b, x, z, ry = 0, s = 1.0) {
+    const p = b.world(x, -0.04, z), parts = MODEL.dead_tree_trunk || [];
+    if (parts.length) {
+      const g = new THREE.Group(); g.position.copy(p); g.rotation.y = b.rot + ry; g.scale.setScalar(s);
+      for (const q of parts) { const m = new THREE.Mesh(q.geo, MAT[q.key] ?? q.mat); m.castShadow = false; m.receiveShadow = true; g.add(m); }
+      b.dynamic.push(g);
+    }
+    b.solid(x, 0, z, 2.8 * s, 0.35 * s, 0.35 * s, ry);
   },
 };

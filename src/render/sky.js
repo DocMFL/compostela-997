@@ -1,14 +1,34 @@
 import * as THREE from 'three';
+import { CSM } from 'three/addons/csm/CSM.js';
 import { clamp, lerp, smooth, damp } from '../core/util.js';
 import { U, HASH } from '../world/terrain.js';
+
+let ACTIVE_CSM = null;
+
+/** Aplica Cascaded Shadow Maps encadenando cualquier onBeforeCompile existente (PBR, terreno, piel, ropa, follaje). */
+export function applyCSM(mat) {
+  if (!ACTIVE_CSM || !mat || mat.userData?._csm) return;
+  if (!(mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial || mat.isMeshLambertMaterial || mat.isMeshPhongMaterial)) return;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey.bind(mat) : null;
+  ACTIVE_CSM.setupMaterial(mat);
+  const csmCompile = mat.onBeforeCompile;
+  mat.onBeforeCompile = function (shader, renderer) {
+    if (prevCompile && prevCompile !== csmCompile) prevCompile.call(this, shader, renderer);
+    csmCompile.call(this, shader, renderer);
+  };
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}|csm${ACTIVE_CSM.cascades}`;
+  mat.userData = { ...mat.userData, _csm: true };
+  mat.needsUpdate = true;
+}
 
 const C = (h) => new THREE.Color(h), mixc = (a, b, t) => a.clone().lerp(b, t);
 const NIGHT = { zen: C(0x03060f), hor: C(0x0b1526), sun: C(0x789ed8) }, DAWN = { zen: C(0x1f3052), hor: C(0xd66d36), sun: C(0xff8a3c) }, DAY = { zen: C(0x1e4a7c), hor: C(0x96aebc), sun: C(0xffe8c2) }, GREY = { zen: C(0x4b5864), hor: C(0x74818a) };
 
-/** Ciclo solar atlántico gótico (Compostela, 42.9° N), Vía Láctea, brétema galega, relámpagos y PMREM pre-horneado sin tirones. */
+/** Ciclo solar atlántico gótico (Compostela, 42.9° N), Vía Láctea, brétema galega, relámpagos, CSM de 3 cascadas y PMREM pre-horneado. */
 export class Sky {
-  constructor(scene, renderer) {
-    this.scene = scene; this.renderer = renderer; this.cloud = 0.56; this.rain = 0; this.targetRain = 0; this.targetCloud = 0.56; this.indoor = 0; this.sunDir = new THREE.Vector3(0, 1, 0); this.lightDir = new THREE.Vector3(0, 1, 0); this.red = 0; this.lightning = 0;
+  constructor(scene, renderer, camera = null) {
+    this.scene = scene; this.renderer = renderer; this.camera = camera; this.cloud = 0.56; this.rain = 0; this.targetRain = 0; this.targetCloud = 0.56; this.indoor = 0; this.sunDir = new THREE.Vector3(0, 1, 0); this.lightDir = new THREE.Vector3(0, 1, 0); this.red = 0; this.lightning = 0;
     this.sunColor = C(0xffe8c2);
     this.mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
@@ -68,9 +88,32 @@ export class Sky {
           gl_FragColor=vec4(c,1.); }`,
     });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), this.mat); this.dome.frustumCulled = false; this.dome.renderOrder = -10; scene.add(this.dome);
-    this.sun = new THREE.DirectionalLight(0xffffff, 3.2); this.sun.castShadow = true;
-    const s = this.sun.shadow; s.mapSize.set(2048, 2048); s.bias = -0.00035; s.normalBias = 0.038; Object.assign(s.camera, { left: -54, right: 54, top: 54, bottom: -54, near: 1, far: 240 });
-    scene.add(this.sun, this.sun.target);
+    if (camera) {
+      this.csm = new CSM({
+        maxFar: 165,
+        cascades: 3,
+        mode: 'practical',
+        parent: scene,
+        shadowMapSize: 1536,
+        shadowBias: -0.00022,
+        lightDirection: new THREE.Vector3(0.4, -0.8, 0.3).normalize(),
+        lightIntensity: 3.2,
+        lightMargin: 85,
+        camera,
+      });
+      this.csm.fade = true;
+      for (let i = 0; i < this.csm.lights.length; i++) {
+        const s = this.csm.lights[i].shadow;
+        s.bias = i === 0 ? -0.00018 : i === 1 ? -0.00032 : -0.0005;
+        s.normalBias = i === 0 ? 0.022 : i === 1 ? 0.036 : 0.055;
+      }
+      ACTIVE_CSM = this.csm;
+      this.sun = this.csm.lights[0];
+    } else {
+      this.sun = new THREE.DirectionalLight(0xffffff, 3.2); this.sun.castShadow = true;
+      const s = this.sun.shadow; s.mapSize.set(2048, 2048); s.bias = -0.00035; s.normalBias = 0.038; Object.assign(s.camera, { left: -54, right: 54, top: 54, bottom: -54, near: 1, far: 240 });
+      scene.add(this.sun, this.sun.target);
+    }
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x352c22, 0.32); scene.add(this.hemi);
     this.portraitKey = new THREE.PointLight(0xffd49e, 0, 7, 1.8);
     this.portraitRim = new THREE.PointLight(0x8bb6e8, 0, 7, 1.8);
@@ -80,6 +123,17 @@ export class Sky {
     this.pmrem = new THREE.PMREMGenerator(renderer); this.envScene = new THREE.Scene(); this.envDome = new THREE.Mesh(new THREE.SphereGeometry(40, 20, 14), this.mat.clone()); this.envDome.material.uniforms = { ...this.mat.uniforms, env: { value: 1 } }; this.envScene.add(this.envDome);
     this.envCache = {}; this.envKey = null;
     this.prebakeEnvs();
+  }
+  attachAll(root) {
+    if (!this.csm) return;
+    root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      if (Array.isArray(o.material)) o.material.forEach(applyCSM);
+      else applyCSM(o.material);
+    });
+  }
+  updateFrustums() {
+    if (this.csm) this.csm.updateFrustums();
   }
   prebakeEnvs() {
     const u = this.mat.uniforms;
@@ -96,7 +150,16 @@ export class Sky {
     this.envKey = 'day';
   }
   triggerLightning() { this.lightning = 1.0; }
-  setShadow(size) { const s = this.sun.shadow; s.mapSize.set(size, size); s.map?.dispose(); s.map = null; }
+  setShadow(size) {
+    if (this.csm) {
+      const sz = Math.min(2048, Math.max(768, Math.round(size * 0.75)));
+      this.csm.shadowMapSize = sz;
+      for (const l of this.csm.lights) { l.shadow.mapSize.set(sz, sz); l.shadow.map?.dispose(); l.shadow.map = null; }
+      this.csm.updateFrustums();
+      return;
+    }
+    const s = this.sun.shadow; s.mapSize.set(size, size); s.map?.dispose(); s.map = null;
+  }
 
   /** Iluminación de retrato de 3 puntos para diálogos y cinemáticas. */
   setPortraitLight(targetPos, camPos, active, dt) {
@@ -128,9 +191,17 @@ export class Sky {
     u.zen.value.copy(zen); u.hor.value.copy(hor); u.sunC.value.copy(sc); u.cloud.value = this.cloud; u.night.value = night; u.red.value = this.red; u.flash.value = this.lightning; this.night = night; this.day = day; this.sunColor.copy(sc);
     const useSun = e > -0.03, dir = this.lightDir.copy(useSun ? this.sunDir : moon); if (dir.y < 0.09) { dir.y = 0.09; dir.normalize(); }
     const sunI = 4.55 * smooth(-0.03, 0.16, e) * (1 - g * 0.72), moonI = 2.05 * smooth(-0.03, -0.16, e) * (1 - this.cloud * 0.48);
-    this.sun.intensity = (useSun ? sunI : moonI) + this.lightning * 3.8; this.sun.color.copy(useSun ? sc : NIGHT.sun).lerp(C(0xdbe8ff), this.lightning * 0.75);
-    const s = this.sun.shadow, tx = 108 / s.mapSize.x, right = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up2 = dir.clone().cross(right), a = Math.round(cam.dot(right) / tx) * tx, b = Math.round(cam.dot(up2) / tx) * tx, c = cam.dot(dir);
-    this.sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up2, b).addScaledVector(dir, c); this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 120); this.sun.target.updateMatrixWorld();
+    const lInt = (useSun ? sunI : moonI) + this.lightning * 3.8;
+    const lCol = C(0).copy(useSun ? sc : NIGHT.sun).lerp(C(0xdbe8ff), this.lightning * 0.75);
+    if (this.csm) {
+      this.csm.lightDirection.copy(dir).negate();
+      for (const l of this.csm.lights) { l.intensity = lInt; l.color.copy(lCol); }
+      this.csm.update();
+    } else {
+      this.sun.intensity = lInt; this.sun.color.copy(lCol);
+      const s = this.sun.shadow, tx = 108 / s.mapSize.x, right = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up2 = dir.clone().cross(right), a = Math.round(cam.dot(right) / tx) * tx, b = Math.round(cam.dot(up2) / tx) * tx, c = cam.dot(dir);
+      this.sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up2, b).addScaledVector(dir, c); this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 120); this.sun.target.updateMatrixWorld();
+    }
     const k = 1 - this.indoor * 0.65; this.scene.environmentIntensity = (1.16 + night * 0.45 + this.lightning * 0.8) * k; this.hemi.intensity = lerp(0.28, 0.68, day) * k * (1 - night * 0.38) + this.lightning * 0.9; this.hemi.color.copy(hor).lerp(C(0xdde6f0), 0.25 * (1 - night)); this.hemi.groundColor.set(0x2c241b).multiplyScalar(0.26 + day * 0.74);
     // Brétema galega densa y gótica al alba, ocaso y bajo lluvia
     const mist = smooth(9.8, 6.2, hour) * smooth(3.2, 5.5, hour) + smooth(18.0, 20.8, hour) * smooth(23.5, 21.0, hour) * 0.65;

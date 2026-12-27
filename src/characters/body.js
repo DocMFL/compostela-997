@@ -1,6 +1,7 @@
 // Personajes: piel fotográfica sobre malla humana y ropa generada a medida a partir de las proporciones de cada fisonomía.
 import * as THREE from 'three';
 import { TEX, VN, GRAD, U } from '../render/textures.js';
+import { applyCSM } from '../render/sky.js';
 import { smooth, lerp, clamp, vnoise, makeRng } from '../core/util.js';
 import { preset, skeleton, radius, geometry, topo, SKIN, BI } from './human.js';
 
@@ -28,7 +29,7 @@ function skinMaterial(set, o) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.58,.42,smoothstep(.02,.0,abs(vB.x)-.02)),.28,uWet)+(sp2-.5)*.16+uS.z*.09;')
       .replace('#include <normal_fragment_maps>', '{ vec3 N0=normalize(vNormal); frame(-vViewPosition,vMapUv,N0); vec3 nn=texture2D(tN,vMapUv).xyz*2.-1.; nn.xy+=vec2(vn(vMapUv*900.)-.5,vn(vMapUv*900.+31.)-.5)*.18; normal=normalize(N0+gT*nn.x*.95+gB*nn.y*.95); }');
   };
-  m.customProgramCacheKey = () => 'piel'; m.userData.u = u; return m;
+  m.customProgramCacheKey = () => 'piel'; m.userData.u = u; applyCSM(m); return m;
 }
 function detailMaterial(hairC, browC) {
   const m = new THREE.MeshStandardMaterial({ map: SKIN.detalles, roughness: 0.45, metalness: 0, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide });
@@ -42,7 +43,7 @@ function detailMaterial(hairC, browC) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=eye>.5?.04:mix(.84-.12*l,.38,uWet);')
       .replace('#include <normal_fragment_maps>', 'if(eye<.5){ vec3 N0=normalize(vNormal); vec2 lg=vec2(dFdx(l),dFdy(l)); normal=normalize(N0-vec3(lg,0.)*(hair>.5?2.3:.65)); }');
   };
-  m.customProgramCacheKey = () => 'detalle'; m.userData.u = u; return m;
+  m.customProgramCacheKey = () => 'detalle'; m.userData.u = u; applyCSM(m); return m;
 }
 let clothM = null;
 function clothMaterial() {
@@ -67,7 +68,7 @@ function clothMaterial() {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mt;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize(gT*tn.x*faceDirection+gB*tn.y*faceDirection+normal*max(tn.z,.25));');
   };
-  m.customProgramCacheKey = () => 'tela'; return m;
+  m.customProgramCacheKey = () => 'tela'; applyCSM(m); return m;
 }
 let furM = null;
 function furMaterial() {
@@ -76,7 +77,7 @@ function furMaterial() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aS; varying vec4 vS;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=aS;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vS; ${VN}`).replace('#include <color_fragment>', `vec2 q=vS.xy*2300.; q+=vec2(vn(vS.xy*160.),vn(vS.xy*160.+9.))*vS.z*7.; vec2 ce=floor(q), f=fract(q)-.5; float r=h2(ce), r2=h2(ce+71.); f+=vec2(r-.5,r2-.5)*.4; float ok=step(r2,vS.w*1.15)*step(vS.z,.35+r*.7)*step(length(f),.6*(1.-vS.z*.6)); diffuseColor.rgb*=vColor.rgb*(.55+2.1*vS.z*vS.z)*(.5+1.1*r)*(.7+.6*vn(vS.xy*60.)); diffuseColor.rgb=min(diffuseColor.rgb,vec3(.6)); diffuseColor.a=vS.z<.02?0.:ok;`);
   };
-  m.customProgramCacheKey = () => 'barba'; return m;
+  m.customProgramCacheKey = () => 'barba'; applyCSM(m); return m;
 }
 
 /* ---------- acumulador de prendas ---------- */

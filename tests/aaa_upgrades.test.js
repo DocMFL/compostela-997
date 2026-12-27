@@ -120,4 +120,22 @@ test('Localizaciones celtas/castrexas, misiones secundarias y códice mozárabe 
   assert.ok(CODEX.some((c) => /Berobreo/i.test(c[0])), 'Falta entrada de Berobreo en el Códice');
 });
 
-
+test('Modelos 3D CC0 fotogramétricos, CSM y props medievales están presentes y registrados', async () => {
+  const { existsSync, statSync } = await import('node:fs');
+  const { applyCSM } = await import('../src/render/sky.js');
+  const { P } = await import('../src/world/props.js');
+  assert.equal(typeof applyCSM, 'function');
+  for (const fn of ['gothicStatue', 'wallLantern', 'chandelier', 'bookshelf', 'crateLarge', 'ladder', 'ceramicPot', 'metalJug', 'mossBoulder', 'fallenLog']) {
+    assert.equal(typeof P[fn], 'function', `Falta constructor de prop P.${fn}`);
+  }
+  const glbs = [
+    'moss_01', 'rock_moss_set_02', 'rock_07', 'rock_09', 'shrub_02', 'shrub_03', 'dead_tree_trunk',
+    'gothic_statue', 'wooden_lantern_01', 'lantern_chandelier_01', 'wooden_bookshelf_worn',
+    'wooden_crate_02', 'wooden_ladder_02', 'ceramic_pot', 'metal_jug',
+  ];
+  for (const name of glbs) {
+    const p = `public/models/${name}.glb`;
+    assert.ok(existsSync(p), `Falta modelo GLB CC0: ${p}`);
+    assert.ok(statSync(p).size > 100000, `Modelo GLB sospechosamente pequeño: ${p}`);
+  }
+});

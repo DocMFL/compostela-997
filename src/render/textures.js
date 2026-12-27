@@ -79,7 +79,17 @@ export function photo(set, o = {}) {
 }
 
 const SETS = ['sillar', 'mamposteria', 'laja', 'revoco', 'barro', 'madera', 'tablon', 'porton', 'paja', 'losa', 'hierba', 'tierra', 'suelo', 'empedrado', 'enlosado', 'musgo', 'hojarasca', 'corteza', 'roca', 'lino', 'lana', 'arpillera', 'cuero'];
-const MODELS = ['treasure_chest', 'ornate_medieval_mace', 'ornate_medieval_dagger', 'wooden_axe', 'wine_barrel_01', 'wooden_crate_01', 'wooden_table_02', 'wooden_stool_01', 'wooden_bucket_01', 'wooden_bucket_02', 'wicker_basket_01', 'stone_fire_pit', 'rock_moss_set_01', 'namaqualand_boulder_04', 'fern_02', 'shrub_04', 'grass_medium_02', 'dandelion_01', 'nettle_plant', 'tree_stump_01', 'wooden_candlestick', 'cross_pein_hammer', 'food_apple_01', 'wooden_bowl_01', 'large_castle_door'];
+const MODELS = [
+  'treasure_chest', 'ornate_medieval_mace', 'ornate_medieval_dagger', 'wooden_axe',
+  'wine_barrel_01', 'wooden_crate_01', 'wooden_crate_02', 'wooden_table_02', 'wooden_stool_01',
+  'wooden_bucket_01', 'wooden_bucket_02', 'wicker_basket_01', 'stone_fire_pit',
+  'rock_moss_set_01', 'rock_moss_set_02', 'rock_07', 'rock_09', 'namaqualand_boulder_04',
+  'fern_02', 'shrub_02', 'shrub_03', 'shrub_04', 'moss_01', 'dead_tree_trunk',
+  'grass_medium_02', 'dandelion_01', 'nettle_plant', 'tree_stump_01',
+  'wooden_candlestick', 'cross_pein_hammer', 'food_apple_01', 'wooden_bowl_01', 'large_castle_door',
+  'gothic_statue', 'wooden_lantern_01', 'lantern_chandelier_01', 'wooden_bookshelf_worn',
+  'wooden_ladder_02', 'ceramic_pot', 'metal_jug',
+];
 
 export async function buildMaterials(onStep) {
   const tasks = [...SETS.map((k) => async () => (TEX[k] = await loadSet(k))), ...MODELS.map((k) => () => loadModel(k)), loadHuman, ...skinTasks()];
@@ -88,25 +98,35 @@ export async function buildMaterials(onStep) {
   TEX.brillo = radial([[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]);
   const D = THREE.DoubleSide;
   // Paleta gótica atlántica (granito envejecido, pizarra oscura, roble curado, hierro pavonado)
-  MAT.sillar = photo(TEX.sillar, { relief: 0.022, moss: 0.45, sat: 0.42, tint: [1.28, 1.24, 1.2], macro: 0.45, nk: 1.25 }); MAT.marmol = photo(TEX.barro, { sat: 0.2, tint: [2.7, 2.58, 2.42], rough: 0.65, macro: 0.6 });
-  MAT.mamposteria = photo(TEX.mamposteria, { relief: 0.032, moss: 0.72, sat: 0.58, macro: 0.48, tint: [0.82, 0.79, 0.75], nk: 1.2 });
-  MAT.laja = photo(TEX.laja, { relief: 0.042, moss: 0.74, sat: 0.48, macro: 0.5, tint: [0.82, 0.82, 0.84], nk: 1.22 });
-  MAT.revoco = photo(TEX.revoco, { relief: 0.012, moss: 0.28, sat: 0.7, tint: [0.88, 0.84, 0.78] });
+  MAT.sillar = photo(TEX.sillar, { relief: 0.024, moss: 0.48, sat: 0.42, tint: [1.28, 1.24, 1.2], macro: 0.48, nk: 1.3 }); MAT.marmol = photo(TEX.barro, { sat: 0.2, tint: [2.7, 2.58, 2.42], rough: 0.65, macro: 0.6 });
+  MAT.mamposteria = photo(TEX.mamposteria, { relief: 0.036, moss: 0.74, sat: 0.56, macro: 0.5, tint: [0.82, 0.79, 0.75], nk: 1.26 });
+  MAT.laja = photo(TEX.laja, { relief: 0.044, moss: 0.76, sat: 0.48, macro: 0.52, tint: [0.82, 0.82, 0.84], nk: 1.28 });
+  MAT.revoco = photo(TEX.revoco, { relief: 0.015, moss: 0.34, sat: 0.68, tint: [0.88, 0.84, 0.78] });
   MAT.barro = photo(TEX.barro, { sat: 0.72, tint: [0.9, 0.85, 0.8] });
-  MAT.madera = photo(TEX.madera, { relief: 0.008, macro: 0.35, sat: 0.95, tint: [1.05, 0.92, 0.8], nk: 1.2 });
-  MAT.viga = photo(TEX.madera, { macro: 0.3, sat: 0.9, tint: [0.82, 0.68, 0.56], nk: 1.38 });
-  MAT.tablon = photo(TEX.tablon, { relief: 0.008, macro: 0.32, tint: [0.92, 0.84, 0.75] });
-  MAT.porton = photo(TEX.porton, { relief: 0.018, macro: 0.25, tint: 0xa68e74, nk: 1.25 });
-  MAT.paja = photo(TEX.paja, { relief: 0.038, moss: 0.45, macro: 0.52, tint: 0xb6a88e, side: D, nk: 1.35 });
-  MAT.losa = photo(TEX.losa, { relief: 0.026, moss: 0.62, macro: 0.52, tint: 0x8d8e94, nk: 1.25 });
-  MAT.tierra = photo(TEX.suelo, { relief: 0.01, tint: 0xd9c6ae, sat: 0.8 });
-  MAT.empedrado = photo(TEX.empedrado, { relief: 0.038, tint: 0xb4aea4, sat: 0.65, nk: 1.25 });
-  MAT.enlosado = photo(TEX.enlosado, { relief: 0.018, sat: 0.2, tint: [1.85, 1.72, 1.52], rough: 0.75, macro: 0.35, nk: 1.2 });
-  MAT.corteza = photo(TEX.corteza, { moss: 0.62, macro: 0.25, tint: 0xd4c8b6, nk: 1.45 });
-  MAT.hierba = photo(TEX.hierba, { sat: 0.82, tint: [0.85, 0.9, 0.82] }); MAT.roca = photo(TEX.roca, { relief: 0.018, moss: 0.82, sat: 0.3, tint: [2.1, 2.05, 1.98], macro: 0.38, nk: 1.25 });
-  MAT.hierro = photo(TEX.hierro, { macro: 0, tint: 0x7c7b7e, rough: 0.72 }); MAT.oro = photo(TEX.hierro, { macro: 0, tint: 0xe6ad4c, rough: 0.58 });
+  MAT.madera = photo(TEX.madera, { relief: 0.01, macro: 0.36, sat: 0.92, tint: [1.05, 0.92, 0.8], nk: 1.24 });
+  MAT.viga = photo(TEX.madera, { macro: 0.32, sat: 0.88, tint: [0.8, 0.66, 0.54], nk: 1.42 });
+  MAT.tablon = photo(TEX.tablon, { relief: 0.01, macro: 0.34, tint: [0.92, 0.84, 0.75] });
+  MAT.porton = photo(TEX.porton, { relief: 0.02, macro: 0.28, tint: 0xa68e74, nk: 1.28 });
+  MAT.paja = photo(TEX.paja, { relief: 0.042, moss: 0.48, macro: 0.54, tint: 0xb6a88e, side: D, nk: 1.38 });
+  MAT.losa = photo(TEX.losa, { relief: 0.03, moss: 0.64, macro: 0.54, tint: 0x8d8e94, nk: 1.3 });
+  MAT.tierra = photo(TEX.suelo, { relief: 0.012, tint: 0xd9c6ae, sat: 0.8 });
+  MAT.empedrado = photo(TEX.empedrado, { relief: 0.042, tint: 0xb4aea4, sat: 0.65, nk: 1.3 });
+  MAT.enlosado = photo(TEX.enlosado, { relief: 0.02, sat: 0.2, tint: [1.85, 1.72, 1.52], rough: 0.75, macro: 0.35, nk: 1.24 });
+  MAT.corteza = photo(TEX.corteza, { moss: 0.68, macro: 0.28, tint: 0xd4c8b6, nk: 1.5 });
+  MAT.hierba = photo(TEX.hierba, { sat: 0.82, tint: [0.85, 0.9, 0.82] }); MAT.roca = photo(TEX.roca, { relief: 0.022, moss: 0.85, sat: 0.3, tint: [2.1, 2.05, 1.98], macro: 0.4, nk: 1.3 });
+  MAT.hierro = photo(TEX.hierro, { macro: 0, tint: 0x7c7b7e, rough: 0.7 }); MAT.oro = photo(TEX.hierro, { macro: 0, tint: 0xe6ad4c, rough: 0.55 });
   MAT.tela = photo(TEX.lino, { side: D, macro: 0.14, wet: 0.75, metalness: 0, sat: 0.86 }); MAT.lana = photo(TEX.lana, { side: D, macro: 0.14, wet: 0.75, metalness: 0, sat: 0.86 }); MAT.saco = photo(TEX.arpillera, { side: D, macro: 0.14, tint: 0xb0946c, metalness: 0 }); MAT.cuero = photo(TEX.cuero, { side: D, macro: 0.18, metalness: 0, tint: 0xd8cec2 });
   MAT.ascua = new THREE.MeshBasicMaterial({ color: new THREE.Color(6.2, 1.9, 0.32), vertexColors: true });
   // modelos fotogramétricos
-  for (const id in MODEL) MODEL[id].forEach((p, i) => { const m = p.mat, k = `glb:${id}`; m.vertexColors = true; m.envMapIntensity = 1; if (m.alphaTest || m.transparent) { m.transparent = false; m.alphaTest = 0.4; m.side = D; } MAT[k] ??= m; if (MAT[k] !== m) MAT[(p.key = `${k}:${i}`)] = m; else p.key = k; if (m === MAT[k]) p.key = k; });
+  for (const id in MODEL) MODEL[id].forEach((p, i) => {
+    const m = p.mat, k = `glb:${id}`;
+    m.vertexColors = true;
+    m.envMapIntensity = 1.05;
+    if (m.alphaTest || m.transparent || /shrub|moss|fern|nettle|dandelion/.test(id)) {
+      if (!/lantern/.test(id)) { m.transparent = false; m.alphaTest = Math.max(m.alphaTest || 0, 0.36); m.alphaToCoverage = true; m.side = D; }
+    }
+    MAT[k] ??= m;
+    if (MAT[k] !== m) MAT[(p.key = `${k}:${i}`)] = m; else p.key = k;
+    if (m === MAT[k]) p.key = k;
+  });
 }
